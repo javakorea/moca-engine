@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOCA — Hello</title>
+<!-- MOCA 셸: 엔진 CSS·JS 를 싣고, 화면(hello.html)을 frame 에 로드한다. 서버 API 없이 정적 파일만으로 돈다. -->
+<link rel="stylesheet" href="../vendor/moca/css/moca.css">
+<link rel="stylesheet" href="../vendor/moca/css/base.css">
+<link rel="stylesheet" href="../vendor/moca/css/mobile.css">
+<script>window.mconfig = {};</script>
+<script src="../vendor/moca/js/theme.js"></script>
+<script src="../vendor/moca/js/moca.js"></script>
+<script>
+async function onMocaLoad() {
+	frame.init();
+	await frame.load('root', 'hello.html');
+}
+</script>
+<style>html, body { height: 100%; margin: 0; } #shell, #root { height: 100%; }</style>
+</head>
+<body onload="onMocaLoad()">
+	<div id="shell" data-m-type="frame" data-m-scopeId="shell" data-m-scopePath="app">
+		<div id="root" data-m-type="frame" data-m-scopeId="root"></div>
+	</div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+﻿# ─────────────────────────────────────────────────────────────
+# MOCA IntelliSense — 내 PC 의 catalog.js 위치
+#
+#  · 이 파일을 "MOCA-IntelliSense-설치.bat" 과 같은 폴더에 두고 bat 을 실행하면,
+#    아래 경로의 catalog.js 를 계속 바라본다(파일이 바뀌면 자동 반영, 재설치 불필요).
+#  · 맨 앞이 # 인 줄은 무시한다. 실제 경로 한 줄만 남기면 된다.
+#  · 경로가 틀리면 경고를 띄우고 설치본에 담긴 사본으로 동작한다.
+#
+# 예시)
+#   C:\work\myapp\webapp\vendor\moca\js\catalog.js
+#   \\fileserver\moca\catalog.js
+#
+#  · 이 파일 대신 환경변수 MOCA_CATALOG 로 지정해도 된다
+#    (Win+R → rundll32 sysdm.cpl,EditEnvironmentVariables → 사용자 변수 새로 만들기).
+#  · 설치 후에는 VS Code 에서 Ctrl+Shift+P → "MOCA: catalog.js 위치 지정" 으로도 바꿀 수 있다.
+#
+#  ※ 설치 파일이 MOCA 엔진 폴더(vendor/moca/...) 안에 들어 있다면
+#     그 엔진의 js/catalog.js 를 알아서 찾으므로 이 파일은 필요 없다.
+# ─────────────────────────────────────────────────────────────
+
+# 아래 줄의 # 을 지우고 내 경로로 고치세요
+#C:\work\myapp\webapp\vendor\moca\js\catalog.js

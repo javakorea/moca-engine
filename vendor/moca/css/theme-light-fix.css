@@ -1,0 +1,354 @@
+@charset "utf-8";
+/* =====================================================================
+   MOCA — LIGHT THEME (1c · Warm Paper) 오버라이드 단일 파일
+   라이트 테마 전용 규칙은 "전부" 이 파일에 모은다. (base/moca/mobile.css 에는 두지 않음)
+   ▶ 색상 테마의 1차 수단은 base.css 의 CSS 변수(:root / :root.theme-light)다.
+     컴포넌트가 var(--c-*) 만 쓰면 여기에 규칙이 필요 없다.
+     이 파일에 남는 것은 변수로 표현할 수 없는 "구조적 차이"뿐:
+       ① 이미지/아이콘 filter 재색상  ② 다크=아웃라인 / 라이트=솔리드 같은 스타일 구조 차이
+       ③ 다크 전용 서브 배경(#0e1e2d 등 토큰 없는 색)의 라이트 대체값
+       ④ moca.css 의 !important 다크(CKEditor 등)를 동일 강도로 교정
+   ▶ 반드시 moca.css · base.css · mobile.css 보다 "뒤에" 로드할 것.
+   ▶ 모든 규칙은 :root.theme-light (= html.theme-light) 스코프라 다크에는 영향 없음.
+   ===================================================================== */
+
+/* ── 1. 배경-이미지 SVG 아이콘 대비 ──────────────────────────────
+   원본 아이콘이 밝은 회색(#cbd5e1 등)이라 라이트 배경에서 안 보임.
+   filter 로 중간 회색(#6b6b6b)으로 재색상. (mask 방식 아이콘은 변수 기반이라 제외) */
+:root.theme-light .moca_grid_toolbar .button,
+:root.theme-light .moca_grid_sort_btn,
+:root.theme-light .moca_grid_paging button.first,
+:root.theme-light .moca_grid_paging button.prev,
+:root.theme-light .moca_grid_paging button.next,
+:root.theme-light .moca_grid_paging button.last,
+:root.theme-light .moca_ipp_btn,
+:root.theme-light .btn_cmb,
+:root.theme-light .moca_ibn_btn.arrow,
+:root.theme-light .moca_grid_body thead th .moca_th_icon,
+:root.theme-light .ww_rimg {
+	filter: brightness(0) invert(0.42);
+}
+
+/* 툴바 아이콘 버튼 테두리는 filter 로 회색이 되므로 팔레트에 맞게 유지 */
+:root.theme-light .moca_grid_toolbar .button { border-color: var(--c-border-dark); }
+
+/* 필터창 접기(arrow) 버튼 — 위 filter 재색상은 배경까지 통째로 칠한다.
+   다른 아이콘 버튼과 달리 이 버튼은 배경색(--c-bg-elevated, moca.css .filterheader .fr 규칙)이 있어
+   버튼 전체가 회색 덩어리가 되고 화살표가 묻힘 → 배경을 투명으로 (아이콘만 재색상되도록) */
+:root.theme-light .itemTable .filterheader .fr button.moca_ibn_btn.arrow,
+:root.theme-light .itemTable .filterheader .fr button.moca_ibn_btn.arrow:hover {
+	background-color: transparent;
+}
+
+/* 콤보 화살표 — filter 불가(텍스트까지 어두워짐) → 어두운 chevron 데이터URI 로 교체 */
+:root.theme-light .moca_selectbox select {
+	background-image:
+		url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' stroke='%236b6455' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"),
+		linear-gradient(var(--c-border), var(--c-border)),
+		linear-gradient(var(--c-surface), var(--c-surface));
+}
+:root.theme-light .moca_selectbox select:hover:not(:disabled) {
+	background-image:
+		url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' stroke='%230f766e' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"),
+		linear-gradient(var(--c-border), var(--c-border)),
+		linear-gradient(var(--c-surface), var(--c-surface));
+}
+/* 그리드 selectbox 셀 접힘 화살표(_getInputSelectTag)도 native 콤보와 동일한 라이트 chevron 으로 —
+   기본 아이콘(icon_cmb_arrow*.svg)은 다크 primary(cyan)라 라이트에서 튄다(rest #6b6455 / hover #0f766e 초록). */
+:root.theme-light .moca_grid_body tbody td .moca_selectbox > input.moca_select {
+	background-image:
+		url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' stroke='%236b6455' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"),
+		linear-gradient(var(--c-border), var(--c-border)),
+		linear-gradient(var(--c-surface), var(--c-surface));
+}
+:root.theme-light .moca_grid_body tbody td .moca_selectbox > input.moca_select:hover {
+	background-image:
+		url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' stroke='%230f766e' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"),
+		linear-gradient(var(--c-border), var(--c-border)),
+		linear-gradient(var(--c-surface), var(--c-surface));
+}
+
+/* 캘린더 'today' 셀 — 공통 규칙이 배경을 --c-black(#000)으로 주는데(내부 button 배경은 특이도에 밀려 투명이라
+   검은 td 가 그대로 노출), 라이트 테마에선 검게 튄다(특히 multiCalendar to 패널의 오늘 날짜).
+   라이트에선 primary 연톤으로 교체 — 선택셀(teal outline)과 구분되는 오늘 마커. */
+:root.theme-light .moca_calendar_today { background: var(--c-primary-light) !important; }
+
+/* 캘린더 몸통 — moca.css 뒤쪽 다크 통합 구역이 배경을 --c-header-bg(다크)로 칠하는데 라이트 보정이
+   없어서 "어두운 몸통 + 라이트용 어두운 숫자 = 숫자가 안 보이는" 달력이 됐다
+   (2026-08-10 발견 — demo/erp 라이트도 동일했던 엔진 누락). */
+:root.theme-light .moca_calendar, :root.theme-light .moca_calendar_fromto { background: var(--c-white); border-color: var(--c-border-dark); }
+
+/* ── 2. 그리드 셀 체크박스 / 라디오 ──────────────────────────────
+   테두리가 --c-white 라 흰 배경에서 사라짐 → 어두운 테두리 + 체크 시 primary */
+:root.theme-light .moca_grid_body tbody td input[type="checkbox"],
+:root.theme-light .checkboxGroup .moca_checkbox_input {
+	border-color: var(--c-border-dark);
+	/* background 축약형 금지 — 축약은 background-image 까지 리셋해서
+	   :checked 의 체크 아이콘(icon_check.svg)을 지워버린다 */
+	background-color: #ffffff;
+}
+:root.theme-light .moca_grid_body tbody td input[type="checkbox"]:checked,
+:root.theme-light .checkboxGroup .moca_checkbox_input:checked {
+	background-color: var(--c-primary);   /* icon_check(흰색 체크)가 위에 보임 */
+	border-color: var(--c-primary);
+}
+:root.theme-light .moca_grid_body tbody td input[type="radio"] {
+	border-color: var(--c-border-dark);
+	background: #ffffff;
+}
+:root.theme-light .moca_grid_body tbody td input[type="radio"]:checked {
+	border-color: var(--c-primary);
+	background: radial-gradient(circle at center, var(--c-primary) 31%, #ffffff 31%);
+}
+
+/* radio 컴포넌트·그리드 툴바 라디오(.grid_toolbar_radio) — 체크 글로우가 다크용 네온 시안 하드코딩이라 라이트에선 틸로 교정 */
+:root.theme-light :is([data-m-type="radio"], .grid_toolbar_radio) input[type="radio"]:checked {
+	box-shadow: 0 0 4px rgba(15, 118, 110, 0.35);
+}
+
+/* 삭제선택 컬럼(DEL_CHK) X 아이콘 — 위 체크박스 흰 배경 보정보다 특이도를 높여
+   회색 X(체크 시 primary) 색이 유지되게 함 (모양은 moca.css mask 규칙 그대로) */
+:root.theme-light .moca_grid_body th[id="H_DEL_CHK"] .moca_checkbox_input,
+:root.theme-light .moca_grid_body td[id="DEL_CHK"] input[type="checkbox"] {
+	border: none;
+	background-color: var(--c-text-body);
+	opacity: 0.3;
+}
+:root.theme-light .moca_grid_body th[id="H_DEL_CHK"] .moca_checkbox_input:hover,
+:root.theme-light .moca_grid_body td[id="DEL_CHK"] input[type="checkbox"]:hover {
+	background-color: var(--c-text-sub);
+	opacity: 1;
+}
+:root.theme-light .moca_grid_body th[id="H_DEL_CHK"] .moca_checkbox_input:checked,
+:root.theme-light .moca_grid_body td[id="DEL_CHK"] input[type="checkbox"]:checked {
+	background-color: var(--c-primary);
+	opacity: 1;
+}
+
+/* 필수입력(data-m-required) 배경 틴트 — 라이트만 연앰버 배경을 준다(전통 조합: 붉은톤 테두리 + 연노랑).
+   테두리 색은 moca.css 공통 규칙(--c-req-border), 다크는 테두리만·고대비는 theme-hc.css 참조.
+   구분은 또렷한 앰버 배경 + 붉은 테두리색으로 낸다(테두리 굵기는 1px 그대로 — 2px 는 미관상 배제, 2026-07-21). */
+:root.theme-light [data-m-type][data-m-required="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="button"]),
+:root.theme-light [data-m-type][data-m-required="true"] select,
+:root.theme-light [data-m-type][data-m-required="true"] textarea,
+/* 그리드 셀 required(.req) 도 동일 앰버 배경 — 컴포넌트와 룩 일치(2026-07-21) */
+:root.theme-light .moca_grid_body tbody td input.req,
+:root.theme-light .moca_grid_body tbody td .moca_selectbox > input.moca_select.req,
+:root.theme-light .moca_grid_body tbody td .filterheader.req input.moca_input {
+	background-color: var(--c-req-bg);
+}
+
+/* ── 3. 셀 넘침 툴팁 — 팔레트 정합(선택 대비 유지) ──────────────── */
+:root.theme-light .moca_cell_tooltip {
+	background: #0f766e;
+	border-color: #0b5d56;
+	color: #ffffff;
+	box-shadow: 0 4px 14px rgba(60,50,30,0.28);
+}
+
+/* =====================================================================
+   4. CKEditor 크롬(.cke_*) — moca.css 다크 블록은 var(--c-*) !important 라
+      대부분 변수로 라이트가 자동 적용됨. 여기 남은 것은
+      토큰 매핑이 다른 배경(cke_top/grouptitle)·아이콘 filter·버튼 상태뿐.
+      (에디터 iframe '내부 본문' 은 별도 문서라 CSS 로 못 잡음 → textarea.js JS 로 처리)
+   ===================================================================== */
+:root.theme-light .cke_top { background: var(--c-grid-toolbar) !important; }
+:root.theme-light .cke_button:hover,
+:root.theme-light .cke_button:focus,
+:root.theme-light .cke_button:active {
+	background: var(--c-bg-hover) !important;
+	border-color: var(--c-border-dark) !important;
+}
+:root.theme-light .cke_button_on,
+:root.theme-light .cke_button_on:hover {
+	background: var(--c-primary-light) !important;
+	border: 1px solid var(--c-primary) !important;
+}
+
+/* 다크에선 아이콘을 밝게 반전(invert .85). 라이트에선 원본(어두운) 아이콘 그대로 */
+:root.theme-light .cke_button_icon { filter: none !important; }
+:root.theme-light .cke_button_on .cke_button_icon {
+	filter: brightness(0) saturate(100%) invert(34%) sepia(58%) saturate(560%) hue-rotate(130deg) !important;
+}
+:root.theme-light .cke_panel_grouptitle { background: var(--c-grid-toolbar) !important; }
+
+/* =====================================================================
+   5. 대시보드 / 위젯 — 변수로 못 담는 라이트 잔여 교정
+      (토큰과 1:1 이던 색은 moca.css 를 var() 로 치환하면서 규칙 자체가 삭제됨.
+       남은 것은 다크 전용 서브 배경과 토큰 의미가 갈리는 색뿐)
+   ===================================================================== */
+
+:root.theme-light .avg_c_low, :root.theme-light .player_c_lope { color: var(--c-warning); }
+
+/* ── 5-2. 날씨 위젯 ── */
+:root.theme-light .ww_fc { background: var(--c-bg); }
+:root.theme-light .ww_city_btn { background: var(--c-bg-input); }
+:root.theme-light .ww_city_btn:hover { border-color: var(--c-primary); }
+:root.theme-light .ww_city_list { background: var(--c-surface); box-shadow: var(--shadow-lg); }
+
+
+/* ── 5-3. 달력 위젯 ── */
+:root.theme-light .wc_nav { background: var(--c-bg); }
+:root.theme-light .wc_dow_sun, :root.theme-light .wc_sun .wc_di { color: #d05a52; }
+:root.theme-light .wc_dow_sat, :root.theme-light .wc_sat .wc_di { color: #3f74c4; }
+:root.theme-light .wc_di:hover { background: var(--c-bg-hover); }
+:root.theme-light .wc_today .wc_di { color: #ffffff !important; }
+
+
+/* ── 5-5. 위젯 편집 UI ── */
+:root.theme-light .widget_edit_bar { background: var(--c-grid-toolbar); }
+:root.theme-light .ws_picker { background: var(--c-surface); border-color: var(--c-border-dark); box-shadow: var(--shadow-lg); }
+:root.theme-light .wsp_btn { background: var(--c-bg); border-color: var(--c-border); color: var(--c-text-sub); }
+:root.theme-light .wsp_btn:hover { background: var(--c-primary-light); border-color: var(--c-primary); color: var(--c-primary); }
+:root.theme-light .widget_kpi_icon.purple { background: rgba(124,58,237,0.10); color: #7c3aed; }
+
+/* ── 5-6. 공용 대시보드 툴팁 ── */
+:root.theme-light .moca_grid_tooltip { color: #ffffff; }
+
+/* =====================================================================
+   6. 라이트 테마 대시보드 카드 — 웜 페이퍼 톤다운
+      대시보드 배경(§7 흰색) 위에서 카드가 한 단계 가라앉아 보이도록
+      카드(.widget_card)·편집 바(.widget_edit_bar) 범위에서만 변수 재정의.
+      카드 면 #f2efe9(웜 페이퍼) 기준으로 서브배경/보더/연한 텍스트를
+      같은 웜 계열로 맞춰 가독성 확보. (다른 라이트 화면에는 영향 없음)
+   ===================================================================== */
+:root.theme-light .widget_card,
+:root.theme-light .widget_edit_bar {
+	/* 배경 레이어 — 카드 면(#f2efe9)보다 한 단계씩 어두운 웜 그레이 */
+	--c-surface:        #f2efe9;
+	--c-bg:             #e5e0d4;
+	--c-bg-input:       #ece7dc;
+	--c-bg-input-focus: #ece7dc;
+	--c-bg-elevated:    #eae4d8;
+	--c-bg-hover:       #ddd7c8;
+	--c-grid-toolbar:   #e8e3d7;
+	--c-grid-hover:     #ddd7c8;
+
+	/* 보더 — 카드 톤에 맞춘 웜 그레이 */
+	--c-border:      #ddd5c3;
+	--c-border-dark: #bfb6a1;
+
+	/* 텍스트 — 진한 본문(--c-text #2c2a24)은 기본값 상속, 연한 계열만 가독성 보정 */
+	--c-text-sub:   #6b6455;
+	--c-text-muted: #6b6455;
+}
+
+/* 카드 입체감 — 흰 배경 위 은은한 웜 그림자 */
+:root.theme-light .widget_card { box-shadow: 0 1px 4px rgba(60,50,30,0.10); }
+
+/* =====================================================================
+   7. 라이트 테마 — 대시보드 탭일 때만 MDI 배경 흰색
+      .wdash_wrap 은 대시보드 화면에만 존재하는 래퍼라 다른 업무화면은
+      매칭 자체가 안 됨. mdi_body 는 "지금 보이는 패널"(display:none 아닌
+      패널) 안에 .wdash_wrap 이 있을 때만 흰색 — MDI 분할 시 영역별 독립 판정.
+   ===================================================================== */
+:root.theme-light .mdi_body:has(> .mdi_panel:not([style*="none"]) .wdash_wrap) { background: #ffffff; }
+:root.theme-light .wdash_wrap { background: #ffffff; }
+
+/* =====================================================================
+   8. 헤더 / 사이드바 / 푸터 (base.css 에서 이동)
+   ===================================================================== */
+:root.theme-light .header::after { display: none; }
+:root.theme-light .header h3 { color: #2c2a24; }
+:root.theme-light .header h3 span { color: #6b6455; }
+:root.theme-light .header_username { color: #2c2a24; }
+/* 테두리는 두지 않는다 — 사용자 표식은 누르는 것이 아니라 읽는 것이라, 테두리를 주면
+   옆의 아이콘 버튼과 똑같이 보여 눌러보게 된다(다크 기본 규칙과 같은 이유) */
+:root.theme-light .header_user_icon { background: #f0ebe1; border: none; box-shadow: none; color: #6b6455; }
+:root.theme-light .header_logout_btn { border-color: #d6cdbc; color: #2c2a24; background: #fffdf9; }
+:root.theme-light .header_logout_btn:hover { border-color: var(--c-primary); color: var(--c-primary); background: var(--c-primary-light); }
+
+/* 테마 전환 토글(toggle 컴포넌트) — 라이트에선 헤더도 밝으므로 라벨을 다크 텍스트로 복귀
+   (base.css 가 다크 헤더용으로 흰색 라벨을 강제하는 것을 교정) */
+:root.theme-light .header_theme_toggle { background: rgba(0,0,0,0.04); border: 1px solid #e7e0d4; }
+:root.theme-light .header_theme_toggle .mtg_label { color: #6b6455; }
+
+/* 사이드바 */
+:root.theme-light .left h3::before { background: #d6cdbc; }
+:root.theme-light .left h3.active { background: var(--c-primary-light); }
+
+/* 사이드바 트리 (moca.css 에서 이동) — 그룹 틸 볼드·활성 항목 연틸 배경+좌측 3px 틸 바 */
+:root.theme-light .moca_treeview .has-children > .tree-row { color: var(--c-primary); font-weight: 700; }
+:root.theme-light .moca_treeview .has-children > .tree-row .tree-toggle { color: var(--c-primary); }
+:root.theme-light .moca_treeview .tree-leaf.active { background: #e4f0ee; color: var(--c-primary); font-weight: 700; box-shadow: inset 3px 0 0 var(--c-primary); }
+
+/* 스크롤바 */
+:root.theme-light ::-webkit-scrollbar-thumb { background: #d0c6b3; }
+:root.theme-light ::-webkit-scrollbar-thumb:hover { background: #b3aa98; }
+
+/* 모바일 햄버거 버튼 (mobile.css 에서 이동) */
+:root.theme-light .mob_hamburger_btn:hover { background: rgba(0,0,0,0.05); }
+
+/* =====================================================================
+   9. 검색영역 / 버튼 (moca.css 에서 이동)
+      조회 버튼과 범용 버튼은 Warm Paper 시안을 유지한다.
+      패널 CRUD는 테마와 무관한 행동 우선순위를 따른다:
+      신규/수정/삭제=보더형, 저장=면 채움형, 취소=중립 보더형.
+   ===================================================================== */
+:root.theme-light .moca_table_search { background:var(--c-grid-toolbar); }
+:root.theme-light .moca_table_search [data-m-cell="td"] button.btn_search, :root.theme-light .btn_outline, :root.theme-light .btn_search { background:var(--c-primary); border:1px solid var(--c-primary); color:#ffffff; box-shadow:none; }
+:root.theme-light .moca_table_search [data-m-cell="td"] button.btn_search:hover, :root.theme-light .btn_outline:hover, :root.theme-light .btn_search:hover { background:var(--c-primary-dark); border-color:var(--c-primary-dark); color:#ffffff; }
+:root.theme-light .btn_primary { background:var(--c-primary); border-color:var(--c-primary); color:#ffffff; }
+:root.theme-light .btn_primary:hover { background:var(--c-primary-dark); border-color:var(--c-primary-dark); color:#ffffff; filter:none; }
+:root.theme-light .btn_danger { background:var(--c-danger); border-color:var(--c-danger); color:#ffffff; }
+:root.theme-light .btn_danger:hover { background:#a8463d; border-color:#a8463d; color:#ffffff; filter:none; }
+:root.theme-light .btn_success, :root.theme-light .bd_btn_save, :root.theme-light .btn_save, :root.theme-light .moca_btn_confirm { color:#ffffff; }
+:root.theme-light .btn_neutral, :root.theme-light .bd_btn_close, :root.theme-light .btn_close { background:var(--c-surface); border:1px solid var(--c-text-sub); color:var(--c-text); }
+:root.theme-light .btn_neutral:hover, :root.theme-light .bd_btn_close:hover, :root.theme-light .btn_close:hover { background:var(--c-grid-hover); border-color:var(--c-text-sub); color:var(--c-text); }
+:root.theme-light .bd_btn_new { background:transparent; border-color:var(--c-text-sub); color:var(--c-text); }
+:root.theme-light .bd_btn_new:hover { background:var(--c-grid-hover); border-color:var(--c-text-sub); color:var(--c-text); }
+:root.theme-light .bd_btn_edit { background:transparent; border-color:var(--c-primary); color:var(--c-primary); }
+:root.theme-light .bd_btn_edit:hover { background:var(--c-primary-light); border-color:var(--c-primary); color:var(--c-primary); filter:none; }
+:root.theme-light .bd_btn_del { background:transparent; border-color:var(--c-danger); color:var(--c-danger); }
+:root.theme-light .bd_btn_del:hover { background:rgba(193,85,74,0.12); border-color:var(--c-danger); color:var(--c-danger); filter:none; }
+:root.theme-light .bd_btn_cancel { background:transparent; border-color:var(--c-text-sub); color:var(--c-text-sub); }
+:root.theme-light .bd_btn_cancel:hover { background:var(--c-grid-hover); border-color:var(--c-text-sub); color:var(--c-text); }
+
+/* =====================================================================
+   10. MDI / Tab (moca.css 에서 이동)
+   ===================================================================== */
+/* 콘텐츠 패널 카드(Warm Paper 시안) — 화면 루트(page_wrap)를 큰 패널 카드로 감쌈.
+   중첩 page_wrap(레이아웃 자동삽입 래퍼)은 .mdi_panel 직계가 아니므로 카드 스타일을 받지 않는다 */
+:root.theme-light .mdi_panel > .page_wrap { background:var(--c-surface); border:1px solid var(--c-border); padding:15px; border-radius: var(--radius-lg);}
+
+/* MDI 크롬 — 베이지 탭바·서브틀 보더·중립 툴버튼 */
+:root.theme-light .mdi_tabbar { background:#eee8dc; padding:6px 15px;}
+:root.theme-light .mdi_tab { background:#f4f0e7; border: 1px solid var(--c-border-dark); border-radius: var(--radius-md);}
+:root.theme-light .mdi_tab:hover { background:#f0ebe1; }
+:root.theme-light .mdi_tab.active { background:var(--c-surface); border-color: var(--c-border-dark); font-weight:700; }
+:root.theme-light .mdi_body { border-color:var(--c-border); }
+:root.theme-light .mdi_split_btn, :root.theme-light .mdi_titlehide_btn, :root.theme-light .mdi_save_btn { border-color:var(--c-border-dark); background:var(--c-surface); }
+:root.theme-light .mdi_save_btn::before { background:var(--c-text-sub); }
+:root.theme-light .mdi_save_btn:hover { box-shadow:none; border-color:var(--c-primary); }
+:root.theme-light .mdi_save_btn:hover::before { background:var(--c-primary); }
+:root.theme-light .mdi_titlehide_btn::before { background:var(--c-text-sub); }
+:root.theme-light .mdi_titlehide_btn:hover { box-shadow:none; border-color:var(--c-primary); }
+:root.theme-light .mdi_titlehide_btn:hover::before { background:var(--c-primary); }
+:root.theme-light .mdi_split_btn::before { background:var(--c-text-sub); }
+:root.theme-light .mdi_split_btn:hover { box-shadow:none; border-color:var(--c-primary); }
+:root.theme-light .mdi_split_btn:hover::before { background:var(--c-primary); }
+:root.theme-light .mdi_closeall_btn { border-color:var(--c-border-dark); background:var(--c-surface); }
+:root.theme-light .mdi_tabnav_btn { border-color:var(--c-border-dark); background:var(--c-surface); }
+:root.theme-light .mdi_tabnav_btn::before { border-left-color:var(--c-text-sub); border-bottom-color:var(--c-text-sub); }
+:root.theme-light .mdi_tabnav_btn:hover { box-shadow:none; border-color:var(--c-primary); }
+:root.theme-light .mdi_tabnav_btn:hover::before { border-left-color:var(--c-primary); border-bottom-color:var(--c-primary); }
+:root.theme-light .mdi_tabnav_btn:disabled { border-color:var(--c-border); background:transparent; }
+
+/* Tab 컴포넌트 — 탭 패널/활성 탭을 surface 로 (active 탭 하단 보더도 같이 바꿔야 패널과 이음새 없음) */
+:root.theme-light .moca_tab_btn.active { background:var(--c-surface); border-bottom-color:var(--c-surface); }
+:root.theme-light .moca_tab_panel { background:var(--c-surface); }
+
+/* =====================================================================
+   11. 레이아웃 디버그 (moca.css 에서 이동) — 시안(Electric Cyan) 하드코딩 색을 딥틸 기준으로 대체.
+      라벨·FAB 텍스트는 딥틸 배경 위 흰색, 토큰 칩은 크림 배경.
+      화살표는 --m-arrow-c: var(--c-primary) 로 테마 자동 연동(다크=마룬 채움 위 시안 / 라이트=베이지 채움 위 딥틸)
+   ===================================================================== */
+:root.theme-light .moca_layout_debug_fab.on { color: #ffffff; box-shadow: 0 0 8px rgba(15,118,110,.45); }
+:root.theme-light .moca_layout.moca_layout_debug,
+:root.theme-light .moca_layout_debug .moca_layout { outline-color: rgba(15,118,110,.55); }
+:root.theme-light .moca_layout_debug .moca_layout_pane { outline-color: rgba(15,118,110,.8); background: rgba(15,118,110,.07); }
+:root.theme-light .moca_layout_debug .moca_layout_tag { color: #ffffff; box-shadow: 0 2px 8px rgba(15,118,110,.35); }
+:root.theme-light .moca_layout_debug .moca_layout_pane::before { color: #0b5d56; background: rgba(255,253,249,.95); border-color: rgba(15,118,110,.5); }
+/* 라벨 hover 칸 채움 — 다크 마룬(#602F32) 대신 웜 베이지 (딥틸 화살표·토큰 칩과 대비 유지) */
+:root.theme-light .moca_layout_debug .moca_layout_tag:hover ~ .moca_layout_pane { outline-color: #0a4f49; }
+:root.theme-light .moca_layout_debug .moca_layout_tag:hover ~ .moca_layout_pane::after { background: #ccba99; }

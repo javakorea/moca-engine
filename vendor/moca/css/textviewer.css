@@ -1,0 +1,306 @@
+@charset "UTF-8";
+/*
+ * textviewer — 텍스트·XML 뷰어 스타일 (js/textviewer.js 전용)
+ * --------------------------------------------------------------------------
+ * 뷰어 3형제(pdfviewer·imageviewer·textviewer)와 같은 방침으로 코어(moca.css)에 싣지 않고
+ * 컴포넌트가 <link> 를 주입한다.
+ *
+ * ★ 줄 높이(.moca_txv_line)는 **고정이어야 한다.** 스크립트가 이 높이로 "어느 구간을 그릴지"를
+ *   계산하기 때문이다(창 렌더). 여기에 가변 높이를 주면 스크롤 위치와 내용이 어긋난다.
+ */
+
+.moca_textviewer {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	background: var(--c-bg);
+	border: 1px solid var(--c-border);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+/* ── 툴바 ─────────────────────────────────────────────────────── */
+.moca_txv_toolbar {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	padding: 6px 8px;
+	background: var(--c-surface);
+	border-bottom: 1px solid var(--c-border);
+	color: var(--c-text);
+	font-size: 12px;
+	flex-wrap: wrap;
+}
+.moca_txv_toolbar .moca_txv_sp { flex: 1 1 auto; }
+
+.moca_txv_btn {
+	display: inline-flex; align-items: center; justify-content: center;
+	min-width: 28px; height: 26px; padding: 0 7px;
+	background: var(--c-bg-elevated, var(--c-bg));
+	color: var(--c-text);
+	border: 1px solid var(--c-border-dark);
+	border-radius: 3px;
+	font-size: 12px; line-height: 1; cursor: pointer;
+}
+.moca_txv_btn:hover { border-color: var(--c-primary); color: var(--c-primary); }
+.moca_txv_btn:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+
+.moca_txv_find {
+	width: 150px; height: 26px; padding: 0 6px;
+	background: var(--c-bg-input, var(--c-bg));
+	color: var(--c-text);
+	border: 1px solid var(--c-border-dark);
+	border-radius: 3px; font-size: 12px;
+}
+.moca_txv_sel {
+	height: 26px; padding: 0 4px;
+	background: var(--c-bg-input, var(--c-bg));
+	color: var(--c-text);
+	border: 1px solid var(--c-border-dark);
+	border-radius: 3px; font-size: 12px;
+}
+.moca_txv_zoomval {
+	min-width: 44px; height: 26px; padding: 0;
+	border: 0; background: none; color: var(--c-text-sub);
+	font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap;
+}
+.moca_txv_zoomval:hover { color: var(--c-primary); text-decoration: underline; }
+.moca_txv_hits { color: var(--c-text-sub); min-width: 44px; text-align: center; white-space: nowrap; }
+.moca_txv_hits.is_none { color: var(--c-danger, #d9534f); font-weight: 600; }   /* 못 찾았음을 분명히 */
+.moca_txv_lineinput {
+	width: 44px; height: 26px; padding: 0 4px;
+	background: var(--c-bg-input, var(--c-bg));
+	color: var(--c-text);
+	border: 1px solid var(--c-border-dark);
+	border-radius: 3px; font-size: 12px; text-align: center;
+}
+
+/* ── 본문 ─────────────────────────────────────────────────────── */
+.moca_txv_body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+	background: var(--c-bg);
+	font-family: Consolas, "D2Coding", "Nanum Gothic Coding", monospace;
+	font-size: calc(12.5px * var(--z, 1));   /* 배율 — 아래 .moca_txv_line 높이와 함께 커진다 */
+
+	/* ★ 스크롤 앵커링을 끈다 — 이 뷰어는 보이는 구간만 그리고 위·아래를 자리표로 채우는
+	   창(window) 렌더라, 내용이 통째로 바뀔 때마다 브라우저가 "보던 요소를 붙잡아 두려고"
+	   스크롤 위치를 스스로 옮긴다. 관성 스크롤(폰 스와이프)과 겹치면 그 보정이 계속 쌓여
+	   **끝없이 밀려 올라간다**(2026-08-27 폰 지적). 위치는 우리가 계산한 자리표가 정한다. */
+	overflow-anchor: none;
+	/* 뷰어 끝에서 페이지가 딸려 움직이지 않게 — 뷰어 안에서만 스크롤된다 */
+	overscroll-behavior: contain;
+}
+
+/* ★ 잡고 끌 수 있는 스크롤바 (2026-08-27 요청)
+   폰의 기본 오버레이 스크롤바는 가늘고 잠깐 나타났다 사라져 손으로 잡을 수 없다.
+   수만 줄짜리 로그에서는 "쓸어 넘기기"보다 스크롤바를 끄는 편이 훨씬 정확하다. */
+
+
+
+
+
+
+/* 한 줄 — 높이 고정(위 주석) */
+.moca_txv_line {
+	display: flex;
+	align-items: flex-start;
+	height: calc(20px * var(--z, 1));
+	line-height: calc(20px * var(--z, 1));
+	white-space: pre;
+}
+.moca_txv_no {
+	flex: 0 0 auto;
+	width: 58px;
+	padding-right: 10px;
+	text-align: right;
+	color: var(--c-text-muted);
+	background: var(--c-surface);
+	border-right: 1px solid var(--c-border);
+	user-select: none;
+	position: sticky;
+	left: 0;
+}
+.moca_txv_tx { flex: 1 1 auto; padding: 0 10px; color: var(--c-text); }
+
+/* 줄번호 끄기 */
+.moca_textviewer:not(.is_lineno) .moca_txv_no { display: none; }
+
+/* 줄바꿈 켜기 — 이때는 높이가 가변이라 스크립트가 창 렌더를 쓰지 않는다 */
+.moca_textviewer.is_wrap .moca_txv_line { height: auto; white-space: pre-wrap; word-break: break-all; }
+
+/* 찾은 낱말 — 전부 같은 색이면 ▲▼ 로 옮겨 다닐 때 "지금 어느 것인지" 알 수 없다.
+   그래서 **나머지는 은은하게, 지금 항목만 또렷하게** 칠한다(2026-08-27 지적). */
+.moca_txv_line mark {
+	background: color-mix(in srgb, var(--c-primary) 32%, transparent);
+	color: var(--c-text);
+	border-radius: 2px;
+}
+/* 지금 항목은 **형광 노랑** — 테마색(청록) 계열과 색상 자체가 달라서
+   여러 개가 깔린 화면에서도 한눈에 찾힌다. 다크·라이트 어느 쪽에서도 잘 보인다. */
+.moca_txv_line mark.is_cur {
+	background: #ffe600;
+	color: #111;
+	font-weight: 700;
+	outline: 2px solid #ffe600;               /* 한 칸 더 커 보이게 — 스치듯 봐도 눈에 띈다 */
+	outline-offset: 0;
+	border-radius: 2px;
+}
+
+.moca_txv_more, .moca_txv_note {
+	padding: 8px 12px;
+	color: var(--c-text-sub);
+	background: var(--c-surface);
+	border-top: 1px solid var(--c-border);
+	font-size: 12px;
+	white-space: normal;
+}
+.moca_txv_note { border-top: 0; border-bottom: 1px solid var(--c-border); }
+
+.moca_txv_msg { padding: 24px 16px; color: var(--c-text-sub); font-size: 13px; text-align: center; }
+.moca_txv_msg.is_error { color: var(--c-danger, #ff6b6b); }
+
+/* ── XML 트리 ─────────────────────────────────────────────────── */
+.moca_txv_xml { padding: 10px 12px; }
+/* ★ 소스는 **줄바꿈하지 않는다** — 가로로 스크롤해서 본다.
+   종전엔 pre-wrap + break-all 이라, 들여쓰기가 깊어져 남는 폭이 좁아지면
+   글자가 한 자씩 세로로 흘렀다(폰 실측 지적, 2026-08-27).
+   들여쓰기 폭은 --d(깊이)로 받아 CSS 가 정한다 — 폰에서는 절반으로 줄인다. */
+.moca_txv_xnode {
+	position: relative; line-height: calc(20px * var(--z, 1));
+	white-space: nowrap;
+	padding-left: calc(var(--d, 0) * 16px);
+}
+.moca_txv_xml { width: max-content; min-width: 100%; }   /* 가로 스크롤이 내용 끝까지 닿게 */
+.moca_txv_xnode .xt,    .moca_txv_tx .xt     { color: var(--c-text-sub); }
+.moca_txv_xnode .xa,    .moca_txv_tx .xa     { color: var(--c-primary); }
+.moca_txv_xnode .xv,    .moca_txv_tx .xv     { color: var(--c-text); }
+/* 텍스트 노드는 원문 줄바꿈·들여쓰기를 살린다 — 이게 없으면 <script> 안의 코드가 한 줄로 뭉친다.
+   pre-wrap 이라 긴 줄은 접히므로 가로 스크롤도 생기지 않는다. 값이 한 줄인 XML 데이터에는 영향이 없다. */
+.moca_txv_xnode .xtext  { color: var(--c-text); white-space: pre-wrap; }
+.moca_txv_xnode .xc,    .moca_txv_tx .xc     { color: var(--c-text-muted); font-style: italic; }
+.moca_txv_tx .xs { color: var(--c-text); }
+.moca_txv_tx .xk { color: var(--c-primary); }
+
+/* 접기 손잡이 — 네모 박스에 담긴 −(열림, 누르면 접힘) / +(닫힘, 누르면 펼침).
+   ▾▸ 화살표는 작고 흐려서 손가락으로 겨냥하기 어려웠다(폰 지적, 2026-08-27).
+   +/− 는 뜻이 분명하고, 테두리 박스가 있으면 "누를 수 있는 것"으로 바로 읽힌다.
+   크기는 배율(--z)을 따라가 확대하면 손잡이도 같이 커진다. */
+.moca_txv_fold {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width:  calc(18px * var(--z, 1));
+	height: calc(18px * var(--z, 1));
+	margin-right: 5px;
+	vertical-align: middle;
+	border: 1px solid var(--c-border-dark);
+	border-radius: 3px;
+	background: var(--c-surface);
+	color: var(--c-text);
+	font-size: calc(14px * var(--z, 1));
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+	user-select: none;
+}
+.moca_txv_fold:hover { border-color: var(--c-primary); color: var(--c-primary); }
+.moca_txv_fold::before { content: '−'; }
+.moca_txv_xnode.is_closed > .moca_txv_fold::before { content: '+'; }
+.moca_txv_xnode.is_closed > .moca_txv_xkids,
+.moca_txv_xnode.is_closed > .xclose { display: none; }
+.moca_txv_xnode.is_closed > .xt:last-of-type::after { content: ' … '; color: var(--c-text-muted); }
+
+@media (max-width: 768px) {
+	/* ★ 툴바 한 줄 배치 — 폰 지적(2026-08-28): 고정폭들이 넓어 ⤓ 가 둘째 줄로 밀렸다.
+	   찾기칸만 남는 폭을 흡수하게 하고(늘었다 줄었다), 나머지는 최소폭·간격을 좁힌다.
+	   스페이서는 감춘다 — 어차피 그 사이의 선택박스 2개가 폰에서 안 보인다(아래). */
+	.moca_txv_toolbar { gap: 4px; padding: 6px; }
+	.moca_txv_toolbar .moca_txv_sp { display: none; }
+	/* 줄바꿈 판정은 min-width 가 아니라 flex-basis 로 한다 — basis 를 최소폭까지 내려야
+	   좁은 모달(300px 남짓)에서도 마지막 버튼이 둘째 줄로 안 밀린다(실측). */
+	.moca_txv_find { flex: 1 1 40px; width: auto; min-width: 40px; }
+	.moca_txv_hits { min-width: 0; }
+	.moca_txv_btn { min-width: 26px; padding: 0 5px; }
+	.moca_txv_zoomval { min-width: 36px; }
+	.moca_txv_linetotal { display: none; }   /* 줄 이동칸만 남긴다(전체 줄 수는 도움말·로그에 있다) */
+	.moca_txv_no   { width: 42px; padding-right: 6px; }
+	.moca_txv_body { font-size: calc(12px * var(--z, 1)); }
+	/* 좁은 화면에서는 인코딩·모드 선택을 감춘다(대부분 자동 판별로 충분하다) */
+	.moca_txv_toolbar .moca_txv_sel { display: none; }
+	/* 트리 들여쓰기를 절반으로 — 폰에서는 깊이가 조금만 깊어져도 가로로 크게 밀린다 */
+	.moca_txv_xnode { padding-left: calc(var(--d, 0) * 8px); }
+	.moca_txv_xml   { padding: 8px 10px; }
+	/* 손잡이는 폰에서 더 크게 — 손가락으로 눌러야 한다 */
+	.moca_txv_fold {
+		width:  calc(22px * var(--z, 1));
+		height: calc(22px * var(--z, 1));
+		font-size: calc(16px * var(--z, 1));
+	}
+}
+
+/* ★ 모바일 높이 규칙 (2026-08-27 폰 실측 → 2차 수정) ─────────────────────────
+   1차엔 height:72svh 로 못박았는데, 그러면 부모가 높이를 제대로 주는 화면에서도
+   **뷰어가 칸을 못 채운다**(탭 패널이 화면을 꽉 채워도 뷰어만 작게 남는다).
+   그래서 높이는 부모에게 맡기고(height:100%), 대신 **상한만** 둔다:
+   부모가 높이를 안 주는 화면(모바일 세로 스택 등)에서 height 가 auto 로 풀려
+   문서 전체 길이만큼 늘어나는 것을 여기서 막는다 — 그때만 상한이 작동한다. */
+@media (max-width: 768px) {
+	.moca_textviewer {
+		max-height: 82vh;      /* svh 미지원 브라우저 대비 */
+		max-height: 82svh;
+		min-height: 240px;
+	}
+	/* ★ 레이아웃 칸(pane)으로 쓰일 때는 위 min-height 가 먹지 않는다 —
+	   `.moca_layout > .moca_layout_pane { min-height: 0 }` 이 더 구체적이기 때문이다.
+	   모바일에서 레이아웃이 세로로 쌓이면 뷰어 칸이 **내용 높이(2px)로 접혀** 거의 안 보였다
+	   (폭 500px 실측). 특이도를 올려 되찾는다. */
+	.moca_layout > .moca_layout_pane.moca_textviewer {
+		min-height: 46vh;
+		min-height: 46svh;
+	}
+}
+
+/* 네이티브 스크롤바는 감춘다 — 엔진이 그리는 드래그 막대(.moca_dragbar)가 그 역할을 대신한다.
+   둘 다 보이면 막대가 두 줄로 겹친다. 휠·터치 스크롤은 그대로 동작한다. */
+.moca_txv_body { scrollbar-width: none; }
+.moca_txv_body::-webkit-scrollbar { width: 0; height: 0; }
+
+/* ── 가독성 — 본문은 테마 색조 대신 **최대 대비**로 (2026-08-27 지시) ────────────
+   로그·소스는 오래 들여다보는 화면이라 배경과 글씨가 또렷해야 한다.
+   테마를 따라가되 색조는 빼고 흑백으로 간다:
+     다크  → 검정 바탕 + 흰 글씨
+     라이트 → 흰 바탕 + 검정 글씨
+   툴바는 화면의 다른 부분과 어울려야 하므로 테마색을 그대로 쓴다(여기서 건드리지 않는다). */
+.moca_txv_body { background: #0d0d0d; color: #f2f2f2; }
+.moca_txv_no   { background: #171717; color: #8a8a8a; border-right-color: #2b2b2b; }
+.moca_txv_tx   { color: inherit; }
+/* 구문 색 — 트리(.moca_txv_xnode)와 소스(.moca_txv_tx)가 **같은 팔레트**를 쓴다.
+   모드를 바꿔도 같은 것이 같은 색이어야 눈이 다시 적응하지 않는다. */
+.moca_txv_xnode .xt,    .moca_txv_tx .xt    { color: #9adcff; }   /* 태그 */
+.moca_txv_xnode .xa,    .moca_txv_tx .xa    { color: #ffd479; }   /* 속성 이름 */
+.moca_txv_xnode .xv,    .moca_txv_tx .xv    { color: #b5f4a5; }   /* 속성 값 */
+.moca_txv_xnode .xtext                      { color: #f2f2f2; }   /* 본문 글자 */
+.moca_txv_xnode .xc,    .moca_txv_tx .xc    { color: #8a8a8a; }   /* 주석 */
+.moca_txv_tx .xs { color: #e8a87c; }   /* 문자열 */
+.moca_txv_tx .xk { color: #c9a0ff; }   /* 예약어 */
+.moca_txv_fold { background: #1c1c1c; color: #f2f2f2; border-color: #3a3a3a; }
+
+:root.theme-light .moca_txv_body { background: #ffffff; color: #111111; }
+:root.theme-light .moca_txv_no   { background: #f4f4f4; color: #6b6b6b; border-right-color: #dcdcdc; }
+:root.theme-light .moca_txv_xnode .xt,    :root.theme-light .moca_txv_tx .xt    { color: #0b5fa5; }
+:root.theme-light .moca_txv_xnode .xa,    :root.theme-light .moca_txv_tx .xa    { color: #8a5a00; }
+:root.theme-light .moca_txv_xnode .xv,    :root.theme-light .moca_txv_tx .xv    { color: #146c2e; }
+:root.theme-light .moca_txv_xnode .xtext                                        { color: #111111; }
+:root.theme-light .moca_txv_xnode .xc,    :root.theme-light .moca_txv_tx .xc    { color: #6b6b6b; }
+:root.theme-light .moca_txv_tx .xs { color: #a8400a; }
+:root.theme-light .moca_txv_tx .xk { color: #6b21a8; }
+:root.theme-light .moca_txv_fold { background: #f4f4f4; color: #111111; border-color: #c8c8c8; }
+
+/* 찾은 낱말 — 흑백 바탕 위에서도 또렷하게 (지금 항목은 형광 노랑 그대로) */
+.moca_txv_line mark { background: rgba(0, 200, 255, .30); color: inherit; }
+:root.theme-light .moca_txv_line mark { background: rgba(0, 140, 200, .28); color: #111111; }

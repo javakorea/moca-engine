@@ -1,0 +1,192 @@
+@charset "UTF-8";
+/*
+ * hwpviewer — 한글문서 뷰어 스타일 (plugins/hwpviewer.js 전용)
+ * --------------------------------------------------------------------------
+ * HWPX 본문은 **엔진이 직접 그린다** — 문단·표·그림이 우리 DOM 이라 여기서 모양을 정한다.
+ * 다만 글자 크기·색·글꼴·정렬은 문서가 지정한 값을 인라인 스타일로 넣으므로 여기서 덮지 않는다.
+ * 종이는 테마와 무관하게 흰색(pdfviewer·docviewer 와 같은 원칙 — 문서 원본 재현).
+ */
+
+.moca_hwpviewer {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	background: var(--c-bg);
+	border: 1px solid var(--c-border);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+/* ── 툴바 ─────────────────────────────────────────────────────── */
+.moca_hwp_toolbar {
+	flex: 0 0 auto;
+	display: flex; align-items: center; gap: 5px;
+	padding: 6px 8px;
+	background: var(--c-surface);
+	border-bottom: 1px solid var(--c-border);
+	color: var(--c-text); font-size: 12px; flex-wrap: wrap;
+}
+.moca_hwp_toolbar .moca_hwp_sp { flex: 1 1 auto; }
+.moca_hwp_btn {
+	display: inline-flex; align-items: center; justify-content: center;
+	min-width: 28px; height: 26px; padding: 0 7px;
+	background: var(--c-bg-elevated, var(--c-bg));
+	color: var(--c-text);
+	border: 1px solid var(--c-border-dark);
+	border-radius: 3px; font-size: 12px; line-height: 1; cursor: pointer;
+}
+.moca_hwp_btn:hover { border-color: var(--c-primary); color: var(--c-primary); }
+.moca_hwp_btn:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+.moca_hwp_fmt, .moca_hwp_zoomval, .moca_hwp_pages { color: var(--c-text-sub); }
+/* 배율 표시 = [폭 맞춤] 버튼 — 테두리·배경 없이 글자만(pdfviewer·docviewer 와 같은 규약) */
+.moca_hwp_zoomval { padding: 0; border: 0; background: none; font: inherit; font-size: 12px; cursor: pointer; }
+.moca_hwp_zoomval:hover { color: var(--c-primary); text-decoration: underline; }
+/* ★ 폭 고정 — 값이 길어져도 툴바가 밀리지 않게(배율 100%→250%) */
+.moca_hwp_pages, .moca_hwp_zoomval {
+	color: var(--c-text-sub); text-align: center;
+	display: inline-block; flex: 0 0 46px; width: 46px;
+	overflow: hidden; white-space: nowrap;
+}
+.moca_hwp_pageinput {
+	width: 44px; height: 26px; padding: 0 4px;
+	background: var(--c-bg-input, var(--c-bg));
+	color: var(--c-text);
+	border: 1px solid var(--c-border-dark);
+	border-radius: 3px; font-size: 12px; text-align: center;
+}
+.moca_hwp_fmt { font-weight: 600; }
+
+/* 구형 .hwp 한계 안내 */
+.moca_hwp_notice {
+	flex: 0 0 auto;
+	padding: 5px 10px;
+	background: var(--c-primary-pale, rgba(0,240,255,.06));
+	border-bottom: 1px solid var(--c-border);
+	color: var(--c-text-sub);
+	font-size: 11.5px;
+}
+
+/* ── 본문 ─────────────────────────────────────────────────────── */
+.moca_hwp_body {
+	flex: 1 1 auto; min-height: 0; overflow: auto;
+	padding: 12px 0; background: var(--c-bg);
+}
+.moca_hwp_stage { width: 100%; }
+
+/* 종이 한 장 — 크기·여백은 문서(hp:pagePr)가 정하고 스크립트가 인라인으로 넣는다 */
+.moca_hwp_page {
+	background: #ffffff;
+	color: #111111;
+	box-shadow: 0 1px 6px rgba(0,0,0,.45);
+	margin: 0 auto 14px;
+	box-sizing: border-box;
+	font-family: "맑은 고딕", "Malgun Gothic", sans-serif;
+	font-size: 10pt;
+	line-height: 1.6;
+}
+
+.moca_hwp_p { margin: 0 0 2px; white-space: pre-wrap; word-break: break-all; }
+
+/* 표 — 문서에 테두리 정보가 있지만(borderFill) 뷰어에서는 읽기 쉬운 기본 테두리로 통일한다 */
+.moca_hwp_table {
+	border-collapse: collapse;
+	margin: 6px 0;
+	width: 100%;
+	table-layout: fixed;
+}
+.moca_hwp_table td {
+	border: 1px solid #9aa4ad;
+	padding: 4px 6px;
+	vertical-align: top;
+	word-break: break-all;
+}
+.moca_hwp_table .moca_hwp_p { margin: 0; }
+
+.moca_hwp_img { display: block; max-width: 100%; margin: 6px 0; }
+
+/* 구형 .hwp — hwp.js 가 그린 결과를 담는 자리(내부 구조는 벤더가 정한다) */
+.moca_hwp_legacy { background: #ffffff; color: #111111; margin: 0 auto; }
+
+.moca_hwp_msg { padding: 24px 16px; color: var(--c-text-sub); font-size: 13px; text-align: center; }
+.moca_hwp_msg.is_error { color: var(--c-danger, #ff6b6b); }
+
+/* 인쇄 창(print()) — 화면 껍데기 없이 종이만.
+   ⚠ @page 규칙은 여기(화면에도 로드되는 파일)에 두지 않는다 — 문서 전역이라 SPA 인쇄까지 바꾼다.
+   hwpviewer.js print() 가 인쇄 문서 안에 <style>@page…</style> 로 직접 넣는다. */
+body.moca_hwp_print { margin: 0; padding: 0; background: #fff; }
+body.moca_hwp_print .moca_hwp_page { box-shadow: none; margin: 0 auto; page-break-after: always; }
+/* 마지막 쪽 뒤의 강제 쪽나눔은 끈다 — 빈 종이 한 장이 더 나오는 브라우저가 있다. */
+body.moca_hwp_print .moca_hwp_page:last-child { page-break-after: auto; }
+
+@media (max-width: 768px) {
+	.moca_hwp_toolbar { gap: 4px; padding: 5px 6px; }
+	.moca_hwp_fmt { display: none; }   /* 좁은 화면에서는 형식 배지를 접는다(도움말에 설명이 있다) */
+	/* 폰(390px)에서 한 줄에 들어가도록 표시칸을 조인다 — 데스크톱은 46px 그대로.
+	   조작 버튼은 하나도 숨기지 않는다(옆 조작 패널이 접히므로 툴바가 유일한 수단이다). */
+	.moca_hwp_btn       { min-width: 26px; height: 24px; padding: 0 5px; }
+	.moca_hwp_pages     { flex-basis: 34px; width: 34px; }
+	.moca_hwp_zoomval   { flex-basis: 42px; width: 42px; }
+	.moca_hwp_pageinput { width: 38px; }
+}
+
+/* ── 흐름(reflow) 모드 — 폰. 쪽 재현 대신 글을 화면 폭에 흘린다(hwpviewer.js 주석).
+   ★ 모양은 인쇄 미리보기처럼 — 회색 바탕 위 **흰 종이 + 여백 + 그림자**(2026-08-27 지시).
+   폭만 화면에 맞추는 것이지 종이 느낌을 버리는 게 아니다. 쪽 그림자는 기본 스타일을
+   그대로 두고, 폭·높이·A4 여백만 폰에 맞춘다(쪽 경계도 그래서 저절로 보인다). */
+.moca_hwpviewer.is_flow .moca_hwp_body  { padding: 10px 8px; }   /* 종이 둘레의 회색 바탕 */
+.moca_hwpviewer.is_flow .moca_hwp_page {
+	width: auto !important; max-width: 100%;
+	min-height: 0 !important;
+	padding: 24px 20px !important;         /* 종이 안 여백 — 인쇄물의 여백 느낌 */
+	margin: 0 0 12px !important;
+	border-radius: 2px;
+	box-sizing: border-box;
+}
+.moca_hwpviewer.is_flow .moca_hwp_page table { max-width: 100%; }
+.moca_hwpviewer.is_flow .moca_hwp_page img   { max-width: 100%; height: auto; }
+
+@media (max-width: 768px) {
+	.moca_hwp_body { padding: 8px 0; }
+}
+
+/* 머리말·꼬리말 — 문서가 쪽마다 반복하도록 지정한 영역(공문서의 검토·결재란이 여기 온다) */
+.moca_hwp_header { margin-bottom: 10px; }
+.moca_hwp_footer { margin-top: 10px; }
+.moca_hwp_flow   { min-height: 1px; }
+
+/* ★ 모바일 높이 규칙 (2026-08-27 폰 실측 → 2차 수정) ─────────────────────────
+   1차엔 height:72svh 로 못박았는데, 그러면 부모가 높이를 제대로 주는 화면에서도
+   **뷰어가 칸을 못 채운다**(탭 패널이 화면을 꽉 채워도 뷰어만 작게 남는다).
+   그래서 높이는 부모에게 맡기고(height:100%), 대신 **상한만** 둔다:
+   부모가 높이를 안 주는 화면(모바일 세로 스택 등)에서 height 가 auto 로 풀려
+   문서 전체 길이만큼 늘어나는 것을 여기서 막는다 — 그때만 상한이 작동한다. */
+@media (max-width: 768px) {
+	.moca_hwpviewer {
+		max-height: 82vh;      /* svh 미지원 브라우저 대비 */
+		max-height: 82svh;
+		min-height: 240px;
+	}
+	/* ★ 레이아웃 칸(pane)으로 쓰일 때는 위 min-height 가 먹지 않는다 —
+	   `.moca_layout > .moca_layout_pane { min-height: 0 }` 이 더 구체적이기 때문이다.
+	   모바일에서 레이아웃이 세로로 쌓이면 뷰어 칸이 **내용 높이(2px)로 접혀** 거의 안 보였다
+	   (폭 500px 실측). 특이도를 올려 되찾는다. */
+	.moca_layout > .moca_layout_pane.moca_hwpviewer {
+		min-height: 46vh;
+		min-height: 46svh;
+	}
+}
+
+/* ★ 스크롤 안정화 + 잡고 끌 수 있는 스크롤바 (2026-08-27)
+   이 뷰어들은 보이는 부분만 그리고 나머지는 자리표로 채운다. 내용이 바뀔 때마다 브라우저가
+   "보던 요소를 붙잡아 두려고" 스크롤 위치를 스스로 옮기는데(scroll anchoring), 폰의 관성
+   스크롤과 겹치면 그 보정이 쌓여 끝없이 밀려 올라간다 — 텍스트 뷰어에서 실제로 겪었다.
+   위치는 우리가 계산한 자리표가 정하므로 앵커링은 끈다.
+   폰 기본 오버레이 스크롤바는 가늘고 금세 사라져 손으로 잡을 수 없어 두껍게 만든다. */
+.moca_hwp_body { overflow-anchor: none; overscroll-behavior: contain; }
+
+/* 네이티브 스크롤바는 감춘다 — 엔진이 그리는 드래그 막대(.moca_dragbar)가 그 역할을 대신한다.
+   둘 다 보이면 막대가 두 줄로 겹친다. 휠·터치 스크롤은 그대로 동작한다. */
+.moca_hwp_body { scrollbar-width: none; }
+.moca_hwp_body::-webkit-scrollbar { width: 0; height: 0; }

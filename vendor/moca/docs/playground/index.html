@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOCA 디자인뷰 체험</title>
+<!-- 홈페이지 「간접 체험」 페이지 — 서버·엔진 없이 브라우저에서 도는 디자인 모드 축소판.
+     실제 VS Code 화면과 같은 구도(좌: Outline·속성 / 중: 소스·디자인뷰 / 우: 팔레트·출력 / 하단 상태줄, 다크 테마)로 그린다.
+     moca-playground.js 는 vscode-moca/tools/build-playground.js 가 확장의 순수 모듈에서 생성한다(손으로 고치지 않는다).
+     외부 CDN 없음(포터블 검사 규칙). iframe 으로 홈페이지에 심는다: <iframe src="/vendor/moca/docs/playground/index.html"> -->
+<link rel="stylesheet" href="playground.css">
+</head>
+<body>
+<div class="pg" id="pg">
+	<div class="vs-title">
+		<span class="vs-menu">File&nbsp;&nbsp;Edit&nbsp;&nbsp;Selection&nbsp;&nbsp;View&nbsp;&nbsp;Go&nbsp;&nbsp;Run&nbsp;&nbsp;Terminal&nbsp;&nbsp;Help</span>
+		<span class="vs-search">MOCA2026PORTABLE</span>
+		<span class="vs-actions"><button type="button" id="btnPlay" class="vs-btn pri">▶ 시연 보기</button><button type="button" id="btnReset" class="vs-btn">처음으로</button></span>
+	</div>
+
+	<div class="vs-body">
+		<aside class="vs-side">
+			<div class="vs-panel">
+				<div class="vs-ph">▾ MOCA Outline</div>
+				<ul id="outline" class="vs-tree" aria-label="화면 골격 트리"></ul>
+			</div>
+			<div class="vs-panel grow">
+				<div class="vs-ph">▾ MOCA 속성</div>
+				<div class="vs-props" id="props">
+					<div class="vs-dim" id="propsEmpty">화면의 요소를 클릭하면 속성이 여기 나옵니다</div>
+					<div id="propsRows"></div>
+				</div>
+			</div>
+		</aside>
+
+		<section class="vs-editor">
+			<div class="vs-tabs"><span class="vs-tab on"><span class="vs-tab-ic">&lt;&gt;</span> SYS_DEMO.html <span class="vs-dot"></span></span></div>
+			<div class="vs-crumb">webapp › system › demo › ui › page › <b>SYS_DEMO.html</b></div>
+			<div class="vs-code">
+				<div class="vs-gutter" id="gutter" aria-hidden="true"></div>
+				<div class="vs-srcwrap">
+					<pre class="vs-hl" id="hl" aria-hidden="true"></pre>
+					<textarea id="src" spellcheck="false" wrap="off" aria-label="화면 소스"></textarea>
+				</div>
+			</div>
+		</section>
+
+		<section class="vs-design">
+			<div class="vs-tabs"><span class="vs-tab on"><span class="vs-tab-ic">◈</span> MOCA 디자인뷰: SYS_DEMO.html</span></div>
+			<div class="dv-bar">
+				<b>SYS_DEMO.html</b>
+				<span class="dv-modes"><button type="button" id="tabSkel" class="dv-mode">골격</button><button type="button" id="tabDesign" class="dv-mode on">디자인</button><button type="button" id="tabLive" class="dv-mode" disabled title="렌더링 모드는 실제 확장에서 로컬 서버와 함께 동작합니다 — 체험판에서는 디자인 모드만">렌더링</button></span>
+				<span class="vs-dim dv-hint" id="hint">목업(서버 없음) · 클릭 = 선택·소스·속성 뷰 · 더블클릭 = 텍스트 수정 · 팔레트 드롭 · Ctrl+X/C/V·Del · Ctrl+Z/Y</span>
+			</div>
+			<div id="stage" tabindex="0" aria-label="디자인 화면"></div>
+		</section>
+
+		<aside class="vs-side right">
+			<div class="vs-panel grow">
+				<div class="vs-ph">▾ MOCA 팔레트</div>
+				<input id="pfilter" class="vs-input" type="text" placeholder="컴포넌트 검색 (이름·설명)">
+				<div class="vs-dim vs-phint">끌어서 <b>디자인뷰</b>(요소 앞/뒤·칸 안)나 <b>MOCA Outline</b> 노드(안/뒤)에 놓기 · 더블클릭 = 선택 요소 뒤에 삽입</div>
+				<div id="palette" class="vs-plist" aria-label="컴포넌트 팔레트"></div>
+			</div>
+			<div class="vs-panel">
+				<div class="vs-ph">▾ Output <span class="vs-dim">MOCA 미리보기</span></div>
+				<pre id="log" class="vs-log" aria-live="polite"></pre>
+			</div>
+		</aside>
+	</div>
+
+	<div class="vs-status">
+		<span>⎇ master*</span><span>⊗ 0 &nbsp;⚠ 0</span><span class="vs-dim">Java: Ready</span>
+		<span class="grow"></span>
+		<span class="vs-dim" id="statusMsg"></span>
+		<span>{ } MOCA 35</span>
+	</div>
+
+	<div class="pg-modal" id="editDlg" hidden>
+		<div class="pg-dlg" role="dialog" aria-modal="true">
+			<div class="pg-dlg-h">텍스트 수정 <span class="vs-dim" id="editWhere"></span></div>
+			<div class="pg-dlg-b">
+				<div class="vs-dim">현재</div><div id="editOld" class="pg-old"></div>
+				<label class="vs-dim" for="editInput">바꿀 글자</label><input id="editInput" type="text" autocomplete="off" spellcheck="false">
+			</div>
+			<div class="pg-dlg-f"><span class="vs-dim">Enter = 소스에 반영 · Esc = 취소</span><button type="button" id="editCancel" class="vs-btn">취소</button><button type="button" id="editOk" class="vs-btn pri">확인</button></div>
+		</div>
+	</div>
+
+	<div class="pg-cursor" id="cursor" hidden><span class="pg-ghost" id="ghost"></span></div>
+	<div class="pg-toast" id="toast" hidden></div>
+</div>
+
+<script src="moca-playground.js"></script>
+<script src="playground.js"></script>
+</body>
+</html>

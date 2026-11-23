@@ -1,0 +1,95 @@
+@charset "UTF-8";
+/*
+ * excelviewer — 엑셀 뷰어 스타일 (plugins/excelviewer.js 전용)
+ * --------------------------------------------------------------------------
+ * 표 자체는 MOCA 그리드가 그리므로 여기서 손댈 것이 없다(그리드 스타일을 덮어쓰지 않는다).
+ * 이 파일은 골격(그리드가 칸을 채우도록)과 **시트 탭**만 담당한다.
+ */
+
+.moca_excelviewer {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	background: var(--c-bg);
+	border: 1px solid var(--c-border);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+/* 그리드가 남은 높이를 전부 먹는다 — 그리드의 fauto 가 동작하려면 min-height:0 이 필요하다 */
+.moca_xlv_grid { flex: 1 1 auto; min-height: 0; display: flex; }
+.moca_xlv_grid > [data-m-type="grid"] { flex: 1 1 auto; min-height: 0; }
+
+/* ── 시트 탭 — 엑셀과 같은 자리(아래) ─────────────────────────── */
+.moca_xlv_tabs {
+	flex: 0 0 auto;
+	display: flex;
+	gap: 2px;
+	padding: 4px 6px;
+	background: var(--c-surface);
+	border-top: 1px solid var(--c-border);
+	overflow-x: auto;
+}
+.moca_xlv_tabs button {
+	flex: 0 0 auto;
+	height: 24px;
+	padding: 0 12px;
+	background: var(--c-bg);
+	color: var(--c-text-sub);
+	border: 1px solid var(--c-border);
+	border-bottom: 0;
+	border-radius: 3px 3px 0 0;
+	font-size: 12px;
+	cursor: pointer;
+	white-space: nowrap;
+}
+.moca_xlv_tabs button:hover  { color: var(--c-primary); }
+.moca_xlv_tabs button.is_on  {
+	background: var(--c-bg-elevated, var(--c-bg));
+	color: var(--c-primary);
+	border-color: var(--c-primary);
+	font-weight: 600;
+}
+
+.moca_xlv_msg {
+	display: none;
+	flex: 0 0 auto;
+	padding: 6px 10px;
+	background: var(--c-surface);
+	border-top: 1px solid var(--c-border);
+	color: var(--c-text-sub);
+	font-size: 12px;
+}
+.moca_xlv_msg.is_error { color: var(--c-danger, #ff6b6b); }
+.moca_xlv_msg:not(:empty) { display: block; }
+
+@media (max-width: 768px) {
+	.moca_xlv_tabs button { padding: 0 9px; font-size: 11px; }
+}
+
+/* ★ 모바일 높이 규칙 (2026-08-27 폰 실측 → 2차 수정) ─────────────────────────
+   1차엔 height:72svh 로 못박았는데, 그러면 부모가 높이를 제대로 주는 화면에서도
+   **뷰어가 칸을 못 채운다**(탭 패널이 화면을 꽉 채워도 뷰어만 작게 남는다).
+   그래서 높이는 부모에게 맡기고(height:100%), 대신 **상한만** 둔다:
+   부모가 높이를 안 주는 화면(모바일 세로 스택 등)에서 height 가 auto 로 풀려
+   문서 전체 길이만큼 늘어나는 것을 여기서 막는다 — 그때만 상한이 작동한다. */
+@media (max-width: 768px) {
+	.moca_excelviewer {
+		max-height: 82vh;      /* svh 미지원 브라우저 대비 */
+		max-height: 82svh;
+		min-height: 240px;
+	}
+	/* ★ 레이아웃 칸(pane)으로 쓰일 때는 위 min-height 가 먹지 않는다 —
+	   `.moca_layout > .moca_layout_pane { min-height: 0 }` 이 더 구체적이기 때문이다.
+	   모바일에서 레이아웃이 세로로 쌓이면 뷰어 칸이 **내용 높이(2px)로 접혀** 거의 안 보였다
+	   (폭 500px 실측). 특이도를 올려 되찾는다. */
+	.moca_layout > .moca_layout_pane.moca_excelviewer {
+		min-height: 46vh;
+		min-height: 46svh;
+	}
+}
+
+/* 상단 바는 없앴다 — 표를 그리는 MOCA 그리드가 이미 자기 툴바(건수·엑셀 내려받기·전체화면)를
+   갖고 있어 막대가 두 개로 겹쳐 보였다(2026-08-27 지적). 도움말·원본 내려받기는 API 로 남는다. */

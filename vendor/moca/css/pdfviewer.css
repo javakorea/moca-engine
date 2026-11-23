@@ -1,0 +1,202 @@
+@charset "UTF-8";
+/*
+ * pdfviewer — PDF 뷰어 컴포넌트 스타일 (plugins/pdfviewer.js 전용)
+ * --------------------------------------------------------------------------
+ * ckeditor-theme.css 와 같은 방침: 무겁고 선택적인 컴포넌트의 스타일은 코어(moca.css)에
+ * 싣지 않고 별도 파일로 두고, 컴포넌트가 처음 만들어질 때 플러그인이 <link> 를 주입한다.
+ *
+ * 색은 전부 테마 변수(base.css :root)를 쓴다 — 다크/라이트/고대비 전환에 자동으로 따라간다.
+ * 다만 **페이지(종이) 자체는 항상 흰색**이다. PDF 는 종이를 그대로 재현하는 포맷이라
+ * 테마에 따라 반전시키면 원문과 다른 문서가 된다(도장·서명·표 배경이 깨진다).
+ */
+
+.moca_pdfviewer {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 0;                 /* flex 자식이 넘칠 때 축소 허용 — 없으면 스크롤이 안 생긴다 */
+	background: var(--c-bg);
+	border: 1px solid var(--c-border);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+/* ── 툴바 ─────────────────────────────────────────────────────────── */
+.moca_pdf_toolbar {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 8px;
+	background: var(--c-surface);
+	border-bottom: 1px solid var(--c-border);
+	color: var(--c-text);
+	font-size: 12px;
+	flex-wrap: wrap;
+}
+.moca_pdf_toolbar .moca_pdf_sp { flex: 1 1 auto; }    /* 좌/우 그룹 분리 */
+/* ★ 배율 묶음(−, 배율, ＋)에도 flex 를 준다 — 규칙이 없으면 내부가 **인라인 배치**라
+   가운데 배율 글자가 비어 있는 동안(문서 로딩 중) baseline 이 달라져 −/＋ 만 아래로 내려앉는다.
+   폰에서 "로딩 중에 툴바가 깨진다"로 보였던 것이 이것이다(2026-08-31 지적). */
+.moca_pdf_toolbar .moca_pdf_zoomgrp { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+
+.moca_pdf_btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 28px;
+	height: 26px;
+	padding: 0 7px;
+	background: var(--c-bg-elevated, var(--c-bg));
+	color: var(--c-text);
+	border: 1px solid var(--c-border-dark);
+	border-radius: 3px;
+	font-size: 12px;
+	line-height: 1;
+	cursor: pointer;
+}
+.moca_pdf_btn:hover:not(:disabled) { border-color: var(--c-primary); color: var(--c-primary); }
+.moca_pdf_btn:disabled            { opacity: .4; cursor: default; }
+.moca_pdf_btn:focus-visible       { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+
+.moca_pdf_pageinput {
+	width: 44px;
+	height: 26px;
+	padding: 0 4px;
+	background: var(--c-bg-input, var(--c-bg));
+	color: var(--c-text);
+	border: 1px solid var(--c-border-dark);
+	border-radius: 3px;
+	font-size: 12px;
+	text-align: center;
+}
+/* ★ 폭 고정 — 배율이 100%→250% 로 길어지면 툴바가 한 줄 더 접힌다(실측). flex 로 못박는다 */
+.moca_pdf_pagetotal,
+.moca_pdf_zoomval {
+	color: var(--c-text-sub); text-align: center;
+	display: inline-block; flex: 0 0 46px; width: 46px;
+	overflow: hidden; white-space: nowrap;
+}
+/* 배율 표시 = [폭 맞춤] 버튼. 표시처럼 보이되 누를 수 있게 — 테두리·배경 없이 글자만 */
+.moca_pdf_zoomval {
+	height: 26px; padding: 0; border: 0; background: none; font: inherit;
+	font-size: 12px; cursor: pointer;
+}
+.moca_pdf_zoomval:hover { color: var(--c-primary); text-decoration: underline; }
+
+/* ── 본문(스크롤 영역) ────────────────────────────────────────────── */
+.moca_pdf_body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+	padding: 12px 0;
+	background: var(--c-bg);
+	text-align: center;
+}
+
+/* 한 페이지 = 종이 한 장. canvas 와 textLayer 를 겹치므로 relative. */
+.moca_pdf_page {
+	position: relative;
+	display: inline-block;
+	margin: 0 auto 12px;
+	background: #ffffff;           /* 종이 — 테마와 무관하게 흰색(위 주석 참조) */
+	box-shadow: 0 1px 6px rgba(0,0,0,.45);
+	overflow: hidden;
+}
+.moca_pdf_page canvas { display: block; }
+
+/* 렌더 전 자리표시 — 페이지 수만큼 높이를 미리 잡아 스크롤바가 튀지 않게 한다 */
+.moca_pdf_page.is_pending::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: repeating-linear-gradient(45deg, #f4f4f4 0 10px, #ececec 10px 20px);
+	opacity: .5;
+}
+
+/* ── 텍스트 레이어(선택·복사) ─────────────────────────────────────
+   pdf.js 가 요구하는 구조다: 글자는 투명한 span 으로 캔버스 위에 정확히 겹쳐 놓여
+   선택·복사·브라우저 찾기가 되게 한다. 규칙(투명 글씨·absolute·transform-origin)을
+   지우면 선택 영역이 실제 글자와 어긋난다. */
+.moca_pdf_textlayer {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	line-height: 1;
+	text-align: initial;
+	text-size-adjust: none;
+	forced-color-adjust: none;
+	transform-origin: 0 0;
+	caret-color: CanvasText;
+	z-index: 1;
+}
+.moca_pdf_textlayer :is(span, br) {
+	position: absolute;
+	color: transparent;
+	white-space: pre;
+	cursor: text;
+	transform-origin: 0% 0%;
+	margin: 0;
+}
+.moca_pdf_textlayer span.markedContent { top: 0; height: 0; }
+.moca_pdf_textlayer ::selection { background: rgba(0,240,255,.35); }
+:root.theme-light .moca_pdf_textlayer ::selection { background: rgba(15,118,110,.30); }
+
+/* ── 상태 표시(로딩·오류) ─────────────────────────────────────────── */
+.moca_pdf_msg {
+	padding: 24px 16px;
+	color: var(--c-text-sub);
+	font-size: 13px;
+	text-align: center;
+}
+.moca_pdf_msg.is_error { color: var(--c-danger, #ff6b6b); }
+
+/* ── 모바일 ───────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+	.moca_pdf_toolbar { gap: 4px; padding: 5px 6px; }
+	.moca_pdf_btn     { min-width: 26px; height: 24px; padding: 0 5px; }
+	/* 폰(390px)에서 한 줄에 들어가도록 표시칸을 더 조인다 — 데스크톱은 46px 그대로 */
+	.moca_pdf_pagetotal { flex-basis: 34px; width: 34px; }
+	.moca_pdf_zoomval   { flex-basis: 42px; width: 42px; }
+	.moca_pdf_pageinput { width: 38px; }
+	/* ★ 배율 조작을 숨기지 않는다 — 폰에서는 옆 조작 패널이 접히므로 툴바가 유일한 조작 수단이다
+	   (숨겼다가 "확대·축소를 뷰어에 넣어달라"는 지적을 받았다). 대신 버튼을 줄이고 줄바꿈을 허용한다. */
+	.moca_pdf_body    { padding: 8px 0; }
+	.moca_pdf_page    { margin-bottom: 8px; }
+}
+
+/* ★ 모바일 높이 규칙 (2026-08-27 폰 실측 → 2차 수정) ─────────────────────────
+   1차엔 height:72svh 로 못박았는데, 그러면 부모가 높이를 제대로 주는 화면에서도
+   **뷰어가 칸을 못 채운다**(탭 패널이 화면을 꽉 채워도 뷰어만 작게 남는다).
+   그래서 높이는 부모에게 맡기고(height:100%), 대신 **상한만** 둔다:
+   부모가 높이를 안 주는 화면(모바일 세로 스택 등)에서 height 가 auto 로 풀려
+   문서 전체 길이만큼 늘어나는 것을 여기서 막는다 — 그때만 상한이 작동한다. */
+@media (max-width: 768px) {
+	.moca_pdfviewer {
+		max-height: 82vh;      /* svh 미지원 브라우저 대비 */
+		max-height: 82svh;
+		min-height: 240px;
+	}
+	/* ★ 레이아웃 칸(pane)으로 쓰일 때는 위 min-height 가 먹지 않는다 —
+	   `.moca_layout > .moca_layout_pane { min-height: 0 }` 이 더 구체적이기 때문이다.
+	   모바일에서 레이아웃이 세로로 쌓이면 뷰어 칸이 **내용 높이(2px)로 접혀** 거의 안 보였다
+	   (폭 500px 실측). 특이도를 올려 되찾는다. */
+	.moca_layout > .moca_layout_pane.moca_pdfviewer {
+		min-height: 46vh;
+		min-height: 46svh;
+	}
+}
+
+/* ★ 스크롤 안정화 + 잡고 끌 수 있는 스크롤바 (2026-08-27)
+   이 뷰어들은 보이는 부분만 그리고 나머지는 자리표로 채운다. 내용이 바뀔 때마다 브라우저가
+   "보던 요소를 붙잡아 두려고" 스크롤 위치를 스스로 옮기는데(scroll anchoring), 폰의 관성
+   스크롤과 겹치면 그 보정이 쌓여 끝없이 밀려 올라간다 — 텍스트 뷰어에서 실제로 겪었다.
+   위치는 우리가 계산한 자리표가 정하므로 앵커링은 끈다.
+   폰 기본 오버레이 스크롤바는 가늘고 금세 사라져 손으로 잡을 수 없어 두껍게 만든다. */
+.moca_pdf_body { overflow-anchor: none; overscroll-behavior: contain; }
+
+/* 네이티브 스크롤바는 감춘다 — 엔진이 그리는 드래그 막대(.moca_dragbar)가 그 역할을 대신한다.
+   둘 다 보이면 막대가 두 줄로 겹친다. 휠·터치 스크롤은 그대로 동작한다. */
+.moca_pdf_body { scrollbar-width: none; }
+.moca_pdf_body::-webkit-scrollbar { width: 0; height: 0; }

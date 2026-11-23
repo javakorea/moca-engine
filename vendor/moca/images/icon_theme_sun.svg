@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" viewBox="0 0 24 24">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M12,7c2.76,0,5,2.24,5,5s-2.24,5-5,5s-5-2.24-5-5S9.24,7,12,7z M11,1h2v4h-2V1z M11,19h2v4h-2V19z M1,11h4v2H1V11z M19,11h4v2h-4V11z M3.51,4.93l1.41-1.41l2.83,2.83L6.34,7.76L3.51,4.93z M16.24,17.66l1.41-1.41l2.83,2.83l-1.41,1.41L16.24,17.66z M19.07,3.51l1.41,1.41l-2.83,2.83l-1.41-1.41L19.07,3.51z M6.34,16.24l1.41,1.41l-2.83,2.83l-1.41-1.41L6.34,16.24z"/>
+</svg>

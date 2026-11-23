@@ -1,0 +1,649 @@
+@charset "utf-8";
+
+/* ======================================================= MOBILE.CSS — 모바일 전용 스타일 breakpoint : max-width 768px desktop에서는 이 파일의 스타일이 전혀 적용되지 않는다. ======================================================= */
+
+/* ── 데스크톱에서 숨겨두는 모바일 전용 엘리먼트 ──────── */
+
+/* 햄버거 버튼 */
+/* 햄버거 — 손가락용 36×36 박스 안에 20px 막대. 기하는 여기(기본 규칙)에 두고 @media 는 보이기만 정한다.
+   ① align-items:flex-start — 막대를 박스 왼쪽 끝에 붙인다. 줄맞춤의 기준은 눌리는 박스가 아니라
+      보이는 막대라, 가운데 두면 본문보다 8px 안쪽에서 시작해 어긋나 보인다(§82).
+   ② margin-right:-12px — 그 반대쪽(오른쪽)에 남는 16px 빈 칸이 옆 항목과의 간격처럼 보여
+      "너무 떨어져" 보인다. 박스는 그대로 두고 뒤 항목을 당겨 눈에 보이는 간격만 정상으로 만든다
+      (박스를 줄이면 누르기 어려워진다). */
+.mob_hamburger_btn { display: none; width: 36px; height: 36px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px 0; margin-right: -12px; border-radius: 4px; flex-shrink: 0; transition: background 0.15s; }
+.mob_hamburger_btn:hover { background: rgba(255,255,255,0.08); }
+.mob_hamburger_btn span { display: block; width: 20px; height: 2px; background: var(--c-primary); border-radius: 2px; transition: transform 0.22s, opacity 0.22s; }
+
+/* 열린 상태: X 모양 */
+.mob_hamburger_btn.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.mob_hamburger_btn.is-open span:nth-child(2) { opacity: 0; }
+.mob_hamburger_btn.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* 메뉴 백드롭 */
+.mob_menu_backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 250; }
+.mob_menu_backdrop.on { display: block; }
+
+/* 패널 닫기(← 목록) 버튼 */
+.mob_panel_close_btn { display: none; align-items: center; gap: 4px; height: 28px; padding: 0 10px; background: var(--c-grid-hover); border: 1px solid var(--c-border-dark); border-radius: 4px; color: var(--c-text-sub); font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; white-space: nowrap; transition: background 0.12s; }
+.mob_panel_close_btn:hover { background: var(--c-bg-hover); color: var(--c-text); }
+.mob_panel_close_btn::before { content: '←'; font-size: 13px; }
+
+/* ======================================================= @media (max-width: 768px) ======================================================= */
+@media (max-width: 768px) {
+	.moca_slider .msl_input { height: 36px; }
+	.moca_slider .msl_input::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; }
+	.moca_slider .msl_input::-moz-range-thumb { width: 24px; height: 24px; }
+
+    /* ── 기본 ── */ body { overflow: hidden; }
+
+    /* ── 햄버거 버튼 표시 ── (기하는 위 기본 규칙에 있다 — 여기서는 보이기만 정한다) */
+    .mob_hamburger_btn { display: flex; }
+
+    /* ── 헤더 ── */ .header { padding: 0 var(--m-edge); gap: 6px; height: 48px; }
+    .header h3 { display:none;}
+    /* 테마·메뉴검색은 폰 헤더에 두지 않는다 — 어디로 옮길지는 프로젝트 셸이 정한다
+       (demo 는 자기 전체메뉴 패널로 옮긴다). 엔진은 "헤더에서 감춘다"까지만 책임진다. */
+    .header .header_menu_search { display: none; }
+    .header .header_theme_select { display: none; }
+
+    .header_username { max-width: 72px; font-size: 11px; display:none }
+    .header_logout_btn { padding: 4px 10px; font-size: 11px; }
+
+    /* ── 사이드바: 슬라이드 오버레이 ── */ .left { position: fixed; top: 0; left: 0; width: 240px; height: 100%; z-index: 300; transform: translateX(-100%); transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5); padding-top: 0; }
+    .left::before { display: block; height: auto; padding: 56px 16px 10px; }
+    .left.mob_open { transform: translateX(0); }
+    /* PC 폭에서 접은 메뉴(.left.folded — moca.css width:0)가 모바일로 넘어와도 펼친 폭으로 연다(2026-10-07) — 안 그러면 햄버거로 열어도 폭이 0 이고
+       펼치기 버튼(.menufold)은 모바일에서 숨어 되돌릴 길이 없었다(태블릿·가로에서 접고 세로로 돌린 경우) */ .left.folded { width: 240px; overflow: visible; cursor: auto; }
+
+
+	.menufold {display:none;}
+    /* ── MDI 모바일: 탭바 숨기고 간단한 헤더바로 대체 ── */
+    .mdi_body {border:none;}
+    .mdi_tabbar { display: none; }
+    .mdi_split_btn { display: none; }
+    .mdi_box.mdi_split { flex-direction: column; }
+    .mdi_box.mdi_split .resizingbar { display: none; }
+    .mdi_box.mdi_split .mdi_ly:not(.mdi_ly_sub) { flex: 1; width: auto; }
+    .mdi_box.mdi_split .mdi_ly_sub { display: flex; }
+    .mdi_ly{padding: 0;}
+    :root.theme-light .mdi_panel{padding: 0;}
+    /* ── 콘텐츠 영역: 높이 체인 확보 ── */ .container { overflow: hidden; }
+    .right { overflow: hidden; /* auto → hidden: 내부에서 스크롤 처리 */ width: 100%; padding: 0; /* base.css padding:12px 제거 */ display: flex; flex-direction: column; }
+
+    /* ── 검색 테이블: 조건 한 줄에 하나씩 (CSS Grid) ── */ /* tr → 2컬럼 그리드: 라벨(72px) | 입력(나머지) */ .moca_table_search [data-m-body="tbody"] { display: flex; flex-direction: column; gap: var(--m-search-gap-row); width: 100%; }
+    .moca_table_search [data-m-row="tr"] { display: block; width: 100%; }
+    .moca_table_search [data-m-row="tr"] { display: grid; grid-template-columns: max-content 1fr; gap: var(--m-search-gap-row) 6px; align-items: center; }
+
+    /* ★ th(라벨)는 좁은 폭에서 **왼쪽 정렬**이다 (2026-08-31 지시).
+       넓은 화면에서는 오른쪽 정렬이 입력칸과 붙어 읽기 좋지만, 폰에서는 라벨 폭이 제각각이라
+       글자가 저마다 다른 자리에서 시작해 **시작선이 흐트러진다**(실측: 라벨 글자 x=160,
+       바로 아래 조회 버튼 x=78). 왼쪽으로 당겨 조회 버튼·목록과 같은 세로선에서 시작하게 한다.
+       남는 폭은 입력 컴포넌트가 가져간다(아래 td). */
+    .moca_table_search [data-m-cell="th"] { min-width: unset; width: auto; height: 30px; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: flex-start; padding: 0; white-space: nowrap; margin-right: 0; margin-left: 0; }
+    /* 입력칸은 남는 폭을 채운다 — 라벨을 당긴 만큼 넓어진다 */
+    .moca_table_search [data-m-cell="td"] { flex: 1 1 auto; min-width: 0; }
+    .moca_table_search [data-m-cell="td"] > .moca_input,
+    .moca_table_search [data-m-cell="td"] > .moca_selectbox { width: 100%; }
+
+    /* td: 입력 영역 — 전체 너비. 높이는 고정이 아니라 **최소**다 — 고정이면 안의 컴포넌트가 줄바꿈될 때 넘친 내용이
+       위아래 행을 덮는다(기간달력 from·to 가 세로로 쌓여 「상태」행을 가린 실측, 2026-09-16) */ .moca_table_search [data-m-cell="td"] { min-height: 30px; display: flex; align-items: center; }
+
+    /* th+td 세트(.moca_form_set — Form._wrapSets)는 좁은 폭에서 풀어, 아래 grid 가 th·td 를 직접 아이템으로 본다 */
+    .moca_table_search .moca_form_set { display: contents; }
+    /* 마지막 td (버튼 영역): 두 컬럼 모두 차지, 우측 정렬. 세트로 묶인 폼은 「마지막 세트의 td」, 컴포넌트가 아닌
+       맨 div 조회폼(POP_MENUSEARCH 등 — 세트 없음)은 「tr 직계 마지막 td」 — 두 갈래를 다 잡는다 */ .moca_table_search [data-m-row="tr"] > [data-m-cell="td"]:last-child, .moca_table_search .moca_form_set:last-child > [data-m-cell="td"]:last-child { grid-column: 1 / -1; justify-content: flex-end; gap: 6px; height: auto; padding-top: 2px; }
+
+    /* 입력 컴포넌트: td 안에서 전체 너비 채우기 */ .moca_table_search [data-m-cell="td"] > div { width: 100% !important; min-width: 0; }
+    .moca_table_search [data-m-cell="td"] > div input, .moca_table_search [data-m-cell="td"] > div select { box-sizing: border-box; }
+    .moca_table_search [data-m-cell="td"] button.btn_search { width: 100% }
+
+    /* ── 그리드 폰트 ── */ .moca_grid_body thead th { font-size: 11px; padding: 0 3px; }
+    .moca_grid_body tbody td { font-size: 11px; padding: 0 3px; }
+    .grid_title { font-size: 12px; }
+
+    /* ── 그리드 툴바: 커스텀 아이템(input·selectbox·radio 등, §29)이 많으면 한 줄(38px 고정)을 넘어
+       lta 의 overflow:hidden 에 잘려 조작 불가가 된다(TPL013 실측 853px) — 줄바꿈 허용 ── */
+    .moca_grid_toolbar { height: auto; min-height: 38px; flex-wrap: wrap; }
+    .moca_grid_toolbar > .lta { flex-wrap: wrap; }
+
+
+    /* ── 푸터 숨김 ── */ .footer { display: none; }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 상하 분할 레이아웃 (bd_split_wrap) bd_panel → 전체화면 오버레이로 변환 display:none 인라인 스타일이 CSS보다 우선하므로 JS가 style.display='' 로 보이게 하면 자동 오버레이 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */ .bd_split_wrap { flex: 1; /* 남은 높이 전부 차지 */ min-height: 0; /* flex 자식이 shrink 가능하도록 */ flex-direction: column; overflow: hidden; }
+
+    /* 그리드: 남은 높이 전부 채움 */ .bd_split_wrap > [data-m-type="grid"], .bd_split_wrap > .moca_grid { flex: 1; min-height: 0; }
+
+    /* 패널: 전체화면 오버레이 */ .bd_split_wrap .bd_panel { position: fixed; inset: 0; z-index: 7001; max-height: 100%; border-top: none; display: flex; flex-direction: column; overflow-y: auto; background: var(--c-surface); box-shadow: none; }
+
+    /* bd_panel_body: 폼 영역 스크롤 + 파일업로드 고정 */ .bd_split_wrap .bd_panel .bd_panel_body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* ── detailPanel 공통: split / LR 둘 다 적용 ───────────── 이 블록만 수정하면 두 레이아웃 모두 반영됨 ──────────────────────────────────────────────────────── */ /* 폼: 남은 공간 채우고 내용이 길면 내부 스크롤 */ .bd_split_wrap .bd_panel .bd_panel_body .moca_table_form, .bd_split_wrap .bd_panel .bd_panel_body div.moca_table_form, .bd_lr_right.mob_lr_active .bd_panel_body .moca_table_form, .bd_lr_right.mob_lr_active .bd_panel_body div.moca_table_form { flex: 1; min-height: 0; overflow-y: auto; }
+
+    /* CKEditor 콘텐츠 영역: 뷰포트 높이 기준으로 남은 공간 채우기 100svh - (헤더 ~66px + 제목행 ~48px + 작성자행 ~48px + 툴바 ~38px + 파일업로드 160px) */ .bd_split_wrap .bd_panel .bd_panel_body .cke_contents, .bd_lr_right.mob_lr_active .bd_panel_body .cke_contents { height: calc(100% - 67px) !important; min-height: 80px !important; }
+
+    /* 파일업로드: 하단 고정 — 해상도와 무관하게 항상 표시 */ .bd_split_wrap .bd_panel .bd_panel_body [data-m-type="fileupload"], .bd_lr_right.mob_lr_active .bd_panel_body [data-m-type="fileupload"] { flex-shrink: 0; height: 160px !important; }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 좌우 분할 레이아웃 (bd_lr_wrap) bd_lr_right → 전체화면 오버레이 .mob_lr_active 클래스가 있을 때만 표시 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */ .bd_lr_wrap { flex: 1; /* 남은 높이 전부 차지 */ min-height: 0; flex-direction: column; overflow: hidden; }
+    .bd_lr_left { width: 100% !important; flex: 1; min-height: 0; overflow: hidden; /* 그리드 fauto가 작동하도록 */ }
+
+    /* 우측 패널: 기본 숨김 */ .bd_lr_right { display: none; margin-left: 0; }
+
+    /* 우측 패널: 활성화 시 전체화면 오버레이 */ .bd_lr_right.mob_lr_active { display: flex; position: fixed; inset: 0; z-index: 7001; flex-direction: column; background: var(--c-surface); overflow-y: auto; }
+    .bd_lr_right.mob_lr_active .bd_panel { border-top: none; flex: 1; display: flex; flex-direction: column; }
+    .bd_lr_right.mob_lr_active .bd_panel_body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* LR 레이아웃 내 그리드는 남은 공간 채움 (폼/파일업로드는 공통 블록에서 처리) */ .bd_lr_right.mob_lr_active .bd_panel_body [data-m-type="grid"] { flex: 1; min-height: 80px; }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 패널 공통 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */ .mob_panel_close_btn { display: flex; }
+    .bd_modal_title { display:none; }
+
+    /* 버튼영역: 좁은 폭에서 버튼이 5개쯤 되면 flex 축소로 버튼 글자가 세로로 꺾인다(TPL010 실측 2026-08-14)
+       — 버튼은 원래 폭을 지키고(shrink 0) 넘치면 다음 줄로 감는다 */
+    .bd_modal_btns { gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .bd_modal_btns button { flex-shrink: 0; }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       레이어 팝업($p.openPop → .bd_overlay .bd_modal) — PC 와 동일한 골격 유지 (2026-07-22)
+       ① 타이틀 표시: 위 .bd_modal_title 숨김은 "상세 패널 헤더"용인데 팝업 헤더까지 같이
+          숨겨져 제목이 안 보였다 — 팝업(.bd_overlay 하위)만 되살린다.
+       ② 팝업 안 레이아웃: 레이아웃 모바일 규칙(세로스택·내용높이·그리드 칸 60vh, moca.css)이
+          팝업 안까지 적용되면 바디가 내용보다 작아져 스크롤이 생기고 하단 [닫기]가 가려진다.
+          팝업 표준은 루트 고정높이(data-m-height, PART A §15)라 PC 와 같은 비율(flex) 골격을
+          그대로 쓰는 게 맞다 — 칸 flex 를 PC 값으로 복원한다. ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .bd_overlay .bd_modal_header .bd_modal_title { display: flex; }
+    /* ③ ★ 모바일 팝업은 화면을 꽉 채운다 — 표준(2026-10-17 지시 「여백 의미 없자나, 팝업 화면 꽉 차게 표준이야, 다른 것도 다 적용」).
+          위아래 여백으로 뒤 화면이 비쳐 보여도 쓸 데가 없고, 좁은 화면에서 쓸 칸만 줄었다.
+          최대화(.bd_modal_maxed)와 같은 방식으로 기준 높이(data-m-height → .moca_layout_fixed)를 몸통 크기로 늘린다.
+          최대화 □ 버튼은 이미 꽉 찬 상태라 감춘다. 알림·확인창(moca.$g.alert/confirm)은 bd_modal 이 아니라 영향 없다 */
+    .bd_overlay .bd_modal { width: 100vw !important; max-width: 100vw; height: 100vh !important; height: 100dvh !important; max-height: none !important;
+                            border-radius: 0; border: 0; transform: none !important; }
+    .bd_overlay .bd_modal_header { cursor: default; }
+    .bd_overlay .bd_modal_max { display: none; }
+    .bd_overlay .bd_modal > .bd_modal_body { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+    .bd_overlay .bd_modal > .bd_modal_body > .page_wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }   /* 화면보다 긴 팝업은 몸통 안에서 스크롤 — hidden 이면 아래가 잘려 안 보였다(2026-10-18 컷드라마 작품 팝업의 등장인물) */
+    .bd_overlay .bd_modal .page_wrap > .moca_layout.moca_layout_fixed { width: auto; height: auto; flex: 1 1 auto; min-height: 0; }
+    .bd_overlay .bd_modal_body { padding: 12px; }
+    .moca_popup_body .moca_layout > .moca_layout_pane { flex: var(--m-grow, 1) 1 0; overflow: auto; }
+    .moca_popup_body .moca_layout > .moca_layout_pane.moca_layout_pane_fixed:not(.fold) { flex: 0 0 var(--m-basis, auto); }
+    .moca_popup_body .moca_layout > .moca_layout_pane.fold { flex: 0 0 auto; }   /* 접은 칸은 제목줄만 — 남은 높이는 다른 칸이 쓴다(2026-10-18) */
+    .moca_popup_body .moca_layout > .moca_layout_pane.moca_layout_pane_fit { flex: 0 0 auto; }
+    .moca_popup_body .moca_layout > .moca_layout_pane.moca_grid { height: auto; min-height: 0; }
+
+    /* ── 폼 테이블 ──
+       th(라벨)는 숨기지 않고 컴팩트(92px)하게 유지한다 — 구 display:none 은 CRUD 상세폼(입력 하나가
+       행 전체) 전제였는데, 라벨이 곧 내용인 설정·데모형 폼(TPL021·042~044 등)에서 행 의미가 통째로
+       사라졌다(2026-08-14 실측). td 는 줄바꿈 허용 — 입력+버튼+설명이 한 행인 폼에서 nowrap 이면
+       버튼이 화면 밖으로 잘려 접근 불가가 되고, 설명 span 은 min-content 로 짜부라져 글자가 세로로
+       한 자씩 떨어진다(TPL042·044 실측). */
+    div.moca_table_form [data-m-cell="th"] { width: 92px; min-width: 92px; padding: 8px; font-size: 12px; white-space: normal; }
+    div.moca_table_form [data-m-cell="td"] { font-size: 12px; flex-wrap: wrap; min-width: 180px; }
+
+    /* 한 행에 라벨/입력 2쌍(th td th td)인 CRUD 폼: 좁은 폭에선 쌍 단위로 줄바꿈(라벨 92 + 입력 최소 180
+       = 272px 를 못 채우면 다음 줄) — nowrap 이면 뒤 쌍의 입력이 화면 밖으로 잘린다(TPL003 상세 실측) */
+    div.moca_table_form [data-m-row="tr"] { flex-wrap: wrap; }
+    /* 보기 전용 폼(view)은 격자 — 좁으면 라벨·값 두 열로 접는다(쌍이 다음 줄로). 값 칸 최소폭 180 은 입력용이라 풀어 준다 */
+    div.moca_table_view [data-m-body="tbody"] { grid-template-columns: max-content minmax(0, 1fr); }
+    div.moca_table_view [data-m-cell="td"] { min-width: 0; }
+
+    /* 폼·그리드 툴바 부제목(sublabel, .moca_table_title): 좁은 폭은 라벨+버튼만으로 꽉 차 부제목이
+       잘린 채 화면 밖까지 밀린다(453~498px 실측) — 모바일에선 숨긴다(PC 전용 보조설명) */
+    .moca_table_title { display: none; }
+
+    /* 기간달력(from~to): 일시형(19자)은 입력 두 개(140px×2)가 좁은 폭 한 줄에 안 들어가 화면 밖으로
+       잘린다(TPL043 실측) — 컴포넌트 안에서 줄바꿈(to 입력+달력버튼이 다음 줄로) */
+    div[data-m-type="inputMultiCalendar"] > div { flex-wrap: wrap; }
+
+    /* ★ 조회폼(.moca_table_search) 안의 기간달력은 예외 — 위 「td 안 컴포넌트 전체폭」 규칙이 from·to input 에도
+       미치면 input 하나가 한 줄을 다 먹어 from / ~ / to / 버튼이 네 줄로 쌓인다(SAM1110 실측 · MDI 좁은 칸).
+       두 input 이 남는 폭을 반씩 나눠 **한 줄**에 들게 한다(min-width:0 — .moca_input 의 100px 하한도 푼다).
+       일시형(.ica_ipt, 19자)만 글자가 다 안 들어가므로 줄바꿈을 허용하고, 그때 input 은 표시형식 길이만큼은 지킨다. */
+    .moca_table_search [data-m-cell="td"] > div[data-m-type="inputMultiCalendar"] > div { flex-wrap: nowrap; flex: 1 1 auto; min-width: 0; }  /* 컨테이너(.moca_ica)가 inline-flex 라 이 div 는 flex 아이템 — 기본값이면 내용 폭(376px)으로 굳어 폭을 따라오지 않는다 */
+    .moca_table_search [data-m-cell="td"] > div[data-m-type="inputMultiCalendar"] > div.ica_ipt { flex-wrap: wrap; }
+    .moca_table_search [data-m-cell="td"] > div[data-m-type="inputMultiCalendar"] > div > input { flex: 1 1 0; width: auto !important; min-width: 0; }
+    .moca_table_search [data-m-cell="td"] > div[data-m-type="inputMultiCalendar"] > div.ica_ipt > input { min-width: calc(var(--m-ica-chars, 19) * 1ch + 8px); }
+    .moca_table_search [data-m-cell="td"] > div[data-m-type="inputMultiCalendar"] > div > .moca_ica_btn { flex: 0 0 24px; }
+
+    /* ── page_wrap / page_root: 높이 100% 확보 ── */ .page_wrap, .page_root { height: 100%; overflow: hidden; }
+
+    /* ── 검색 영역: 높이 고정 (flex shrink 방지) ── */ .moca_table_search { flex-shrink: 0; }
+
+    /* ── COM_TITLE 프레임: 높이 고정 ── */ [data-m-type="frame"][data-m-src*="COM_TITLE"] { flex-shrink: 0; }
+    .cke_contents { min-height: unset; }
+
+    /* ── 팝업 딤 backdrop: 달력(단일/멀티)·그리드 필터 — 모바일 전용 시각적 딤.
+       달력은 body 포탈 직계 팝업의 바깥 그림자로 딤을 만든다. ::before 를 달력 자식으로 두면
+       투명한 body/footer 안쪽까지 딤이 칠해져 라이트 테마 내용이 어두워진다.
+       그림자는 팝업 바깥에만 그려지고 포인터 대상도 아니어서 기존 바깥클릭 닫기 동작을 보존한다. */
+    body > .moca_calendar, body > .moca_calendar_fromto {
+        box-shadow: var(--shadow-md), 0 0 0 200vmax rgba(0, 0, 0, 0.55);
+    }
+    /* 그리드 필터는 기존 구조 유지. pointer-events:none 으로 바깥클릭을 그대로 통과시킨다. */
+    .itemTable::before {
+        content: ''; position: fixed; inset: 0;
+        background: rgba(0, 0, 0, 0.55); z-index: -1; pointer-events: none;
+    }
+
+    /* ── 팝업 크기 확대: 모바일에서 화면 폭 거의 전부 + 높이 50% 이상 차지 ──
+       width 의 !important 는 JS 인라인 스타일(달력 260px 기본폭, 필터는 컬럼폭)을 이기기 위함.
+       .itemTable > ul 높이도 JS 가 인라인(최대 140px)으로 주므로 !important 로 덮는다. */
+    /* 터치용으로 키운 치수 — 여기도 em 이라야 글자 배율을 따라간다(§15-3-4). 12px 기준 환산.
+       폭은 화면을 넘지 않게 calc(100vw-32px) 가, 과도하게 넓어지지 않게 max-width 가 잡는다. */
+    .moca_calendar { width: calc(100vw - 32px) !important; max-width: 35.83em; }
+    .moca_calendar_body th { height: 2.5em; font-size: 12px; }
+    .moca_calendar_body td { height: 4.17em; }
+    .moca_calendar_body td button { font-size: 14px; }
+    .moca_calendar_body li button { font-size: 14px; padding: 10px 8px; }
+    .moca_calendar_header button { font-size: 13px; padding: 0.46em 0.77em; }
+
+    /* 멀티캘린더: 달력 2벌 + 빠른선택 + 버튼이 세로로 쌓임 — 실기기(아이폰12 Pro 등) 사파리는
+       주소창/툴바 때문에 가용 높이가 ~660px 라, 단일 달력 크기 그대로면 [닫기]/[확인]이 스크롤
+       아래로 밀린다(2026-07-22 보고). 전체가 한 화면(≤600px)에 들어오도록 셀·헤더·버튼을 압축한다.
+       (아래 단일 달력용 .moca_calendar_body 규칙보다 특이도가 높아 멀티에는 이 값이 이긴다) */
+    .moca_calendar_fromto .moca_calendar_body th { height: 1.83em; font-size: 11px; }
+    .moca_calendar_fromto .moca_calendar_body td { height: 2.17em; }
+    .moca_calendar_fromto .moca_calendar_body td button { font-size: 12px; }
+    .moca_calendar_fromto .moca_calendar_header button { font-size: 12px; padding: 3px 8px; }
+
+    .itemTable { width: calc(100vw - 32px) !important; max-width: 430px; }
+    .itemTable > ul { height: 50svh !important; }
+    .itemTable > ul > li { padding: 10px 12px; }
+    .itemTable > ul > li label { font-size: 14px; }
+    .itemTable > ul > li input[type="checkbox"] { width: 18px; height: 18px; }
+
+    /* 멀티캘린더: 화면 중앙 모달 */ .moca_calendar_fromto { position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; flex-direction: column !important; min-width: unset !important; width: calc(100vw - 32px) !important; max-width: 430px; z-index: 9999 !important; max-height: calc(100svh - 40px); overflow-y: auto; border-radius: var(--radius-md); }
+
+    /* 달력 영역: 위쪽 */ .moca_calendar_fromto .moca_calendar_rta { order: 1; padding: 4px 4px 0; overflow: unset; }
+    .moca_calendar_fromto .moca_calendar_row { flex-direction: column; gap: 0; }
+
+    /* 빠른선택 + 버튼: 아래쪽 가로 배열 — contain:size(PC 높이제외용) 유지 시 세로배치에서 높이 0 으로 붕괴하므로 해제 */
+    .moca_calendar_fromto .moca_calendar_lta { order: 2; width: 100%; flex-shrink: 0; contain: none; border-right: none; border-top: 1px solid var(--c-border); border-radius: 0 0 var(--radius-md) var(--radius-md); flex-direction: row; align-items: center; }
+    .moca_calendar_fromto .moca_calendar_lta .moca_calendar_list { display: flex; flex-direction: row; flex-wrap: wrap; overflow-y: unset; gap: 4px; padding: 6px; }
+    .moca_calendar_fromto .moca_calendar_lta .moca_calendar_list li { margin-bottom: 0; }
+    .moca_calendar_fromto .moca_calendar_lta .moca_calendar_footer { border-top: none; border-left: 1px solid var(--c-border); flex-shrink: 0; flex-wrap: nowrap; padding: 6px; gap: 6px; }
+    .moca_calendar_fromto .moca_calendar_lta .moca_calendar_btn_cancel, .moca_calendar_fromto .moca_calendar_lta .moca_calendar_btn_ok { height: 32px; font-size: 12px; min-width: 56px; }
+    .moca_calendar_fromto .moca_calendar_lta .moca_calendar_list button { padding: 5px 7px; font-size: 11px; }
+    .chart_row.r3_7 { grid-template-columns: repeat(1, 1fr); }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       위젯 대시보드 (TDEMO_WIDGET_DASHBOARD) — 768px
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    /* 래퍼 */
+    .wdash_inner { padding: 12px; min-width: unset; }
+
+    /* 헤더: 제목 위 / 버튼 아래 2줄 */
+    .wdash_hd { flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+    .wdash_hd_right { width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+    .wdash_hd_left .wdash_title { font-size: 15px; }
+    .btn_dsh_refresh, .btn_dsh_edit { padding: 5px 12px; font-size: 11px; }
+    .btn_dsh_save, .btn_dsh_cancel { padding: 5px 10px; font-size: 11px; }
+    .btn_dsh_add { padding: 5px 10px; font-size: 11px; }
+
+    /* 편집 배너 */
+    .edit_banner_txt { font-size: 11px; line-height: 1.5; }
+
+    /* 그리드: 2컬럼, 모바일에서는 높이 고정 해제 — 콘텐츠 높이만큼 자동 */
+    /* 모바일 행 높이는 auto(내용 기반) — 그래서 카드가 **로드 전에 자기 크기를 미리 잡아야** 한다.
+       아래 min-height 가 없으면 카드들이 빈 채로 접혀 위로 몰렸다가 위젯이 로드되는 순서대로
+       아래로 펼쳐져 화면 전체가 출렁였다(2026-08-27 지적 — "특히 모바일"). 크기 군은 PC 의
+       행 스팬(ws_*)을 그대로 따르되 폰 화면에 맞게 줄인 값. 내용이 더 크면 auto 로 늘어난다. */
+    .widget_grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: auto; gap: 10px; }
+    .widget_item        { min-height: 220px; }   /* 기본 1행(차트·리스트) */
+    .widget_item.ws_rh  { min-height: 84px;  }   /* ½행(KPI) */
+    .widget_item.ws_r2  { min-height: 320px; }   /* 2행(달력 등) */
+    .widget_item.ws_r3  { min-height: 400px; }
+    /* 모든 높이 클래스 무효화 — 모바일에선 내용 크기대로 */
+    .widget_item,
+    .widget_item.ws_rh,
+    .widget_item.ws_r2,
+    .widget_item.ws_r3 { grid-row: auto; }
+    .widget_item.ws_c2, .widget_item.ws_c3,
+    .widget_item.ws_c4 { grid-column: span 2; }
+
+    /* KPI 카드 작게 */
+    .widget_kpi_inner { padding: 14px 12px; gap: 10px; }
+    .widget_kpi_icon  { width: 38px; height: 38px; font-size: 15px; }
+    .widget_kpi_value { font-size: 18px; }
+    .widget_kpi_label { font-size: 10px; }
+
+    /* 편집 바: 드래그 핸들 숨기고 ↑↓ 버튼 표시 (터치에서 drag API 미지원) */
+    .widget_drag_handle { display: none; }
+    .widget_move_btns   { display: flex; }
+    .widget_move_btn    { width: 28px; height: 28px; font-size: 15px; }
+    .widget_remove_btn  { width: 28px; height: 28px; font-size: 13px; }
+    .widget_edit_bar    { padding: 7px 10px; }
+
+    /* 카드 헤더 */
+    .widget_card_hd    { padding: 10px 12px 8px; }
+    .widget_card_title { font-size: 12px; }
+
+    /* 위젯 추가 패널: 거의 전체화면 */
+    .add_widget_overlay { align-items: flex-end; }
+    .add_widget_panel   { width: 100%; max-width: 100%; border-radius: var(--radius-lg) var(--radius-lg) 0 0; max-height: 70vh; overflow-y: auto; }
+    
+    
+    .widget_grid { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 12px; }
+    .widget_item,
+    .widget_item.ws_rh,
+    .widget_item.ws_r2,
+    .widget_item.ws_r3 { grid-column: span 2; grid-row: auto; }
+}
+
+/* (구 모바일 전역 스크롤바 숨김 규칙 삭제 — 2026-07-22 결정: 스크롤바 스타일은 PC/모바일 구분 없이
+   base.css 전역 규칙 하나로 통일한다. 그리드 세로는 엔진 썸(moca.css .moca_grid_swipethumb)이 담당) */
+
+/* ======================================================= MDI 분할 패널 전용 반응형 — .mdi_ly.mdi_narrow 뷰포트가 아닌 "패널(.mdi_ly) 자신의 너비" 기준이다. ResizeObserver(mdi.js)가 패널 가용폭 < 768px 이면 .mdi_narrow 를 토글 → PC에서도 리사이징바로 패널을 좁히면 내부 화면이 모바일처럼 reflow 된다. (position:fixed 전체화면 오버레이 계열은 패널 안에서 부적절하므로 제외) ======================================================= */
+
+.mdi_ly.mdi_narrow .moca_slider .msl_input { height: 36px; }
+.mdi_ly.mdi_narrow .moca_slider .msl_input::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; }
+.mdi_ly.mdi_narrow .moca_slider .msl_input::-moz-range-thumb { width: 24px; height: 24px; }
+
+/* ── 검색 테이블: 조건 한 줄에 하나씩 (라벨 | 입력 2컬럼 그리드) ── */
+.mdi_ly.mdi_narrow .moca_table_search [data-m-body="tbody"] { display: flex; flex-direction: column; gap: var(--m-search-gap-row); width: 100%; }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-row="tr"] { display: block; width: 100%; }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-row="tr"] { display: grid; grid-template-columns: max-content 1fr; gap: var(--m-search-gap-row) 6px; align-items: center; }
+/* 좁은 MDI 칸도 폰과 같은 규칙 — 라벨 왼쪽 정렬 + 입력이 남는 폭 채움(위 @media 블록과 쌍) */
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="th"] { min-width: unset; width: auto; height: 30px; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: flex-start; padding: 0; white-space: nowrap; margin-right: 0; margin-left: 0; }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] { flex: 1 1 auto; min-width: 0; }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] > .moca_input,
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] > .moca_selectbox { width: 100%; }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] { min-height: 30px; display: flex; align-items: center; }
+.mdi_ly.mdi_narrow .moca_table_search .moca_form_set { display: contents; }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-row="tr"] > [data-m-cell="td"]:last-child, .mdi_ly.mdi_narrow .moca_table_search .moca_form_set:last-child > [data-m-cell="td"]:last-child { grid-column: 1 / -1; justify-content: flex-end; gap: 6px; height: auto; padding-top: 2px; }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] > div { width: 100% !important; min-width: 0; }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] > div input, .mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] > div select { width: 100% !important; box-sizing: border-box; }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] button.btn_search { width: 100%; }
+
+/* ── 그리드 폰트 축소 ── */
+.mdi_ly.mdi_narrow .moca_grid_body thead th { font-size: 12px; padding: 0 3px; }
+.mdi_ly.mdi_narrow .moca_grid_body tbody td { font-size: 12px; padding: 0 3px; }
+.mdi_ly.mdi_narrow .grid_title { font-size: 12px; }
+
+/* ── 그리드 툴바 줄바꿈 — 위 @media 블록과 동일 사유 ── */
+.mdi_ly.mdi_narrow .moca_grid_toolbar { height: auto; min-height: 38px; flex-wrap: wrap; }
+.mdi_ly.mdi_narrow .moca_grid_toolbar > .lta { flex-wrap: wrap; }
+
+
+/* ── 그리드 툴바: mobilehide 지정 버튼/라벨 숨김 (재렌더에도 유지) ── */
+.mdi_ly.mdi_narrow .grid_btn[data-m-mobilehide="true"], .mdi_ly.mdi_narrow .grid_label_span[data-m-mobilehide="true"] { display: none !important; }
+
+/* ── 폼 테이블: 컴팩트 라벨(92px) + td 줄바꿈 — 위 @media 블록과 동일 사유(쌍 규칙, §0-9) ── */
+.mdi_ly.mdi_narrow div.moca_table_form [data-m-cell="th"] { width: 92px; min-width: 92px; padding: 8px; font-size: 12px; white-space: normal; }
+.mdi_ly.mdi_narrow div.moca_table_form [data-m-cell="td"] { font-size: 12px; flex-wrap: wrap; min-width: 180px; }
+.mdi_ly.mdi_narrow div.moca_table_form [data-m-row="tr"] { flex-wrap: wrap; }
+.mdi_ly.mdi_narrow div.moca_table_view [data-m-body="tbody"] { grid-template-columns: max-content minmax(0, 1fr); }
+.mdi_ly.mdi_narrow div.moca_table_view [data-m-cell="td"] { min-width: 0; }
+
+/* ── 폼·그리드 툴바 부제목 숨김 — 위 @media 블록과 동일 사유 ── */
+.mdi_ly.mdi_narrow .moca_table_title { display: none; }
+
+/* ── 기간달력(from~to) 줄바꿈 — 위 @media 블록과 동일 사유 ── */
+.mdi_ly.mdi_narrow div[data-m-type="inputMultiCalendar"] > div { flex-wrap: wrap; }
+
+/* ── 조회폼 안의 기간달력: from·to 한 줄 — 위 @media 블록과 동일 사유 ── */
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] > div[data-m-type="inputMultiCalendar"] > div { flex-wrap: nowrap; flex: 1 1 auto; min-width: 0; }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] > div[data-m-type="inputMultiCalendar"] > div.ica_ipt { flex-wrap: wrap; }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] > div[data-m-type="inputMultiCalendar"] > div > input { flex: 1 1 0; width: auto !important; min-width: 0; }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] > div[data-m-type="inputMultiCalendar"] > div.ica_ipt > input { min-width: calc(var(--m-ica-chars, 19) * 1ch + 8px); }
+.mdi_ly.mdi_narrow .moca_table_search [data-m-cell="td"] > div[data-m-type="inputMultiCalendar"] > div > .moca_ica_btn { flex: 0 0 24px; }
+
+/* ── 상세 패널 헤더: 제목 숨겨 버튼 공간 확보 + 버튼 줄바꿈(짜부라짐 방지 — 위 @media 블록과 동일 사유) ── */
+.mdi_ly.mdi_narrow .bd_modal_title { display: none; }
+.mdi_ly.mdi_narrow .bd_modal_btns { gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.mdi_ly.mdi_narrow .bd_modal_btns button { flex-shrink: 0; }
+
+/* ── 좌우 분할 레이아웃: 세로로 쌓기 (그리드 fauto가 높이를 잡도록 flex:1) ── */
+.mdi_ly.mdi_narrow .bd_lr_wrap { flex-direction: column; }
+.mdi_ly.mdi_narrow .bd_lr_left { width: 100%; flex: 1; min-height: 0; }
+.mdi_ly.mdi_narrow .bd_lr_right { width: 100%; margin-left: 0; }
+
+/* ── 좁은 패널: 상세(pop)를 기본 숨김 → 행 클릭 시 팝업 오버레이로 표시 ── */
+.mdi_ly.mdi_narrow .mob_panel_close_btn { display: flex; }
+.mdi_ly.mdi_narrow [data-m-mobileview="pop"].mob_lr_active { position: absolute; inset: 0; z-index: 50; display: flex !important; flex-direction: column; background: var(--c-surface); overflow-y: auto; }
+.mdi_ly.mdi_narrow [data-m-mobileview="pop"].mob_lr_active .bd_panel { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: none; }
+.mdi_ly.mdi_narrow [data-m-mobileview="pop"].mob_lr_active .bd_panel_body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.mdi_ly.mdi_narrow [data-m-mobileview="pop"].mob_lr_active .bd_panel_body .moca_table_form { flex: 1; min-height: 0; overflow-y: auto; }
+.mdi_ly.mdi_narrow [data-m-mobileview="pop"].mob_lr_active .bd_panel_body [data-m-type="fileupload"] { flex-shrink: 0; }
+
+/* 레이아웃(.moca_layout) 화면: 좁은 패널(mdi_narrow)에서도 뷰포트 모바일과 "동일한" 목록→상세오버레이 UX. 사이드바 때문에 창 ~1007px 이하에서 패널이 768 미만이 되는 구간을 포함해, 768~1007 에서 상세가 먼저 뜨던 문제를 제거한다. 오버레이는 패널 내부 absolute. */
+/* 모바일 표준 접기 버튼 — 좁은 화면에서만 보인다(moca.css .tb_fold_auto{display:none} 의 짝, 2026-09-07) */
+.mdi_ly.mdi_narrow .tb_fold_auto { display: inline-block; }
+/* ★ 그리드 툴바는 좁은 화면에서 **도구 버튼 하나**로 접는다(2026-09-08 지시) — 조작부·나머지 버튼은 숨기고
+   도구 버튼을 누르면 grid.js 가 그 원본 노드들을 화면 가운데 모달(.moca_grid_tools)로 옮겨 보여준다.
+   종전에는 조작부가 줄바꿈되며 툴바가 100px 넘게 부풀고 값이 잘렸다. */
+.mdi_ly.mdi_narrow .tb_tools_auto { display: inline-block; }
+.mdi_ly.mdi_narrow .moca_grid_toolbar:has(> .rta > .grid_tools) > .lta > .grid_label_span,
+.mdi_ly.mdi_narrow .moca_grid_toolbar:has(> .rta > .grid_tools) > .lta > .grid_btn { display: none; }
+.mdi_ly.mdi_narrow .moca_grid_toolbar:has(> .rta > .grid_tools) > .rta > .button:not(.grid_tools) { display: none; }
+
+/* 칸 마커 data-m-mobilehide — 뷰포트 기준은 moca.css 미디어쿼리, 좁은 패널 기준은 여기(두 컨텍스트 규약, §11) */
+.mdi_ly.mdi_narrow .moca_layout > .moca_layout_pane[data-m-mobilehide="true"] { display: none; }
+.mdi_ly.mdi_narrow .moca_layout [data-m-mobileview="pop"] { display: none; }
+/* ★ pop 이 레이아웃 칸(.moca_layout_pane) 자체인 경우 — 칸 클래스 규칙이 위 숨김을 이겨 상세가 그대로 보인다.
+   2026-09-07 에 특이성(0,5,0)으로 이겼으나 폼 칸 규칙(moca.css `.moca_table_form:not(.fold):not(.moca_table_view)`, 0,6,0)이
+   다시 이겨 「목록」을 눌러도 상세가 목록 아래 남았다(AIS1500 실측 2026-09-29). 특이성 경쟁을 끝내려고 !important —
+   닫힌 pop 만 대상이고 열림(.mob_lr_active)도 !important 라 충돌하지 않는다. */
+.mdi_ly.mdi_narrow .moca_layout > .moca_layout_pane[data-m-mobileview="pop"]:not(.mob_lr_active) { display: none !important; }
+/* pop 칸이 중첩 레이아웃이면 layout.js(_ensurePageWrap)가 pane 역할(--m-grow 비율)을 .page_wrap 래퍼로 옮겨둠 —
+   안쪽만 display:none 하면 비율을 가진 래퍼가 빈 칸으로 남아 영역 절반이 빈공간이 됨(그리드 50% 현상).
+   래퍼를 display:contents 로 박스 제거 → 숨김(공간 0)/오버레이(absolute) 모두 래퍼 없이 직접 동작 */
+.mdi_ly.mdi_narrow .moca_layout .page_wrap:has(> [data-m-mobileview="pop"]) { display: contents; }
+.mdi_ly.mdi_narrow .moca_layout [data-m-mobileview="pop"].mob_lr_active { display: flex !important; position: absolute; inset: 0; z-index: 50; flex-direction: column; background: var(--c-surface); overflow-y: auto; }
+.mdi_ly.mdi_narrow .moca_layout [data-m-mobileview="pop"].mob_lr_active .lay_bd_detail { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mdi_ly.mdi_narrow .moca_layout [data-m-mobileview="pop"].mob_lr_active .lay_bd_detail_body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.mdi_ly.mdi_narrow .moca_layout [data-m-mobileview="pop"].mob_lr_active .moca_table_form { flex: 1; min-height: 0; overflow-y: auto; }
+.mdi_ly.mdi_narrow .moca_layout [data-m-mobileview="pop"].mob_lr_active .cke_contents { height: calc(100% - 67px) !important; min-height: 80px !important; }
+.mdi_ly.mdi_narrow .moca_layout [data-m-mobileview="pop"].mob_lr_active [data-m-type="fileupload"] { flex-shrink: 0; height: 160px !important; }
+.mdi_ly.mdi_narrow .moca_layout [data-m-mobileview="pop"] .mob_panel_close_btn { display: flex; }
+
+/* 신규 FAB(buttonGroup 자동 렌더, 기본 숨김=moca.css): 좁은 패널에선 패널 내부 absolute — 오버레이(z 50)보다 아래라 상세가 열리면 자연히 덮인다 */
+.mdi_ly.mdi_narrow .moca_layout .moca_btg_fab { display: flex; position: absolute; right: 16px; bottom: 16px; z-index: 40; }
+/* FAB 가 신규 진입을 대신하므로 상세 오버레이 안의 신규 버튼은 숨김(중복 제거). FAB 가 생기는 조건과 동일하게 레이아웃 pop 한정 — 옛 비레이아웃 화면은 FAB 가 없어 숨기면 신규 진입이 사라진다. !important 는 applyStatus 의 인라인 display 를 이기기 위함 */
+.mdi_ly.mdi_narrow .moca_layout [data-m-mobileview="pop"] .bd_modal_btns button[data-m-role="new"] { display: none !important; }
+
+/* ======================================================= 레이아웃 컴포넌트(data-m-layout) 화면의 모바일 반응형 — 뷰포트 768px 이하에서 예전 게시판과 동일: 목록 그리드만 보이고, 행 클릭 시 상세(pop)가 전체화면 오버레이, "목록" 버튼으로 복귀. 표시/숨김은 오직 .mob_lr_active 클래스 + 이 미디어쿼리로만 제어(순수 CSS 라 "줄여서 열든 / 열고 줄이든" 동작 동일). 클래스 토글은 mdi.js 의 폭무관 상시 핸들러가 담당. ======================================================= */
+@media (max-width: 768px) {
+
+    /* 상세(pop) 칸: 기본 숨김 → 목록 그리드만 보임 (로드/리사이즈 무관 동일) */
+    .tb_fold_auto { display: inline-block; }   /* 모바일 표준 접기 버튼 — 위 mdi_narrow 블록 주석 참조 */
+    /* 탭 패널 안의 뷰어는 모바일 높이 상한(82svh)을 풀어 준다 — 그 상한은 "부모가 높이를 안 주는 화면"에서
+       문서 길이만큼 늘어나는 것을 막으려는 것인데, 탭 패널은 이미 높이를 주므로 상한이 오히려 아래쪽 틈이 된다(실측 24px). */
+    .moca_tab_panel .moca_layout > .moca_layout_pane:is(.moca_pdfviewer, .moca_docviewer, .moca_excelviewer, .moca_pptviewer, .moca_hwpviewer, .moca_imageviewer, .moca_textviewer, .moca_zipviewer) { max-height: none; }
+    /* 탭 패널 → page_wrap → layout 로 **확정 높이**를 흘려보낸다. 모바일 규칙이 page_wrap 을 height:auto 로 풀어 놓기 때문에
+       탭 안에서는 그 사슬이 끊겨, 그 안의 뷰어·그리드가 칸을 못 채우고 아래에 틈이 남았다(실측 26px).
+       화면마다 #pnl > .page_wrap, #pnl .moca_layout { height:100% } 을 복사해 쓰던 자리다(뷰어 데모 8개). */
+    .moca_tab_panel > .page_wrap,
+    .moca_tab_panel > .page_wrap > .moca_layout { height: 100%; min-height: 0; }
+    /* ★ 그리드 툴바는 좁은 화면에서 **도구 버튼 하나**로 접는다(2026-09-08 지시) — 조작부·나머지 버튼은 숨기고
+       도구 버튼을 누르면 grid.js 가 그 원본 노드들을 화면 가운데 모달(.moca_grid_tools)로 옮겨 보여준다.
+       종전에는 조작부가 줄바꿈되며 툴바가 100px 넘게 부풀고 값이 잘렸다. */
+     .tb_tools_auto { display: inline-block; }
+     .moca_grid_toolbar:has(> .rta > .grid_tools) > .lta > .grid_label_span,
+     .moca_grid_toolbar:has(> .rta > .grid_tools) > .lta > .grid_btn { display: none; }
+     .moca_grid_toolbar:has(> .rta > .grid_tools) > .rta > .button:not(.grid_tools) { display: none; }
+
+    /* 개발용 골격 FAB(-14px 돌출)이 좁은 화면에서 유령 스크롤(실측 5~6px)을 만든다 — 안쪽 배치로 전환.
+       "바닥까지 채워야 표준"(2026-09-07)에서 이 몇 px 이 바로 바닥의 빈 스크롤로 보인다. 540px 이하 규칙을 768px 로 넓힌 것. */
+    .page_wrap > .moca_layout > .moca_layout_debug_fab { left: 0; bottom: 0; }
+    .moca_layout [data-m-mobileview="pop"] { display: none; }
+    .moca_layout > .moca_layout_pane[data-m-mobileview="pop"]:not(.mob_lr_active) { display: none !important; }   /* pop 이 칸 자체일 때 — 위 mdi_narrow 블록 주석 참조 */
+    /* pop 칸이 중첩 레이아웃일 때의 .page_wrap 래퍼도 박스 제거(위 mdi_narrow 규칙과 동일 사유 — 빈 flex 아이템/여분 gap 방지) */
+    .moca_layout .page_wrap:has(> [data-m-mobileview="pop"]) { display: contents; }
+
+    /* 행 클릭 활성화 시에만 전체화면 오버레이 (index.html 잔여 inline display 를 이기려 !important — 닫기는 클래스 제거로) */
+    .moca_layout [data-m-mobileview="pop"].mob_lr_active { display: flex !important; position: fixed; inset: 0; z-index: 7001; flex-direction: column; background: var(--c-surface); overflow-y: auto; }
+
+    /* 오버레이 내부: 상세(폼+CKEditor)는 남은 높이 채움 / 첨부는 하단 고정 */
+    .moca_layout [data-m-mobileview="pop"].mob_lr_active .lay_bd_detail { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .moca_layout [data-m-mobileview="pop"].mob_lr_active .lay_bd_detail_body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .moca_layout [data-m-mobileview="pop"].mob_lr_active .moca_table_form { flex: 1; min-height: 0; overflow-y: auto; }
+    .moca_layout [data-m-mobileview="pop"].mob_lr_active .cke_contents { height: calc(100% - 67px) !important; min-height: 80px !important; }
+    .moca_layout [data-m-mobileview="pop"].mob_lr_active [data-m-type="fileupload"] { flex-shrink: 0; height: 160px !important; }
+
+    /* "목록" 복귀 버튼 표시 (평소 display:none) */
+    .moca_layout [data-m-mobileview="pop"] .mob_panel_close_btn { display: flex; }
+
+    /* 신규 FAB(buttonGroup 자동 렌더, 기본 숨김=moca.css): 뷰포트 fixed(base 위치 그대로) — 오버레이(z 7001)보다 아래라 상세가 열리면 자연히 덮인다 */
+    .moca_layout .moca_btg_fab { display: flex; }
+    /* FAB 가 신규 진입을 대신하므로 상세 오버레이 안의 신규 버튼은 숨김(중복 제거 — 위 mdi_narrow 규칙과 동일 사유·동일 한정) */
+    .moca_layout [data-m-mobileview="pop"] .bd_modal_btns button[data-m-role="new"] { display: none !important; }
+}
+
+/* ── Echart 컴포넌트: 모바일 세로스택에서는 칸이 내용 높이라 height:100% 가 0 으로 붕괴 → 고정 높이 부여 ── */
+@media (max-width: 768px) {
+    .moca_layout .moca_echart { height: 320px; }
+}
+
+
+/* ── scheduleCalendar — 좁은 폭에서 명시 높이 ──
+   모바일/좁은 패널에선 레이아웃이 세로스택(내용높이)으로 풀리므로(§10-3-3 그리드 체인은 그리드 전용)
+   달력이 6주 그리드를 펼칠 명시 높이를 컴포넌트가 직접 갖는다. §0-9 규칙 — @media 와 .mdi_narrow 쌍. */
+@media (max-width: 768px) {
+  .moca_schcal { height: calc(100vh - 150px); height: calc(100dvh - 150px); }
+  /* 오늘 깃발 — 좁은 칸에 맞춰 축소(셀 위로 넘치는 배치는 유지) */
+  .msc_flag {left: calc(50% - 23px); }
+}
+.mdi_narrow .moca_schcal { height: calc(100vh - 150px); height: calc(100dvh - 150px); }
+.mdi_narrow .msc_flag { width: 46px; height: 23px; top: -12px; left: calc(50% - 23px); }
+
+/* 540px 이하 page_wrap 여백은 12px인데 개발용 골격 FAB가 -14px 돌출되면 2px 문서 스크롤이 생긴다. */
+@media (max-width: 540px) {
+  .page_wrap > .moca_layout > .moca_layout_debug_fab { left: 0; bottom: 0; }
+}
+.mdi_narrow .page_wrap > .moca_layout > .moca_layout_debug_fab { left: 0; bottom: 0; }
+
+/* ── 장시간 데이터 수집 상태 카드 ── */
+@media (max-width: 768px) {
+    .ain_collect_status { align-items: flex-start; padding: 10px; }
+    .ain_collect_signal { width: 32px; height: 32px; flex-basis: 32px; }
+    .ain_collect_signal::before { inset: 6px; }
+    .ain_collect_heading { flex-wrap: wrap; gap: 6px 8px; }
+    .ain_collect_step { order: 3; flex-basis: 100%; }
+    .ain_collect_meta { display: block; }
+    .ain_collect_meta span:last-child { display: block; margin-top: 4px; }
+}
+.mdi_narrow .ain_collect_status { align-items: flex-start; padding: 10px; }
+.mdi_narrow .ain_collect_signal { width: 32px; height: 32px; flex-basis: 32px; }
+.mdi_narrow .ain_collect_signal::before { inset: 6px; }
+.mdi_narrow .ain_collect_heading { flex-wrap: wrap; gap: 6px 8px; }
+.mdi_narrow .ain_collect_step { order: 3; flex-basis: 100%; }
+.mdi_narrow .ain_collect_meta { display: block; }
+.mdi_narrow .ain_collect_meta span:last-child { display: block; margin-top: 4px; }
+
+/* ── Demo login ───────────────────────────────────────── */
+@media (max-width: 900px) {
+    .demo_login_page { padding: 28px; }
+    .demo_login_card { grid-template-columns: minmax(0, 0.9fr) minmax(360px, 1.1fr); width: min(100%, 820px); }
+    .demo_login_showcase { padding: 38px 34px 32px; }
+    .demo_login_features li { grid-template-columns: 28px 1fr; }
+    .demo_login_features small { display: none; }
+    .demo_login_panel { padding: 48px 42px 30px; }
+}
+
+@media (max-width: 768px) {
+    .moca_layout > .moca_layout_pane.demo_login_page { min-height: 100vh; min-height: 100svh; }
+    .demo_login_page { padding: 24px; overflow-y: auto; }
+    .demo_login_card { display: block; width: min(100%, 470px); min-height: 0; border-radius: 24px; }
+    .demo_login_showcase { display: none; }
+    .demo_login_panel { min-height: 560px; padding: 38px 40px 28px; }
+    .demo_login_mobile_brand { display: flex; }
+}
+
+@media (max-width: 480px) {
+    .demo_login_page { padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); }
+    .demo_login_card { border-radius: 20px; }
+    .demo_login_panel { min-height: 0; padding: 28px 24px 24px; }
+    .demo_login_home { margin-bottom: 25px; }
+    .demo_login_mobile_brand { margin-bottom: 27px; }
+    .demo_login_header { margin-bottom: 25px; }
+    .demo_login_header h2 { font-size: 26px; }
+    .demo_login_footer { padding-top: 24px; }
+}
+
+/* ── 개인정보 처리방침 ─────────────────────────────────── */
+@media (max-width: 900px) {
+    .policy_shell { grid-template-columns: 1fr; width: min(calc(100% - 36px), 780px); margin-top: -68px; }
+    .policy_toc { position: relative; top: auto; padding: 18px; }
+    .policy_toc nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .policy_toc a { background: #F3F8F9; }
+}
+
+@media (max-width: 640px) {
+    .policy_hero { min-height: 330px; padding: 30px 20px 92px; }
+    .policy_brand { margin-bottom: 40px; }
+    .policy_brand img { width: 136px; }
+    .policy_hero h1 { font-size: 34px; }
+    .policy_shell { width: calc(100% - 24px); margin-top: -52px; margin-bottom: 48px; gap: 14px; }
+    .policy_toc { border-radius: 15px; }
+    .policy_toc nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .policy_toc a { min-height: 42px; }
+    .policy_document { padding: 34px 24px 26px; border-radius: 18px; }
+    .policy_document_head { padding-bottom: 30px; }
+    .policy_document_head h2 { font-size: 23px; }
+    .policy_document_head p { padding: 17px 18px; }
+    .policy_section { padding: 31px 0 27px; }
+    .policy_section h2 { font-size: 18px; }
+    .policy_section ul, .policy_section ol { margin-left: 18px; }
+    .policy_contact { margin-inline: -8px; padding: 24px 22px; }
+    .policy_footer { align-items: flex-start; flex-direction: column; }
+}
+
+/* 운영체제 강제 고대비에서는 네이티브 range 표현을 우선한다. */
+@media (forced-colors: active) {
+    .moca_slider .msl_input { -webkit-appearance: auto; appearance: auto; }
+}
+
+/* ── VirtualTree — 터치 타깃만 넓힌다 (행 높이는 절대 바꾸지 않는다: JS 가 스크롤 계산에 쓰는 상수) ── */
+@media (max-width: 768px) {
+    .moca_vtree .mvt_toggle::after { content: ''; position: absolute; inset: -8px; }
+    .moca_vtree .mvt_label { font-size: 13px; }
+}
+
+.mdi_narrow .moca_vtree .mvt_toggle::after { content: ''; position: absolute; inset: -8px; }
+
+/* ── Calendar(붙박이 달력) — 좁은 폭에서 칸을 터치 타깃 크기로 키운다.
+      뷰포트(≤768px)와 좁은 패널(.mdi_narrow) 두 경로를 쌍으로 둔다(PART C §0-9). ── */
+@media (max-width: 768px) {
+    .moca_cal .mcal_day { height: 40px; }
+    .moca_cal .mcal_mon, .moca_cal .mcal_yr { height: 52px; }
+    .moca_cal .mcal_nav, .moca_cal .mcal_todaybtn { width: 34px; height: 34px; }
+}
+
+.mdi_narrow .moca_cal .mcal_day { height: 40px; }
+.mdi_narrow .moca_cal .mcal_mon, .mdi_narrow .moca_cal .mcal_yr { height: 52px; }
+.mdi_narrow .moca_cal .mcal_nav, .mdi_narrow .moca_cal .mcal_todaybtn { width: 34px; height: 34px; }
+
+/* ━━ 아주 좁은 폭(360px 이하 — 폰에서 화면을 150·200% 로 키우면 이 폭이 된다, 2026-10-17 「반응형 좀 제대로」) ━━━━━━━━━━━━━━━━
+   ① 그리드 툴바·폼 머리줄의 오른쪽 버튼 묶음(.rta)이 한 줄로 고정돼 뒤 버튼([삭제]·[영상 만들기])이 화면 밖으로 잘렸다 — 줄을 넘긴다
+   ② 폼 칸: 라벨(th 92px) + 입력(td 최소 180px)이 한 줄에 안 들어가 라벨만 한 줄을 차지하고 옆이 비었다 — 라벨을 입력 위 한 줄로 */
+@media (max-width: 360px) {
+    .moca_grid_toolbar > .lta { flex: 1 0 100%; min-width: 0; }   /* 제목(「내 작품 N건」)은 한 줄을 차지 — 버튼 묶음이 넓으면 제목 폭이 0 으로 눌려 사라졌다 */
+    .moca_grid_toolbar > .rta { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; min-width: 0; max-width: 100%; margin-left: auto; }   /* 줄을 넘긴 버튼 묶음도 오른쪽 끝선에 붙인다 */
+    .moca_grid_toolbar > .rta > .grid_btn { flex-wrap: wrap; row-gap: 6px; }
+    div.moca_table_form [data-m-cell="th"] { width: 100%; min-width: 100%; padding: 6px 8px 2px; text-align: left; justify-content: flex-start; }
+    div.moca_table_form [data-m-cell="td"] { min-width: 100%; }
+    div.moca_table_form [data-m-cell="td"] > .moca_selectbox, div.moca_table_form [data-m-cell="td"] > .moca_input { width: 100% !important; max-width: 100%; }   /* 라벨이 위로 올라가 한 줄이 비니 입력·콤보는 칸을 채운다 */
+    /* ③ 보조 문구가 있는 라벨(th_sub)은 넓은 폭의 오른쪽·두 줄 정렬을 이어받아 혼자 오른쪽에 떠 있었다 — 한 줄로 왼쪽에 */
+    div.moca_table_form [data-m-cell="th"]:has(> .th_sub) { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; column-gap: 4px; text-align: left; }
+    div.moca_table_form [data-m-cell="th"] .th_sub { margin-top: 0; }
+}
+
+/* ━━ 폰 폭(480px 이하) — 여백 세 겹 줄이기(2026-10-17 지시 「3중 여백 제거는」) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   화면 둘레(.mdi_panel 15px) + 카드 안(.moca_form_body 15px) + 입력칸 둘레(폼 td 10px)가 겹쳐, 폭 250px(150% 확대)에서
+   입력칸이 130px 남짓으로 줄었다. 라이트 테마만 화면 둘레가 0 이던 것(위 :root.theme-light .mdi_panel)도 테마와 관계없이 맞춘다 */
+@media (max-width: 480px) {
+    .mdi_panel { padding: 6px; }
+    /* ★ 카드 안 왼쪽 선 하나 — 카드 제목(툴바 8px)·폼 라벨·입력칸·결과 칸이 모두 카드 테두리에서 8px 안쪽에서 시작한다
+       (2026-10-17 지시 「어떤 건 여백이 있고 어떤 건 없고 간격도 다르다 — 선 하나로 통일」). 폼은 몸통 8px + 칸 안 좌우 0 */
+    .moca_form_body { padding: 6px 8px; }
+    div.moca_table_form [data-m-cell="td"] { padding: 4px 0; }
+    div.moca_table_form [data-m-cell="th"] { padding-left: 0; padding-right: 0; }
+    .moca_grid_toolbar { padding-left: 8px; padding-right: 8px; }
+    .page_title_bar { padding-left: 9px; padding-right: 9px; }
+    .moca_grid > .moca_grid_list { margin: 0 8px 8px; }
+    /* 그리드 표 오른쪽의 세로 썸 자리 9px(moca.css .moca_grid_body right:9px)를 비우지 않는다 — 폰에서는 썸이 표 위에 겹쳐 떠도 되고,
+       비워 두면 표 오른쪽 끝만 다른 카드보다 9px 안쪽에서 끝나 왼쪽·오른쪽 여백이 어긋났다(2026-10-17 등장인물 표) */
+    .moca_grid_list > .moca_grid_body { right: 0; }
+    .moca_grid_list > .moca_grid_swipethumb { z-index: 2; }   /* 그리드 표도 같은 선 — 카드 테두리에 붙어 있었다(2026-10-17 「그리드는 왜 안 맞춰」) */   /* 화면 제목줄도 같은 선 — 카드 테두리 1px + 8px */
+}

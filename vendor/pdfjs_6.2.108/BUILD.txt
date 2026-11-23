@@ -1,0 +1,26 @@
+PDF.js 6.2.108 (Apache-2.0, https://github.com/mozilla/pdf.js) — pdfviewer 컴포넌트의 본체
+
+★ 업스트림 파일명을 바꿨다: pdf.min.mjs → pdf.min.js  ·  pdf.worker.min.mjs → pdf.worker.min.js
+   (내용은 그대로. 확장자만 바꿨다)
+
+이유: 톰캣이 .mjs 에 MIME 매핑을 갖고 있지 않으면 application/octet-stream 으로 내려주고,
+      브라우저는 그런 응답을 **모듈로 실행하기를 거부**한다. 그러면 뷰어가
+        "Failed to fetch dynamically imported module: …/pdf.min.mjs"
+      로 죽는다. 실제로 운영(cafe24 톰캣)에서 이 증상이 났다(2026-08-27).
+      로컬 개발 톰캣은 .mjs 매핑이 있어 멀쩡했기 때문에 배포 후에야 드러났다.
+
+왜 서버 설정 대신 파일명인가: MOCA 는 프론트엔드 전용 제품이라 **고객사 서버에 MIME 매핑을
+      추가해 달라고 요구할 수 없다.** .js 는 어느 서버든 자바스크립트로 내려주므로 파일명을 바꾸는 편이
+      이식성이 높다. ES 모듈은 확장자가 아니라 **MIME 타입과 로드 방식**으로 결정되므로 .js 여도
+      import() · new Worker(url,{type:'module'}) 로 정상 동작한다.
+
+버전을 올릴 때: npm pack pdfjs-dist@<버전> 으로 받은 뒤 build/pdf.min.mjs·pdf.worker.min.mjs 를
+      **.js 로 이름을 바꿔** 이 폴더에 넣는다. plugins/pdfviewer.js 의 경로도 .js 를 가리켜야 한다.
+
+포함물: build(코어·워커) · cmaps(CJK 인코딩 — 한글 PDF) · standard_fonts · wasm(JBIG2/JPX/qcms) · iccs · LICENSE
+
+
+★ web/ (2026-10-20 편집 평가) — pdfjs-dist@6.2.108 의 web/pdf_viewer.mjs → web/pdf_viewer.js (위와 같은 까닭으로 확장자만 바꿈), pdf_viewer.css, images/.
+   코어(build/pdf.min.js)는 pdfjs-dist 와 바이트까지 같다. 뷰어 층이 있어야 코어에 든 편집기(글상자·펜·형광펜·그림·서명)를 화면에 붙인다.
+   사용: globalThis.pdfjsLib = await import(…/build/pdf.min.js); const {EventBus, PDFViewer} = await import(…/web/pdf_viewer.js);
+   new PDFViewer({container, eventBus, annotationEditorMode}) · viewer.annotationEditorMode = {mode} · 저장 = pdfDocument.saveDocument().

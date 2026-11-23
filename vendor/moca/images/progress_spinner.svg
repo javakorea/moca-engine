@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 50 50" width="50px" height="50px">
+<defs>
+<linearGradient id="mocaSpinGrad" gradientUnits="userSpaceOnUse" x1="25" y1="3" x2="25" y2="47">
+<stop offset="0" stop-color="#00F0FF" stop-opacity="1"/>
+<stop offset="1" stop-color="#00F0FF" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<circle fill="none" stroke="#103040" stroke-width="4" cx="25" cy="25" r="20"/>
+<circle fill="none" stroke="url(#mocaSpinGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="94,126" cx="25" cy="25" r="20" transform="rotate(-90,25,25)"/>
+</svg>

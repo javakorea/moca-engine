@@ -1,0 +1,316 @@
+/* =====================================================================
+   theme-hc.css — 고대비(High Contrast) 테마 · 웹접근성
+   =====================================================================
+   KWCAG 2.1 / WCAG 2.1 명도대비 대응. 다크·라이트에 이어 세 번째 테마다.
+   적용: <html class="theme-hc">  (index.html fn_loadTheme 이 부여)
+   로드 순서: base.css → moca.css → mobile.css → theme-light-fix.css → **theme-hc.css**
+              (마지막이어야 라이트 보정을 덮는다 — 고대비는 라이트/다크 무관하게 최종 승자)
+
+   ── 설계 ─────────────────────────────────────────────────────────────
+   · 검정 배경(#000) + 순백 텍스트(#fff) = 21:1, 강조는 노랑(#ff0) = 19.56:1
+     (Windows 고대비 관례를 따른다 — 노랑=강조/링크, 검정=배경)
+   · 보조·흐린 텍스트를 낮추지 않는다. 고대비에서 "흐림"은 그 자체로 장벽이다.
+   · 테두리는 전부 흰색 — WCAG 1.4.11(비텍스트 3:1)을 크게 상회(21:1).
+   · 그림자는 대비에 기여하지 않고 경계를 흐리므로 제거하고 테두리로 대체한다.
+
+   ── 검증 (WCAG 2.1 기준) ──────────────────────────────────────────────
+   본문 21.00 · 보조텍스트 21.00 · 흐린텍스트 15.91 · 강조색 19.56
+   입력창 21.00 · 포커스 17.62 · 그리드 선택행 19.56 · 교차행 19.80
+   성공 15.30 · 경고 19.56 · 위험 9.38 · 정보 16.75 · 테두리 21.00
+   → 텍스트 전항목 AAA(7:1) 이상, 비텍스트 전항목 3:1 이상. 미달 0건.
+   (재검증: tools/contrast-check.js)
+   ===================================================================== */
+
+/* ── 1. 팔레트 — base.css 의 :root 변수를 전면 교체 ──────────────── */
+:root.theme-hc {
+  /* Primary — 노랑(고대비 관례) */
+  --c-primary:        #ffff00;
+  --c-primary-dark:   #e6e600;
+  --c-primary-deeper: #cccc00;
+  --c-on-primary:     #000000;   /* 노랑 면 위 = 검정 글씨 */
+  --c-primary-light:  #333300;
+  --c-primary-mid:    #ffff66;
+  --c-primary-pale:   #1a1a00;
+
+  /* 배경 / 표면 */
+  --c-white:        #000000;   /* 컴포넌트가 "입력창 배경"으로 쓰는 변수 — 고대비에선 검정 */
+  --c-black:        #000000;
+  --c-bg:           #000000;
+  --c-surface:      #000000;
+  --c-border:       #ffffff;
+  --c-border-dark:  #ffffff;
+  --c-border-color: #ffffff;
+  --c-text:         #ffffff;
+  --c-text-sub:     #ffffff;
+  --c-text-muted:   #e0e0e0;
+
+  /* 헤더 / 사이드바 / 푸터 */
+  --c-header-bg:      #000000;
+  --c-header-text:    #ffffff;
+  --c-sidebar-bg:     #000000;
+  --c-sidebar-border: #ffffff;
+  --c-sidebar-text:   #ffffff;
+  --c-sidebar-hover:  #333300;
+  --c-footer-bg:      #000000;
+  --c-footer-text:    #ffffff;
+
+  /* 배경 레이어 */
+  --c-bg-input:          #000000;
+  --c-bg-input-focus:    #1a1a00;
+  --c-bg-input-readonly: #1a1a1a;
+  --c-bg-elevated:       #0a0a0a;
+  --c-bg-hover:          #333300;
+
+  /* 텍스트 */
+  --c-text-body:     #ffffff;
+  --c-text-selected: #000000;   /* 노랑 선택행 위 = 검정 글씨 (19.56:1) */
+
+  /* 상태 */
+  --c-success: #00ff00;
+  --c-warning: #ffff00;
+  --c-danger:  #ff8c8c;
+  --c-info:    #00ffff;
+
+  /* 필수입력(data-m-required) 강조 — danger 테두리(대비 9.38:1) + 붉은 틴트 검정 배경 */
+  --c-req-border: #ff8c8c;
+  --c-req-bg:     #260d0d;
+
+  /* 그리드 */
+  --c-grid-toolbar:  #000000;
+  --c-grid-th:       #000000;
+  --c-grid-row-alt:  #0a0a0a;
+  --c-grid-hover:    #333300;
+  --c-grid-selected: #ffff00;
+  /* 집계행(§49) — 검정 기조 유지: 소계=노랑 글씨(19.56:1, 배경은 아주 어두운 노랑끼),
+     합계=노랑 배경+검정 글씨. "글씨만 노랑 < 배경까지 노랑" 2단 위계.
+     (회색 소계는 안 보였고, 흰 배경 반전은 테마에 이질적이었음 — 2026-07-20 피드백 2회) */
+  --c-grid-agg-bg:         #1f1f00;
+  --c-grid-agg-text:       #ffff00;
+  --c-grid-agg-total-bg:   #ffff00;
+  --c-grid-agg-total-text: #000000;
+
+  /* 그림자 제거 — 경계는 테두리로만 표현 */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+}
+
+/* ── 2. 그림자·반투명 제거 ────────────────────────────────────────
+   rgba 그림자는 변수를 안 거치고 리터럴로 박힌 곳이 있어 일괄 제거한다.
+   고대비에서 흐릿한 경계는 장벽이다. */
+:root.theme-hc *,
+:root.theme-hc *::before,
+:root.theme-hc *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* ── 3. 포커스 표시 (WCAG 2.4.7 · 2.4.11) ────────────────────────
+   고대비에선 포커스가 가장 중요한 단서다. 노랑 두 겹으로 어떤 배경에서도 보이게. */
+:root.theme-hc :focus-visible {
+  outline: 3px solid var(--c-primary) !important;
+  outline-offset: 2px !important;
+  border-radius: 2px;
+}
+/* 포커스 시 배경도 바꿔 "어디에 있는지"를 색으로도 알린다 */
+:root.theme-hc input:focus-visible,
+:root.theme-hc select:focus-visible,
+:root.theme-hc textarea:focus-visible,
+:root.theme-hc [contenteditable]:focus-visible {
+  background: var(--c-bg-input-focus) !important;
+  color: var(--c-text) !important;
+}
+
+/* ── 4. 컨트롤 경계 — 모든 인터랙티브 요소에 흰 테두리 보장 ───────── */
+:root.theme-hc input,
+:root.theme-hc select,
+:root.theme-hc textarea,
+:root.theme-hc button,
+:root.theme-hc .moca_input input,
+:root.theme-hc .moca_select,
+:root.theme-hc .button,
+:root.theme-hc .btn {
+  border: 1px solid var(--c-border) !important;
+  background-color: var(--c-bg-input);
+  color: var(--c-text);
+}
+/* 비활성/읽기전용도 "있다"는 것은 보여야 한다 — 대비를 낮추지 않고 배경으로 구분 */
+:root.theme-hc input[readonly],
+:root.theme-hc input:disabled,
+:root.theme-hc select:disabled,
+:root.theme-hc button:disabled {
+  background-color: var(--c-bg-input-readonly) !important;
+  color: var(--c-text) !important;
+  border-style: dashed !important;   /* 색이 아닌 형태로도 구분(색각 이상 대응) */
+  opacity: 1 !important;             /* opacity 로 흐리게 하지 않는다 */
+}
+/* CRUD 행동 우선순위는 고대비에서도 유지한다.
+   선택 단계와 취소는 보더형, 편집 완료의 주 행동인 저장만 성공색 면 채움형이다. */
+:root.theme-hc .bd_btn_new,
+:root.theme-hc .bd_btn_edit,
+:root.theme-hc .bd_btn_del,
+:root.theme-hc .bd_btn_cancel {
+  background-color: transparent !important;
+}
+:root.theme-hc .bd_btn_save {
+  background-color: var(--c-success) !important;
+  border-color: var(--c-success) !important;
+  color: #000000 !important;
+}
+
+/* 필수입력(data-m-required) — §4 의 흰 테두리 일괄(!important)이 moca.css 공통 규칙(--c-req-border)을
+   덮으므로 전용 재정의. 배경도 함께 준다 — moca.css 의 select/textarea 셀렉터는 특이도가 §4 와 같아
+   나중에 로드되는 이 파일(§4)에 지므로 여기서 다시 이겨야 한다(input 은 :not() 체인 덕에 원래 이김). */
+:root.theme-hc [data-m-type][data-m-required="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="button"]),
+:root.theme-hc [data-m-type][data-m-required="true"] select,
+:root.theme-hc [data-m-type][data-m-required="true"] textarea,
+/* 그리드 셀 required(.req) 도 동일 처리 — §4 흰테두리 !important 를 이기려 여기서도 !important (2026-07-21) */
+:root.theme-hc .moca_grid_body tbody td input.req,
+:root.theme-hc .moca_grid_body tbody td .moca_selectbox > input.moca_select.req,
+:root.theme-hc .moca_grid_body tbody td .filterheader.req input.moca_input {
+  border-color: var(--c-req-border) !important;
+  background-color: var(--c-req-bg);
+}
+
+/* ── 5. 체크박스 / 라디오 — 상태를 색이 아닌 형태로도 ────────────── */
+:root.theme-hc input[type="checkbox"],
+:root.theme-hc input[type="radio"] {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px;
+  border: 2px solid var(--c-border) !important;
+  background: var(--c-bg) !important;
+}
+:root.theme-hc input[type="radio"] { border-radius: 50%; }
+:root.theme-hc input[type="checkbox"]:checked,
+:root.theme-hc input[type="radio"]:checked {
+  background: var(--c-primary) !important;   /* 노랑 채움 = 켜짐 */
+  border-color: var(--c-primary) !important;
+}
+
+/* 삭제선택 컬럼(DEL_CHK) X 아이콘 — 위 체크박스 일괄 배경(!important)이 mask 잉크색을 덮어
+   검정 배경 위 검정 X 가 되어 안 보이므로 전용 복원. 모양(mask)은 moca.css 규칙 그대로.
+   잉크색은 currentColor — 선택행은 grid.js 가 셀 color 를 --c-text-selected(검정)로 인라인 주입하므로
+   노랑 선택행 위에선 자동으로 검정 잉크가 된다(노랑 배지+노랑 행배경 겹침 방지).
+   고정 primary(노랑)를 쓰면 선택행에서 배지가 배경에 묻힌다. 상태 구분은 색이 아닌
+   모양(얇은 X ↔ 꽉 찬 원형 배지)으로 — §5 철학과 동일. */
+:root.theme-hc .moca_grid_body th[id="H_DEL_CHK"] .moca_checkbox_input,
+:root.theme-hc .moca_grid_body td[id="DEL_CHK"] input[type="checkbox"] {
+  border: none !important;
+  color: inherit !important;          /* 폼 컨트롤은 글자색을 자동 상속하지 않음 — 선택행 인라인 색을 받으려면 필수 */
+  background: currentColor !important;
+}
+
+/* ── 6. SVG 아이콘 — 검정 배경 위에서 보이도록 반전 ───────────────
+   아이콘은 background-image(SVG)라 색을 직접 못 바꾼다. filter 로 흰색화한다.
+   (theme-light-fix.css §1 이 라이트용으로 하던 것의 고대비판)
+
+   ★ 배경을 반드시 transparent 로 함께 지정할 것.
+     filter 는 요소 전체(배경 포함)에 걸린다. 버튼 배경이 불투명하면
+     brightness(0)→검정→invert(1)→흰색 이 되어 **버튼이 흰 사각형이 되고 아이콘이 사라진다.**
+     배경이 투명하면 알파가 보존되어 아이콘 픽셀만 흰색이 된다. */
+:root.theme-hc .moca_grid_toolbar .button,
+:root.theme-hc .moca_grid_sort_btn,
+:root.theme-hc .moca_grid_paging button,
+:root.theme-hc .moca_ipp_btn,
+:root.theme-hc .btn_cmb,
+:root.theme-hc .moca_ibn_btn,
+:root.theme-hc .moca_ica_btn,
+:root.theme-hc .page_info_btn img,
+:root.theme-hc .page_refresh_btn,
+:root.theme-hc .grid_fold,
+:root.theme-hc .mdi_tab_close {
+  background-color: transparent !important;      /* ← 이게 없으면 흰 사각형이 된다 */
+  filter: brightness(0) invert(1) !important;    /* 어떤 원본색이든 → 흰색 */
+}
+:root.theme-hc .moca_grid_toolbar .button:hover,
+:root.theme-hc .moca_grid_paging button:hover,
+:root.theme-hc .grid_fold:hover {
+  /* 호버 = 노랑. sepia+saturate 로 흰색을 노랑으로 민다 */
+  filter: brightness(0) invert(1) sepia(1) saturate(10) hue-rotate(5deg) !important;
+}
+
+/* ── 7. 그리드 ────────────────────────────────────────────────── */
+:root.theme-hc .moca_grid_body th,
+:root.theme-hc .moca_grid_body td {
+  border-color: var(--c-border) !important;
+}
+:root.theme-hc .moca_grid_body tr[data-m-selectedrowindex="true"] td,
+:root.theme-hc .moca_grid_body tr.selected td {
+  background: var(--c-grid-selected) !important;
+  color: var(--c-text-selected) !important;
+}
+:root.theme-hc .moca_grid_body tr[data-m-selectedrowindex="true"] td *,
+:root.theme-hc .moca_grid_body tr.selected td * {
+  color: var(--c-text-selected) !important;   /* 선택행 안 input 글씨까지 */
+}
+
+/* 필터 팝업 체크 항목(li.on) — 배경은 --c-grid-selected(노랑)로 바뀌는데 라벨이 --c-text-body(흰색)로
+   남아 "노랑 배경+흰 글씨"가 된다. 팝업 기본이 전체 체크라 목록 전체가 안 보였다.
+   그리드 선택행(위 §7)과 동일한 원칙: 노랑 위는 검정 글씨. */
+:root.theme-hc .itemTable > ul > li.on label {
+  color: var(--c-text-selected) !important;
+}
+/* 체크박스도 노랑 채움(§5)이 노랑 행배경에 묻힌다 — 검정 테두리로 경계 복원 */
+:root.theme-hc .itemTable > ul > li.on input[type="checkbox"]:checked {
+  border-color: var(--c-text-selected) !important;
+}
+
+/* 달력 연/월 목록의 선택 항목(.moca_calendar_item.active) — 위 §7 과 같은 원칙(노랑 위는 검정 글씨).
+   고대비의 일괄 button 규칙(§4)이 특이도 동률·나중 선언으로 이겨서, 선택 항목이 미선택과
+   글씨·배경·굵기까지 완전히 같아졌다 = 어느 달을 골랐는지 알 수 없었다(2026-07-31 실측). */
+:root.theme-hc .moca_calendar_item.active button {
+  background: var(--c-grid-selected) !important;
+  color: var(--c-text-selected) !important;
+  border-color: var(--c-text-selected) !important;
+  font-weight: 700;
+}
+
+/* 붙박이 달력(calendar) 칸 — 같은 사고의 반복. 칸이 <button> 이라 §4 의 일괄 button 규칙이
+   배경·글씨·테두리를 전부 덮어써서, 고대비에선 오늘·선택·휴무 표시가 통째로 사라졌다(2026-07-31 실측).
+   칸은 평소 투명으로 되돌리고, 상태 표시만 노랑/검정 짝으로 복원한다. */
+:root.theme-hc .moca_cal .mcal_cell {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+/* 오늘·선택은 **칸 전체**(둥근 네모)로 표시한다 — moca.css 가 원형 칩에서 칸으로 옮긴 것과 같은 기준
+   (2026-07-31). 위 .mcal_cell 투명 리셋과 같은 특이도라 반드시 그 **뒤에** 와야 이긴다. */
+:root.theme-hc .moca_cal .mcal_today { border-color: var(--c-primary) !important; font-weight: 700; }
+:root.theme-hc .moca_cal .mcal_sel {
+  background: var(--c-primary) !important;   /* 노랑 채움 */
+  color: var(--c-on-primary) !important;     /* 그 위 검정 글씨(짝) */
+  border-color: var(--c-primary) !important;
+  font-weight: 700;
+}
+/* hover — 선택 칸은 배경·글씨를 짝으로 바꾸고, 그 외 칸만 일반 hover 배경 */
+:root.theme-hc .moca_cal .mcal_sel:hover:not(:disabled) {
+  background: var(--c-primary-dark) !important;
+  border-color: var(--c-primary-dark) !important;
+  color: var(--c-on-primary) !important;
+}
+:root.theme-hc .moca_cal .mcal_cell:hover:not(:disabled):not(.mcal_sel) { background-color: var(--c-bg-hover) !important; }
+/* 선택 칸 안의 공휴일명·뱃지도 검정 잉크 상속(노랑 위 노랑 글씨 방지) */
+:root.theme-hc .moca_cal .mcal_sel .mcal_holinm,
+:root.theme-hc .moca_cal .mcal_sel .mcal_badge { color: var(--c-on-primary) !important; }
+/* 일요일·공휴일은 빨강이 아니라 고대비 강조색(노랑) — 검정 배경 위 빨강은 대비가 모자란다 */
+:root.theme-hc .moca_cal .mcal_sun, :root.theme-hc .moca_cal .mcal_holi { color: var(--c-primary) !important; }
+:root.theme-hc .moca_cal .mcal_cell:disabled { border-style: dashed !important; border-color: var(--c-border) !important; }
+
+/* ── 8. 리터럴 색 하드코딩 보정 ───────────────────────────────────
+   위젯·대시보드 등에 변수를 안 거친 색이 박혀 있다. 고대비에선 전부 무효화한다.
+   (theme-light-fix.css §5 가 라이트용으로 하던 것의 고대비판) */
+:root.theme-hc .widget,
+:root.theme-hc .widget_body,
+:root.theme-hc .wcal, :root.theme-hc .wwea,
+:root.theme-hc .moca_cell_tooltip,
+:root.theme-hc .page_info_tooltip {
+  background: var(--c-bg) !important;
+  color: var(--c-text) !important;
+  border: 1px solid var(--c-border) !important;
+}
+
+/* ── 9. CKEditor ─────────────────────────────────────────────── */
+:root.theme-hc .cke_top, :root.theme-hc .cke_bottom, :root.theme-hc .cke_inner {
+  background: var(--c-bg) !important;
+  border-color: var(--c-border) !important;
+}
+:root.theme-hc .cke_button_icon { filter: brightness(0) invert(1) !important; }

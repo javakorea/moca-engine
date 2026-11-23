@@ -1,0 +1,27 @@
+hwp.js 0.0.3 — 브라우저 번들 (Apache-2.0, https://github.com/hahnlee/hwp.js)
+
+★ 이 파일은 업스트림 배포본이 아니라 우리가 직접 번들한 것이다.
+   hwp.js 는 cjs/esm 만 배포하고 브라우저용 빌드가 없으며, 의존(cfb·pako)과
+   node 내장 모듈 참조(fs) 때문에 <script> 로 그냥 실을 수 없다.
+
+재생성 방법 (버전을 올릴 때 그대로 반복한다):
+
+  1) 임시 폴더에서
+       npm install hwp.js@0.0.3 esbuild
+  2) entry.js
+       import { Viewer, parse } from 'hwp.js';
+       window.hwpjs = { Viewer, parse };
+  3) empty.js  (node 내장 모듈 스텁)
+       export default {}; export const readFileSync = undefined;
+  4) 번들
+       esbuild entry.js --bundle --format=iife --platform=browser \
+         --alias:fs=empty.js --alias:stream=empty.js --alias:buffer=empty.js \
+         --alias:crypto=empty.js --alias:path=empty.js \
+         --outfile=hwpjs.bundle.js
+
+전역 노출: window.hwpjs = { Viewer, parse }
+호출 규약: parse(uint8, { type: 'array' })  /  new Viewer(el, uint8, { type: 'array' })
+           ※ type 옵션을 빠뜨리면 내부 cfb 가 문자열을 기대해 "input.replace is not a function" 으로 죽는다.
+
+한계(2026-08-27 실측, 행정안전부 공개 hwp 기준): 본문 텍스트는 상용 뷰어 대비 98% 복원,
+표는 3개 중 2개, 이미지는 미표시, 쪽 나눔 없음. "내용 확인용"으로만 쓴다.

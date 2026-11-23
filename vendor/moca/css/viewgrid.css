@@ -1,0 +1,95 @@
+@charset "UTF-8";
+/*
+ * viewgrid — 뷰어 전용 경량 그리드 스타일 (js/viewgrid.js 전용)
+ * 뷰어들과 같은 방침으로 코어(moca.css)에 싣지 않고 컴포넌트가 <link> 를 주입한다.
+ * 색은 전부 테마 토큰(--c-*)만 쓴다 — 다크·라이트·프로젝트 테마를 그대로 따른다.
+ */
+
+.moca_viewgrid {
+	position: relative;              /* 필터 패널 absolute 기준 */
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	background: var(--c-bg);
+	border: 1px solid var(--c-border);
+	border-radius: 4px;
+	overflow: hidden;
+	font-size: 12.5px;
+	color: var(--c-text);
+}
+
+.moca_vg_scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.moca_vg_scroll table { border-collapse: collapse; width: max-content; min-width: 100%; }
+
+.moca_viewgrid th {
+	position: sticky; top: 0; z-index: 1;
+	background: var(--c-surface);
+	color: var(--c-text);
+	font-weight: 600;
+	text-align: left;
+	padding: 6px 8px;
+	border-bottom: 1px solid var(--c-border-dark);
+	white-space: nowrap;
+	user-select: none;
+}
+.moca_viewgrid th.is_sortable { cursor: pointer; }
+.moca_viewgrid th.is_sortable:hover .moca_vg_lbl { color: var(--c-primary); }
+
+.moca_vg_funnel {
+	margin-left: 4px; padding: 0 3px;
+	background: none; border: 0; cursor: pointer;
+	color: var(--c-text-muted); font-size: 11px; line-height: 1;
+}
+.moca_vg_funnel:hover, .moca_vg_funnel.is_on { color: var(--c-primary); }
+
+.moca_viewgrid td {
+	padding: 4px 8px;
+	border-bottom: 1px solid var(--c-border);
+	white-space: nowrap;
+	max-width: 420px;                /* 장문 셀이 표를 무한히 넓히지 않게 — 잘림은 말줄임 */
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.moca_viewgrid tbody tr:hover td { background: color-mix(in srgb, var(--c-primary) 8%, transparent); }
+.moca_viewgrid td.tar { text-align: right; }
+.moca_viewgrid td.tac { text-align: center; }
+
+.moca_vg_foot {
+	flex: 0 0 auto;
+	padding: 4px 10px;
+	background: var(--c-surface);
+	border-top: 1px solid var(--c-border);
+	color: var(--c-text-sub);
+	font-size: 11.5px;
+	text-align: right;
+}
+
+/* ── 필터 패널 ── */
+.moca_vg_panel {
+	position: absolute; z-index: 30;
+	width: 220px; max-height: 280px;
+	display: flex; flex-direction: column;
+	background: var(--c-bg-elevated, var(--c-surface));
+	border: 1px solid var(--c-border-dark);
+	border-radius: 4px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+	font-size: 12px;
+}
+.moca_vg_panel label { display: block; padding: 4px 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.moca_vg_panel label:hover { background: color-mix(in srgb, var(--c-primary) 10%, transparent); }
+.moca_vg_all { border-bottom: 1px solid var(--c-border); }
+.moca_vg_items { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 2px 0; }
+.moca_vg_btns { display: flex; gap: 6px; padding: 6px 10px; border-top: 1px solid var(--c-border); justify-content: flex-end; }
+.moca_vg_btns button {
+	padding: 3px 10px; cursor: pointer;
+	background: var(--c-bg); color: var(--c-text);
+	border: 1px solid var(--c-border-dark); border-radius: 3px; font-size: 12px;
+}
+.moca_vg_btns button:hover { border-color: var(--c-primary); color: var(--c-primary); }
+
+@media (max-width: 768px) {
+	.moca_viewgrid { font-size: 12px; }
+	.moca_viewgrid td { max-width: 260px; }
+}

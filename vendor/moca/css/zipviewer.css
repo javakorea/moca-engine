@@ -1,0 +1,102 @@
+@charset "UTF-8";
+/*
+ * zipviewer — 압축파일 뷰어 스타일 (plugins/zipviewer.js 전용)
+ * --------------------------------------------------------------------------
+ * 폴더 트리 + 파일 행([아이콘] 이름 크기 [미리보기]). 골격·툴바는 뷰어 공통 관례
+ * (hwpviewer 등과 같은 변수·치수)를 따르고, 트리 들여쓰기는 --d(깊이) 변수로 준다.
+ */
+
+.moca_zipviewer {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	background: var(--c-bg);
+	border: 1px solid var(--c-border);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+/* ── 툴바 ─────────────────────────────────────────────────────── */
+.moca_zip_toolbar {
+	flex: 0 0 auto;
+	display: flex; align-items: center; gap: 5px;
+	padding: 6px 8px;
+	background: var(--c-surface);
+	border-bottom: 1px solid var(--c-border);
+	color: var(--c-text); font-size: 12px; flex-wrap: wrap;
+}
+.moca_zip_toolbar .moca_zip_sp { flex: 1 1 auto; }
+.moca_zip_cnt { color: var(--c-text-sub); }
+.moca_zip_btn {
+	display: inline-flex; align-items: center; justify-content: center;
+	min-width: 28px; height: 26px; padding: 0 7px;
+	background: var(--c-bg-elevated, var(--c-bg));
+	color: var(--c-text);
+	border: 1px solid var(--c-border-dark);
+	border-radius: 3px; font-size: 12px; line-height: 1; cursor: pointer;
+}
+.moca_zip_btn:hover { border-color: var(--c-primary); color: var(--c-primary); }
+.moca_zip_btn:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+
+/* ── 본문(트리) ───────────────────────────────────────────────── */
+.moca_zip_body {
+	flex: 1 1 auto; min-height: 0; overflow: auto;
+	padding: 6px 4px;
+	overflow-anchor: none; overscroll-behavior: contain;
+	/* 네이티브 스크롤바는 감춘다 — 엔진 드래그 막대(.moca_dragbar)가 대신한다(§79-8) */
+	scrollbar-width: none;
+}
+.moca_zip_body::-webkit-scrollbar { width: 0; height: 0; }
+
+.moca_zip_msg { padding: 24px 16px; color: var(--c-text-sub); font-size: 13px; text-align: center; }
+.moca_zip_msg.is_error { color: var(--c-danger, #ff6b6b); }
+
+/* 행 공통 — 들여쓰기는 깊이 변수(--d)로. 폰에서는 절반으로 줄여 이름 자리를 살린다 */
+.moca_zip_foldrow, .moca_zip_filerow {
+	display: flex; align-items: center; gap: 6px;
+	padding: 3px 8px 3px calc(8px + var(--d, 0) * 18px);
+	font-size: 13px; color: var(--c-text);
+	border-radius: 3px;
+}
+.moca_zip_filerow:hover, .moca_zip_foldrow:hover { background: var(--c-grid-hover, rgba(128,128,128,.12)); }
+
+/* 폴더 — 접기 표시는 큼직한 +/− 상자(텍스트 뷰어 트리와 같은 선택, 화살표보다 잘 보인다) */
+.moca_zip_foldrow { cursor: pointer; font-weight: 600; }
+.moca_zip_fold {
+	display: inline-flex; align-items: center; justify-content: center;
+	width: 18px; height: 18px; flex: 0 0 18px;
+	border: 1px solid var(--c-border-dark); border-radius: 3px;
+	font-size: 14px; line-height: 1; color: var(--c-text-sub);
+	background: var(--c-bg-elevated, var(--c-bg));
+}
+.moca_zip_dir:not(.is_open) > .moca_zip_children { display: none; }
+
+/* 파일 행 */
+.moca_zip_filerow { cursor: default; }
+.moca_zip_filename {
+	flex: 1 1 auto; min-width: 0;
+	overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.moca_zip_size { flex: 0 0 auto; color: var(--c-text-sub); font-size: 11.5px; }
+.moca_zip_act  { height: 22px; font-size: 11.5px; padding: 0 6px; flex: 0 0 auto; }
+
+@media (max-width: 768px) {
+	.moca_zip_foldrow, .moca_zip_filerow { padding-left: calc(6px + var(--d, 0) * 10px); }
+	.moca_zip_size { display: none; }   /* 좁은 폭에서 가장 덜 필요한 정보를 접는다 */
+}
+
+/* ★ 모바일 높이 규칙 — 다른 뷰어들과 같은 이유(§79-5): 레이아웃 칸(pane)으로 쓰일 때
+   `.moca_layout > .moca_layout_pane { min-height:0 }` 이 더 구체적이라 내용 높이로 접힌다. */
+@media (max-width: 768px) {
+	.moca_zipviewer {
+		max-height: 82vh;
+		max-height: 82svh;
+		min-height: 240px;
+	}
+	.moca_layout > .moca_layout_pane.moca_zipviewer {
+		min-height: 46vh;
+		min-height: 46svh;
+	}
+}

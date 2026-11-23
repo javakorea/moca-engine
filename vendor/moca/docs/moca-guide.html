@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="moca-guide-version" content="4.4">
+<meta name="moca-guide-date" content="2026-09-29">
+<meta name="moca-book-trim" content="188x257mm">
+<title>MOCA 사용자·개발자 가이드</title>
+<style>
+  /* ── 공통(화면·인쇄) — 밝은 종이 톤 단일 디자인: 화면 그대로 인쇄되어 소스 이원화 없음 ── */
+  @page { size:188mm 257mm; margin:18mm 18mm 20mm; }
+  @page :left { margin-left:16mm; margin-right:20mm; }
+  @page :right { margin-left:20mm; margin-right:16mm; }
+  *{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  :root{
+    --ink:#1d2833; --sub:#49566b; --muted:#84909f; --line:#d9e1ea;
+    --primary:#0e7f73; --primary-d:#0a5f56; --soft:#e9f4f2; --accent:#1673b6;
+    --code-bg:#f4f6f9; --code-ink:#26303c; --warn:#b03a2e; --warn-bg:#fdeeec;
+    --mono:'Consolas','D2Coding','Menlo',monospace;
+    --sans:'Malgun Gothic','맑은 고딕',-apple-system,'Segoe UI',sans-serif;
+  }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:var(--sans); color:var(--ink); font-size:14px; line-height:1.7; background:#fff; }
+  h1,h2,h3,h4{ line-height:1.35; margin:0; }
+  p{ margin:.55em 0; }
+  ul,ol{ margin:.4em 0 .8em; padding-left:1.5em; }
+  li{ margin:.22em 0; }
+  a{ color:var(--primary); text-decoration:none; }
+  a:hover{ text-decoration:underline; }
+  code{ font-family:var(--mono); font-size:.9em; background:var(--code-bg); padding:1px 5px; border-radius:4px; color:var(--code-ink); }
+  pre{ background:var(--code-bg); border:1px solid var(--line); border-radius:8px; padding:12px 14px; overflow-x:auto; line-height:1.55; }
+  pre code{ background:none; padding:0; font-size:12.5px; display:block; }
+  table{ border-collapse:collapse; width:100%; margin:.7em 0 1em; font-size:13px; }
+  th,td{ border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+  th{ background:var(--soft); color:var(--primary-d); font-weight:700; white-space:nowrap; }
+  .grid-method-table th:first-child, .grid-method-table td:first-child{ width:68px; min-width:68px; white-space:nowrap; }
+  .kbd{ font-family:var(--mono); font-size:.85em; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; background:#fff; }
+  .note{ background:var(--soft); border-left:4px solid var(--primary); border-radius:0 8px 8px 0; padding:9px 14px; margin:.8em 0; }
+  .warn{ background:var(--warn-bg); border-left:4px solid var(--warn); border-radius:0 8px 8px 0; padding:9px 14px; margin:.8em 0; }
+  .warn b:first-child{ color:var(--warn); }
+  .book-guide{ margin:0 0 38px; }
+  .book-guide h2{ font-size:25px; margin-bottom:12px; }
+  .reader-map{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0; }
+  .reader-card{ border:1px solid var(--line); border-radius:9px; padding:14px; background:#fff; }
+  .reader-card b{ display:block; color:var(--primary-d); margin-bottom:4px; }
+  .learning{ background:#f7fafc; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:.8em 0 1em; }
+  .learning b{ color:var(--primary-d); }
+  .chapter-lead{ color:var(--sub); font-size:1.04em; line-height:1.8; }
+  .checkpoint{ border-top:1px solid var(--line); margin-top:18px; padding-top:10px; }
+  .checkpoint b{ color:var(--primary-d); }
+  .figure-guide{ border:1px dashed var(--muted); border-radius:8px; padding:10px 14px; color:var(--sub); background:#fbfcfd; }
+  .book-figure{ margin:18px 0 24px; }
+  /* width:100% 로 강제하면 원본보다 작은 도판이 확대되어 흐려진다 — 원본 크기를 넘지 않게 한다 */
+  .book-figure img{ display:block; width:auto; max-width:100%; height:auto; margin-left:auto; margin-right:auto;
+    border:1px solid var(--line); border-radius:8px; background:#fff; }
+  /* 세로로 긴 모바일 도판: 폭만 제한하면 인쇄 시 한 페이지(219mm)를 넘어 잘린다 — 높이로 제한한다 */
+  .book-figure.figure-mobile img{ max-width:min(100%,420px); max-height:600px; }
+  .book-figure figcaption{ margin-top:8px; color:var(--sub); font-size:.92em; line-height:1.55; text-align:center; }
+  .book-figure .fig-label{ color:var(--primary-d); font-weight:700; }
+
+  /* ── 표지 ── */
+  .cover{ display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:64px 8px; }
+  .cover .kicker{ font-family:var(--mono); letter-spacing:3px; color:var(--primary); font-size:15px; font-weight:700; text-transform:uppercase; }
+  .cover h1{ font-size:44px; letter-spacing:-1.5px; margin:14px 0 8px; }
+  .cover .sub{ font-size:19px; color:var(--sub); font-weight:500; }
+  .cover .rule{ width:230px; height:5px; background:var(--primary); margin:26px 0; }
+  .cover .desc{ font-size:14px; color:var(--sub); max-width:560px; line-height:1.85; }
+  .cover .meta{ margin-top:34px; font-size:13px; color:var(--muted); font-family:var(--mono); }
+
+  /* ── 본문 구획 ── */
+  section{ margin:0 0 34px; }
+  .part{ margin-top:46px; padding-top:18px; border-top:3px solid var(--primary); }
+  .part .part-label{ font-family:var(--mono); color:var(--primary); font-weight:700; letter-spacing:2px; font-size:13px; }
+  .part h2{ font-size:27px; margin:4px 0 4px; }
+  .part .part-desc{ color:var(--sub); margin:0 0 8px; }
+  section h3{ font-size:19px; color:var(--primary-d); border-bottom:1px solid var(--line); padding-bottom:6px; margin:26px 0 10px; }
+  section h4{ font-size:15px; margin:18px 0 6px; }
+  section[id^="u-"] > h3 + p, section[id^="d-"] > h3 + p{ color:var(--sub); font-size:1.04em; line-height:1.8; }
+  .num{ font-family:var(--mono); color:var(--muted); font-weight:400; margin-right:6px; }
+
+  /* ── 목차 ── */
+  .toc h2{ font-size:22px; margin-bottom:10px; }
+  .toc ol{ list-style:none; padding-left:0; column-count:2; column-gap:36px; }
+  .toc li{ margin:.3em 0; break-inside:avoid; }
+  .toc .toc-part{ font-weight:700; color:var(--primary-d); margin-top:.7em; }
+  .toc a{ color:var(--ink); }
+  .toc .toc-num{ font-family:var(--mono); color:var(--primary); margin-right:8px; font-size:.9em; }
+
+  /* ── 푸터(문서 정보) ── */
+  .doc-foot{ margin-top:44px; border-top:1px solid var(--line); padding-top:12px; color:var(--muted); font-size:12px; font-family:var(--mono); }
+
+  /* ── 화면 전용: 좌측 고정 목차 + 본문 폭 제한 ── */
+  @media screen {
+    body{ background:#f2f5f8; }
+    .page{ max-width:860px; margin:0 auto; background:#fff; padding:28px 46px 40px; box-shadow:0 2px 18px rgba(29,40,51,.08); }
+    .screen-nav{ position:fixed; top:0; left:0; right:0; background:#ffffffee; backdrop-filter:blur(6px); border-bottom:1px solid var(--line); z-index:10; }
+    .screen-nav .in{ max-width:860px; margin:0 auto; display:flex; align-items:center; gap:14px; padding:9px 46px; font-size:13px; }
+    .screen-nav b{ color:var(--primary-d); }
+    .screen-nav a{ color:var(--sub); }
+    .screen-nav .right{ margin-left:auto; display:flex; gap:10px; }
+    .screen-nav .pdf-btn{ background:var(--primary); color:#fff; border-radius:6px; padding:4px 12px; font-weight:600; }
+    .screen-nav .pdf-btn:hover{ background:var(--primary-d); text-decoration:none; }
+    body{ padding-top:50px; }
+    /* 고정 내비 아래로 제목이 숨지 않도록 앵커 이동 여백 */
+    .page section, .page h2, .page h3{ scroll-margin-top:56px; }
+  }
+  @media screen and (max-width:720px){
+    /* 내비는 흐름 안에 두어(sticky) 본문을 가리지 않게 한다 — 줄바꿈으로 높이가 늘어도 안전 */
+    body{ padding-top:0; }
+    .screen-nav{ position:sticky; }
+    .screen-nav .in{ padding:7px 12px; gap:8px; row-gap:4px; flex-wrap:wrap; font-size:12px; }
+    .screen-nav .right{ gap:8px; }
+    .screen-nav .pdf-btn{ padding:3px 9px; }
+    .page{ padding:20px 16px 30px; }
+    .toc ol{ column-count:1; }
+    .cover{ padding:40px 0; }
+    .cover h1{ font-size:32px; }
+    .cover .desc{ max-width:none; }
+    .reader-map{ grid-template-columns:1fr; }
+    /* 표가 문서 폭을 밀어내지 않도록 — 표 안에서만 가로 스크롤 */
+    table{ display:block; overflow-x:auto; }
+    table > tbody{ display:table; width:100%; }
+    th{ white-space:normal; }
+    th,td{ padding:6px 8px; }
+    /* 긴 경로·식별자가 화면 밖으로 삐져나오지 않게 (코드블록은 기존대로 가로 스크롤) */
+    code{ overflow-wrap:anywhere; }
+    pre code{ overflow-wrap:normal; }
+  }
+
+  /* ── 인쇄 전용: 표지/목차 페이지 분리, 화면 내비 숨김 ── */
+  @media print {
+    .screen-nav{ display:none; }
+    body{ font-size:10pt; line-height:1.62; }
+    .page{ max-width:none; padding:0; box-shadow:none; }
+    .cover{ height:219mm; page-break-after:always; padding:0 4mm; }
+    .book-guide{ page-break-after:always; }
+    .toc{ page-break-after:always; }
+    .part{ min-height:210mm; display:flex; flex-direction:column; justify-content:center; page-break-before:always; page-break-after:always; border-top:none; padding-top:0; }
+    .part::before{ content:''; display:block; height:3px; background:var(--primary); margin-bottom:16px; }
+    section[id^="u-"], section[id^="d-"], section[id^="a-"]{ page-break-before:always; }
+    section h3{ page-break-after:avoid; }
+    pre, .note, .warn, .learning, .reader-card, .book-figure{ page-break-inside:avoid; }
+    table{ page-break-inside:auto; }
+    tr{ page-break-inside:avoid; page-break-after:auto; }
+    a{ color:var(--ink); }
+  }
+</style>
+</head>
+<body>
+
+<!-- 화면 상단 내비(인쇄 제외) -->
+<div class="screen-nav">
+  <div class="in">
+    <b>MOCA GUIDE</b>
+    <a href="#part-user">사용자</a>
+    <a href="#part-dev">개발자</a>
+    <div class="right">
+      <a href="moca-api.html" target="_blank" rel="noopener">API 문서</a>
+      <a class="pdf-btn" href="moca-guide.pdf" download>PDF 다운로드</a>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+<div class="cover">
+  <div class="kicker">MOCA · Standard Web UI/UX Framework</div>
+  <h1>MOCA</h1>
+  <div class="sub">사용자 가이드 &amp; 개발자 가이드</div>
+  <div class="rule"></div>
+  <p class="desc">
+    MOCA 기반 업무 화면을 사용하는 방법과, MOCA Portable 및 MOCA IntelliSense를 활용해
+    반응형 업무 화면을 개발하는 방법을 설명합니다.
+  </p>
+  <div class="meta">Version 4.4 · 2026-09-29 · 188×257mm</div>
+</div>
+
+<section class="book-guide" id="book-guide">
+  <h2>가이드 구성</h2>
+  <p class="chapter-lead">이 가이드는 제품을 사용하는 사람과 화면을 개발하는 사람을 위한 두 개의 독립된 PART로 구성됩니다.
+    필요한 PART만 읽어도 이해할 수 있으며, 정확한 전체 API 규격은 <a href="moca-api.html">MOCA API 문서</a>에서 확인할 수 있습니다.</p>
+  <div class="reader-map">
+    <div class="reader-card"><b>업무 사용자</b>PART 1에서 메뉴, 조회, 그리드, 입력, 저장, 팝업과 모바일 화면의 공통 사용법을 익힙니다.</div>
+    <div class="reader-card"><b>처음 시작하는 개발자</b>PART 2의 Portable 빠른 시작부터 화면 개발 사이클까지 순서대로 진행합니다.</div>
+    <div class="reader-card"><b>기존 웹 개발자</b>스코프와 생명주기, 레이아웃, 컴포넌트 선택 기준, 공개 API와 보안 연동 계약을 중심으로 봅니다.</div>
+    <div class="reader-card"><b>교육·평가 담당자</b>제품 구성, IntelliSense, 컴포넌트 체계, 반응형·접근성·보안 절을 통해 제품 범위를 확인합니다.</div>
+  </div>
+  <h3>가이드와 API 문서의 역할</h3>
+  <table>
+    <tr><th>문서</th><th>담당하는 내용</th></tr>
+    <tr><td>사용자·개발자 가이드</td><td>업무 흐름, 선택 기준, 개발 순서, 대표 사용법과 주의사항</td></tr>
+    <tr><td><a href="moca-api.html">MOCA API 문서</a></td><td>34종 컴포넌트와 <code>moca.$g</code>·<code>moca.$g.date</code>·<code>moca.$t</code>·<code>$p</code>의 전체 속성·이벤트·메서드</td></tr>
+  </table>
+</section>
+
+<section class="toc">
+  <h2>차례</h2>
+  <ol>
+    <li class="toc-part">PART 1 · 사용자 가이드</li>
+    <li><span class="toc-num">U1</span><a href="#u-overview">가이드 소개</a></li>
+    <li><span class="toc-num">U2</span><a href="#u-start">로그인과 화면 구성</a></li>
+    <li><span class="toc-num">U3</span><a href="#u-nav">메뉴와 작업 탭</a></li>
+    <li><span class="toc-num">U4</span><a href="#u-search">조회와 검색조건</a></li>
+    <li><span class="toc-num">U5</span><a href="#u-grid-basic">그리드 기본 사용</a></li>
+    <li><span class="toc-num">U6</span><a href="#u-grid-edit">그리드 편집과 집계</a></li>
+    <li><span class="toc-num">U7</span><a href="#u-input">입력 및 선택</a></li>
+    <li><span class="toc-num">U8</span><a href="#u-save">데이터 등록·수정·삭제</a></li>
+    <li><span class="toc-num">U9</span><a href="#u-file">파일 첨부와 다운로드</a></li>
+    <li><span class="toc-num">U10</span><a href="#u-viewer">문서 파일 바로 보기</a></li>
+    <li><span class="toc-num">U11</span><a href="#u-popup">팝업과 새 창</a></li>
+    <li><span class="toc-num">U12</span><a href="#u-widget">대시보드와 위젯</a></li>
+    <li><span class="toc-num">U13</span><a href="#u-calendar">달력과 일정</a></li>
+    <li><span class="toc-num">U14</span><a href="#u-tree-chart">트리와 차트</a></li>
+    <li><span class="toc-num">U15</span><a href="#u-mobile">모바일과 반응형 화면</a></li>
+    <li><span class="toc-num">U16</span><a href="#u-accessibility">테마·키보드·접근성</a></li>
+    <li><span class="toc-num">U17</span><a href="#u-help">메시지와 문제 해결</a></li>
+
+    <li class="toc-part">PART 2 · 개발자 가이드</li>
+    <li><span class="toc-num">D1</span><a href="#d-overview">MOCA 소개</a></li>
+    <li><span class="toc-num">D2</span><a href="#d-portable">MOCA Portable 시작하기</a></li>
+    <li><span class="toc-num">D3</span><a href="#d-intellisense">MOCA IntelliSense</a></li>
+    <li><span class="toc-num">D4</span><a href="#d-architecture">화면 구성 모델</a></li>
+    <li><span class="toc-num">D5</span><a href="#d-lifecycle">스코프와 화면 생명주기</a></li>
+    <li><span class="toc-num">D6</span><a href="#d-cycle">표준 화면 개발 사이클</a></li>
+    <li><span class="toc-num">D7</span><a href="#d-layout">레이아웃과 반응형 설계</a></li>
+    <li><span class="toc-num">D8</span><a href="#d-component-common">컴포넌트 소개</a></li>
+    <li><span class="toc-num">D9</span><a href="#d-component-structure">화면 구조 컴포넌트</a></li>
+    <li><span class="toc-num">D10</span><a href="#d-component-input">폼·입력 컴포넌트</a></li>
+    <li><span class="toc-num">D11</span><a href="#d-component-work">업무 처리 컴포넌트</a></li>
+    <li><span class="toc-num">D12</span><a href="#d-component-visual">시각화·계층 컴포넌트</a></li>
+    <li><span class="toc-num">D13</span><a href="#d-component-viewer">문서·파일 뷰어 컴포넌트</a></li>
+    <li><span class="toc-num">D14</span><a href="#d-patterns">표준 화면 패턴</a></li>
+    <li><span class="toc-num">D15</span><a href="#d-api">공개 API와 데이터 연동</a></li>
+    <li><span class="toc-num">D16</span><a href="#d-config">설정·테마·접근성</a></li>
+    <li><span class="toc-num">D17</span><a href="#d-security">프론트엔드 보안과 서버 연동 계약</a></li>
+    <li><span class="toc-num">D18</span><a href="#d-troubleshooting">문제 해결과 체크리스트</a></li>
+  </ol>
+</section>
+
+<div class="part" id="part-user">
+  <div class="part-label">PART 1</div>
+  <h2>사용자 가이드</h2>
+  <p class="part-desc">MOCA 기반 시스템에서 공통으로 제공하는 조회·입력·저장·탐색 기능을 설명합니다.</p>
+</div>
+
+<section id="u-overview">
+  <h3><span class="num">U1.</span>가이드 소개</h3>
+  <p>MOCA는 업무 시스템의 화면 구성과 조작 방식을 일관되게 제공하는 UI/UX 프레임워크입니다.
+    적용 시스템마다 메뉴명과 업무 데이터는 다르지만, 조회·그리드·입력·팝업·모바일 조작은 같은 원칙으로 동작합니다.</p>
+  <div class="learning"><b>이 PART에서 익히는 것</b> — 원하는 화면을 열고, 조건을 조회하고, 목록을 정리하고,
+    값을 입력·저장하며, 모바일과 키보드에서도 같은 업무를 수행하는 방법</div>
+</section>
+
+<section id="u-start">
+  <h3><span class="num">U2.</span>로그인과 화면 구성</h3>
+  <p>로그인 후 화면은 일반적으로 다음 영역으로 구성됩니다. 적용 시스템의 업무 특성에 따라 일부 영역은 생략되거나 위치가 달라질 수 있습니다.</p>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u02-00-login.png" alt="MOCA 소개 영역과 아이디·비밀번호 입력 영역으로 구성된 로그인 화면">
+    <figcaption><span class="fig-label">그림 U2-1.</span> 로그인 화면에서 아이디와 비밀번호를 입력하고 데모 워크스페이스를 시작합니다.</figcaption>
+  </figure>
+  <table>
+    <tr><th>영역</th><th>주요 기능</th></tr>
+    <tr><td>헤더</td><td>서비스 정보, 테마 선택, 사용자 메뉴, 로그아웃</td></tr>
+    <tr><td>메뉴</td><td>업무 화면을 계층적으로 탐색하고 열기</td></tr>
+    <tr><td>작업영역</td><td>여러 업무 화면을 탭으로 열고 전환하기</td></tr>
+    <tr><td>상태영역</td><td>조회 건수, 처리시간, 진행 상태 등 확인</td></tr>
+  </table>
+  <div class="checkpoint"><b>확인</b> — 로그인 후 헤더, 메뉴, 작업영역과 현재 사용자 정보를 확인합니다.</div>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u02-01-shell.png" alt="좌측 메뉴, 상단 테마 선택, 작업 영역과 위젯 대시보드가 보이는 MOCA 기본 화면">
+    <figcaption><span class="fig-label">그림 U2-2.</span> MOCA 기본 화면은 탐색 메뉴와 현재 작업 화면, 상태 정보를 한 화면에서 제공합니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-nav">
+  <h3><span class="num">U3.</span>메뉴와 작업 탭</h3>
+  <ul>
+    <li><b>메뉴 열기</b> — 메뉴의 업무 항목을 선택하면 작업 탭이 열립니다. 그룹 항목은 접고 펼칠 수 있습니다.</li>
+    <li><b>탭 전환</b> — 열린 탭을 선택하면 입력 상태와 스크롤 위치를 유지한 채 해당 화면으로 돌아갑니다.</li>
+    <li><b>탭 닫기</b> — 탭의 닫기 버튼을 사용합니다. 편집 중인 내용이 있으면 확인 메시지가 표시될 수 있습니다.</li>
+    <li><b>화면 분할</b> — 작업영역 오른쪽 위의 분할 버튼을 누르고 탭을 다른 영역으로 드래그하면 두 화면을 좌우로 함께 볼 수 있습니다. 가운데 경계를 드래그해 폭을 조절합니다.</li>
+    <li><b>화면 새로고침</b> — 화면의 새로고침 기능은 현재 업무 화면만 다시 불러옵니다.</li>
+  </ul>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u03-01-mdi-split.png" alt="MDI 작업영역을 좌우로 분할해 위젯 대시보드와 Form 화면을 동시에 표시한 PC 화면">
+    <figcaption><span class="fig-label">그림 U3-1.</span> 화면분할을 사용하면 두 작업 탭을 좌우 영역에 배치하고 가운데 경계로 각 화면의 폭을 조절할 수 있습니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-search">
+  <h3><span class="num">U4.</span>조회와 검색조건</h3>
+  <p>검색영역에 조건을 입력한 뒤 <b>[조회]</b>를 선택합니다. 입력칸에서 <span class="kbd">Enter</span>를 눌러 조회할 수도 있습니다.</p>
+  <ul>
+    <li>조건을 비우면 전체 조회로 동작하는 화면이 많습니다.</li>
+    <li>조회 중에는 진행 표시가 나타나며, 완료 후 결과 건수와 처리시간을 확인할 수 있습니다.</li>
+    <li>재조회하면 기존 목록의 정렬·필터·선택 상태가 초기화될 수 있습니다.</li>
+    <li>조회 결과가 없으면 조건의 공백, 날짜 범위, 선택값을 먼저 확인합니다.</li>
+  </ul>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u08-01-list-detail-flow.png" alt="화면 위쪽 검색영역에 조건과 조회 버튼이 있고 아래 목록에 결과 건수가 표시된 조회 화면">
+    <figcaption><span class="fig-label">그림 U4-1.</span> 검색영역에서 조건을 지정해 조회하면 아래 목록에 결과와 건수가 표시되고, 선택한 행의 내용이 상세에 이어집니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-grid-basic">
+  <h3><span class="num">U5.</span>그리드 기본 사용</h3>
+  <p>그리드는 조회 결과를 표시하고 정렬·필터·페이징·엑셀·전체화면 기능을 제공하는 표입니다.</p>
+  <table>
+    <tr><th>기능</th><th>사용 방법</th></tr>
+    <tr><td>행 선택</td><td>행을 선택하면 연결된 상세정보가 표시됩니다.</td></tr>
+    <tr><td>정렬</td><td>컬럼 헤더의 정렬 버튼을 반복 선택하여 오름차순·내림차순·해제 순으로 전환합니다.</td></tr>
+    <tr><td>필터</td><td>헤더의 필터 버튼에서 표시할 값을 선택합니다. 필터가 적용된 컬럼은 아이콘으로 구분됩니다.</td></tr>
+    <tr><td>컬럼 폭</td><td>헤더 경계를 드래그하여 폭을 조절합니다.</td></tr>
+    <tr><td>잘린 값</td><td>셀 위에 포인터를 두면 전체 내용을 확인할 수 있습니다.</td></tr>
+    <tr><td>페이징</td><td>목록 아래의 처음·이전·페이지·다음·마지막 버튼으로 이동합니다.</td></tr>
+    <tr><td>엑셀</td><td>현재 정렬·필터가 적용된 목록을 내려받습니다.</td></tr>
+    <tr><td>전체화면</td><td>그리드만 확장하여 보고 다시 원래 화면으로 돌아옵니다.</td></tr>
+    <tr><td>행 상세보기</td><td>툴바의 상세보기 버튼으로 선택한 행을 항목별 상세 화면으로 펼쳐 봅니다.</td></tr>
+  </table>
+  <h4>행 상세보기</h4>
+  <p>컬럼이 많아 가로로 길게 늘어선 행은 상세보기로 한눈에 확인합니다.
+    행을 선택하고 툴바의 <b>상세보기</b> 버튼을 누르면 그 행의 모든 항목이 「항목명 — 값」 형태로 펼쳐집니다.</p>
+  <ul>
+    <li><b>단 전환</b> — 기본은 <b>3단</b>(세 항목씩 나란히)이며, 위쪽의 <b>3단·2단·1단</b> 버튼으로
+      배치를 바꿀 수 있습니다. 좁은 모바일 화면에서는 1단으로 열립니다.</li>
+    <li><b>바로 수정</b> — 입력·선택형 항목은 상세 화면에서 그대로 고칠 수 있고, 수정한 값은
+      목록의 해당 행에 즉시 반영되어 저장 대상이 됩니다. 읽기 전용 항목은 값만 표시됩니다.</li>
+    <li><b>닫기</b> — ✕ 버튼으로 상세 화면을 닫고 목록으로 돌아갑니다.</li>
+    <li>행을 선택하지 않고 누르면 행을 먼저 선택하라는 안내가 표시됩니다.</li>
+  </ul>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u05-01-grid-filter.png" alt="100,000건의 데이터를 페이지 단위로 조회하는 MOCA 페이징 그리드 화면">
+    <figcaption><span class="fig-label">그림 U5-1.</span> 대용량 목록도 페이지 이동과 정렬·필터 기능을 함께 사용해 필요한 데이터를 빠르게 탐색할 수 있습니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u05-02-grid-filter-open.png" alt="업무화면의 그리드 제목 컬럼에서 필터 목록을 펼친 PC 화면">
+    <figcaption><span class="fig-label">그림 U5-2.</span> 컬럼의 필터 버튼을 누르면 검색어, 전체 선택, 정렬 기준과 표시할 값 목록이 펼쳐집니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-grid-edit">
+  <h3><span class="num">U6.</span>그리드 편집과 집계</h3>
+  <p>편집 가능한 그리드는 셀을 직접 수정하고 변경된 행만 저장할 수 있습니다. 화면 설정에 따라 상태 컬럼과 삭제 선택 컬럼이 표시됩니다.</p>
+  <table>
+    <tr><th>표시</th><th>의미</th></tr>
+    <tr><td><code>C</code></td><td>새로 추가한 행</td></tr>
+    <tr><td><code>U</code></td><td>기존 값을 수정한 행</td></tr>
+    <tr><td><code>D</code></td><td>삭제 대상으로 선택한 행</td></tr>
+    <tr><td>빈 상태</td><td>변경되지 않은 행</td></tr>
+  </table>
+  <ul>
+    <li>원래 값으로 되돌리면 수정 상태가 해제될 수 있습니다.</li>
+    <li>필수값이 비어 있으면 저장 전에 안내하고 해당 셀로 이동합니다.</li>
+    <li>소계·합계 행은 계산 결과이며 선택·편집·저장 대상이 아닙니다.</li>
+    <li>필터 적용 시 집계값은 화면에 남은 데이터 기준으로 다시 계산됩니다.</li>
+  </ul>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u06-01-grid-edit-summary.png" alt="소계와 합계 행이 있는 판매실적 그리드 화면">
+    <figcaption><span class="fig-label">그림 U6-1.</span> 업무 목록에서 지역별 소계와 전체 합계를 함께 확인해 데이터의 집계 기준을 분명히 볼 수 있습니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-input">
+  <h3><span class="num">U7.</span>입력 및 선택</h3>
+  <table>
+    <tr><th>형태</th><th>용도</th><th>조작</th></tr>
+    <tr><td>입력</td><td>문자·숫자 한 줄 입력</td><td>화면에 따라 숫자, 영문, 대소문자 등의 입력 제한이 적용됩니다.</td></tr>
+    <tr><td>여러 줄 입력</td><td>설명·메모·본문</td><td>일반 텍스트 또는 서식 편집 도구를 사용합니다.</td></tr>
+    <tr><td>콤보</td><td>정해진 목록에서 하나 선택</td><td>펼침 버튼으로 목록을 엽니다.</td></tr>
+    <tr><td>검색 콤보</td><td>많은 항목에서 하나 선택</td><td>검색어를 입력하여 후보를 줄입니다.</td></tr>
+    <tr><td>라디오</td><td>펼쳐진 항목 중 하나 선택</td><td>한 항목만 선택할 수 있습니다.</td></tr>
+    <tr><td>체크박스</td><td>하나 이상의 항목 선택</td><td>여러 항목을 동시에 선택할 수 있습니다.</td></tr>
+    <tr><td>토글</td><td>사용·미사용 같은 두 상태</td><td>스위치를 선택하여 상태를 바꿉니다.</td></tr>
+    <tr><td>슬라이더</td><td>범위 안의 연속값</td><td>손잡이를 드래그하거나 방향키를 사용합니다.</td></tr>
+    <tr><td>날짜·기간</td><td>날짜 한 개 또는 시작일~종료일</td><td>직접 입력하거나 달력에서 선택합니다.</td></tr>
+    <tr><td>팝업 검색</td><td>사원·거래처·품목처럼 검색조건이 필요한 값</td><td>돋보기 버튼이나 <span class="kbd">Enter</span>로 검색 화면을 엽니다.</td></tr>
+  </table>
+  <p class="note"><b>표시 상태</b> — 필수 항목은 별도 테두리나 표식으로 구분되고, 읽기 전용 항목은 잠긴 형태로 표시됩니다.</p>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u07-01-input-components.png" alt="텍스트, 선택, 토글, 날짜 입력 컴포넌트를 한 화면에서 보여주는 Form 화면">
+    <figcaption><span class="fig-label">그림 U7-1.</span> 입력·선택·날짜 컴포넌트의 상태와 형식을 일관된 화면 규칙으로 제공합니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-save">
+  <h3><span class="num">U8.</span>데이터 등록·수정·삭제</h3>
+  <table>
+    <tr><th>기능</th><th>동작</th></tr>
+    <tr><td>신규</td><td>새 데이터를 입력할 수 있도록 빈 상세영역이나 새 행을 준비합니다.</td></tr>
+    <tr><td>수정</td><td>선택한 데이터의 편집 상태를 시작합니다.</td></tr>
+    <tr><td>저장</td><td>필수값과 입력 형식을 확인한 뒤 변경내용을 반영합니다.</td></tr>
+    <tr><td>취소</td><td>저장하지 않은 변경을 원래 상태로 되돌립니다.</td></tr>
+    <tr><td>삭제</td><td>선택한 데이터를 확인 후 삭제합니다.</td></tr>
+  </table>
+  <ul>
+    <li>편집 중 다른 데이터를 선택하면 변경내용이 사라질 수 있다는 확인 메시지가 표시될 수 있습니다.</li>
+    <li>저장 버튼이 보이지 않으면 먼저 신규 또는 수정 상태로 전환해야 하는 화면인지 확인합니다.</li>
+    <li>저장이 완료되면 성공 메시지와 갱신된 목록을 확인합니다.</li>
+  </ul>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u08-01-list-detail-flow.png" alt="공통코드 목록과 선택 항목의 상세 입력 영역이 함께 보이는 화면">
+    <figcaption><span class="fig-label">그림 U8-1.</span> 목록에서 대상을 선택하고 상세 영역에서 내용을 확인·수정하는 업무 흐름을 제공합니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-file">
+  <h3><span class="num">U9.</span>파일 첨부와 다운로드</h3>
+  <ul>
+    <li><b>추가</b> — 업로드 버튼으로 파일을 선택하거나 지원되는 영역에 파일을 끌어 놓습니다.</li>
+    <li><b>진행</b> — 업로드 중에는 진행률과 처리 상태를 확인할 수 있습니다.</li>
+    <li><b>다운로드</b> — 첨부 목록의 파일명 또는 행을 선택합니다.</li>
+    <li><b>삭제</b> — 삭제 대상으로 선택한 뒤 업무 데이터와 함께 저장합니다.</li>
+    <li><b>제한</b> — 허용되지 않은 형식이나 크기의 파일은 안내 후 등록되지 않습니다.</li>
+  </ul>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-u09-01-file-upload.png" alt="파일추가 버튼과 파일을 끌어다 놓는 영역이 있는 파일업로드 팝업">
+    <figcaption><span class="fig-label">그림 U9-1.</span> 업로드 팝업에서는 [파일추가]로 파일을 고르거나 점선 영역에 파일을 끌어다 놓아 첨부합니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-viewer">
+  <h3><span class="num">U10.</span>문서 파일 바로 보기</h3>
+  <p>첨부 목록이나 게시물의 문서 파일은 내려받아 다른 프로그램으로 열지 않아도 화면에서 바로 확인할 수 있습니다.
+    파일명이나 [미리보기]를 선택하면 파일 형식에 맞는 뷰어가 열립니다. PC와 모바일에서 같은 방식으로 동작합니다.</p>
+  <table>
+    <tr><th>형식</th><th>확인할 수 있는 것</th></tr>
+    <tr><td>PDF</td><td>원본 그대로의 쪽 모양. 쪽 이동, 확대·축소, 인쇄, 본문 글자 선택</td></tr>
+    <tr><td>이미지 (PNG·JPG·GIF·SVG·WebP·BMP)</td><td>확대·회전·반전, 여러 장이면 슬라이드쇼</td></tr>
+    <tr><td>텍스트 (TXT·LOG·CSV·MD·JSON)</td><td>수만 줄의 큰 파일도 빠르게 열람. 낱말 찾기, 줄 번호, 한글 인코딩 자동 인식</td></tr>
+    <tr><td>XML·HTML</td><td>태그 구조를 접었다 펴는 트리로 서식·전문의 구조 확인</td></tr>
+    <tr><td>워드 (DOCX)</td><td>쪽·표·머리말/꼬리말을 원본 배치대로</td></tr>
+    <tr><td>엑셀 (XLSX·XLS)</td><td>시트 탭 전환, 컬럼 정렬·필터</td></tr>
+    <tr><td>파워포인트 (PPTX)</td><td>슬라이드의 텍스트·표·기본 도형 — 내용 확인용</td></tr>
+    <tr><td>한글 (HWPX·HWP)</td><td>HWPX는 글자 선택·복사까지 지원, 구형 HWP는 내용 확인용</td></tr>
+    <tr><td>압축 (ZIP)</td><td>압축을 풀지 않고 폴더 구조를 트리로 확인, 항목별 [미리보기]·[받기]</td></tr>
+  </table>
+  <p>뷰어 툴바는 형식이 달라도 같은 원칙으로 동작합니다.</p>
+  <ul>
+    <li><b>확대·축소</b> — [−]·[＋]로 조절하고, 가운데 배율 숫자를 누르면 100%로 돌아옵니다.</li>
+    <li><b>찾기</b> — 텍스트·XML 뷰어에서 낱말을 입력하고 <span class="kbd">Enter</span> 또는 입력칸 밖을 누르면 일치 항목으로 이동합니다.
+      [▲]·[▼]로 이전·다음 항목을 오가며, 현재 항목은 다른 색으로 강조됩니다.</li>
+    <li><b>내려받기</b> — [⤓]로 원본 파일을 저장합니다.</li>
+    <li><b>도움말</b> — [?]를 누르면 해당 뷰어의 조작법을 확인할 수 있습니다.</li>
+  </ul>
+  <p>모바일에서는 문서 스크롤이 뷰어 안에서만 움직여 화면 전체가 딸려 내려가지 않으며,
+    긴 문서는 오른쪽의 두꺼운 스크롤 막대를 잡아 끌어 원하는 위치로 바로 이동할 수 있습니다.</p>
+  <div class="checkpoint"><b>확인</b> — 애니메이션 등 원본과 똑같은 재현이 필요한 발표자료는 PDF로 내보낸 파일로 확인하는 것이 정확합니다.</div>
+</section>
+
+<section id="u-popup">
+  <h3><span class="num">U11.</span>팝업과 새 창</h3>
+  <table>
+    <tr><th>구분</th><th>용도</th><th>닫기 결과</th></tr>
+    <tr><td>레이어 팝업</td><td>검색·선택·간단한 등록처럼 현재 화면과 연결된 작업</td><td>[선택]·[저장]은 결과 반영, [닫기]는 취소</td></tr>
+    <tr><td>브라우저 새 창</td><td>원래 화면과 나란히 보거나 별도 창이 필요한 작업</td><td>완료 버튼은 결과 반영, 창 닫기는 취소</td></tr>
+  </table>
+  <p>새 창이 열리지 않으면 주소창의 팝업 차단 표시를 확인하고 현재 사이트의 팝업을 허용합니다.</p>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u10-01-layer-popup.png" alt="현재 업무화면 위에 품목 검색 레이어 팝업을 연 PC 화면">
+    <figcaption><span class="fig-label">그림 U11-1.</span> 레이어 팝업은 현재 화면을 유지한 채 검색·선택 작업을 진행하고 선택 결과를 원래 화면에 반영합니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-widget">
+  <h3><span class="num">U12.</span>대시보드와 위젯</h3>
+  <p>대시보드는 KPI·차트·목록 등의 위젯을 한 화면에 배치합니다. 편집 기능이 제공되는 경우 다음과 같이 개인화할 수 있습니다.</p>
+  <ol>
+    <li>[편집]을 선택합니다.</li>
+    <li>위젯을 드래그하여 위치를 바꾸고 크기를 조절합니다.</li>
+    <li>필요한 위젯을 추가하거나 사용하지 않는 위젯을 제거합니다.</li>
+    <li>[저장]으로 배치를 유지하거나 [취소]로 이전 상태로 돌아갑니다.</li>
+  </ol>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u11-01-widget-dashboard.png" alt="KPI 카드, 일정, 월별 매출 차트가 배치된 위젯 대시보드 화면">
+    <figcaption><span class="fig-label">그림 U12-1.</span> KPI와 일정, 핵심 지표 차트를 위젯으로 조합해 업무 현황을 한눈에 확인합니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-calendar">
+  <h3><span class="num">U13.</span>달력과 일정</h3>
+  <h4>날짜 선택 달력</h4>
+  <ul>
+    <li>일·월·연 또는 일시 단위로 값을 선택할 수 있습니다.</li>
+    <li>선택할 수 없는 날짜는 흐리게 표시되고 선택되지 않습니다.</li>
+    <li>기간 입력은 시작일과 종료일이 역전되지 않도록 조정됩니다.</li>
+  </ul>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-u12-02-input-calendar.png" alt="InputCalendar 입력 필드와 단일 날짜 달력 팝업을 함께 보여주는 화면">
+    <figcaption><span class="fig-label">그림 U13-1A.</span> 날짜 입력의 달력 아이콘을 누르면 단일 날짜를 고르는 달력이 열립니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d10-10-calendar-inputs.png" alt="InputMultiCalendar 시작일과 종료일 달력이 좌우로 펼쳐진 PC 기간선택 화면">
+    <figcaption><span class="fig-label">그림 U13-1B.</span> 기간 입력은 시작일(From)과 종료일(To)을 좌우 달력에서 한 번에 선택합니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d12-01-calendar.png" alt="화면에 펼쳐진 Calendar에서 선택일과 공휴일·비영업일을 확인하는 PC 화면">
+    <figcaption><span class="fig-label">그림 U13-1C.</span> 화면에 항상 펼쳐진 Calendar는 선택일과 공휴일·비영업일을 범례와 함께 표시합니다.</figcaption>
+  </figure>
+  <h4>일정 달력</h4>
+  <ul>
+    <li>이전·다음 버튼이나 좌우 스와이프로 월을 이동합니다.</li>
+    <li>일정은 날짜 칸의 막대로 표시되며 여러 날 일정은 이어서 표현됩니다.</li>
+    <li>날짜를 선택하면 해당 날짜의 일정 목록을 확인할 수 있습니다.</li>
+  </ul>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u12-01-calendar-schedule.png" alt="월간 일정과 완료 상태, 여러 날짜에 걸친 일정이 표시된 일정달력 화면">
+    <figcaption><span class="fig-label">그림 U13-2.</span> 월 단위 일정과 기간 일정, 휴일 정보를 같은 달력 화면에서 확인합니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-tree-chart">
+  <h3><span class="num">U14.</span>트리와 차트</h3>
+  <h4>트리</h4>
+  <ul>
+    <li>확장·축소 아이콘으로 하위 항목을 접고 펼칩니다.</li>
+    <li>항목을 선택하면 연결된 상세정보가 표시됩니다.</li>
+    <li>대용량 트리는 화면에 보이는 항목만 처리하여 빠르게 스크롤할 수 있습니다.</li>
+  </ul>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-u13-03-treeview.png" alt="조직 계층을 펼치고 직원을 선택해 상세정보를 확인하는 Treeview 화면">
+    <figcaption><span class="fig-label">그림 U14-1.</span> Treeview에서 조직을 단계별로 펼치고 선택한 직원의 상세정보를 같은 화면에서 확인합니다.</figcaption>
+  </figure>
+  <h4>차트</h4>
+  <ul>
+    <li>막대·선·영역 위에 포인터를 두면 정확한 값이 표시됩니다.</li>
+    <li>범례를 선택하면 데이터 계열을 숨기거나 다시 표시할 수 있습니다.</li>
+    <li>화면 크기가 바뀌면 차트 크기도 자동으로 조정됩니다.</li>
+  </ul>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u13-01-chart.png" alt="세로 막대, 가로 막대, 라인, 누적 막대 차트를 함께 보여주는 MOCA 차트 화면">
+    <figcaption><span class="fig-label">그림 U14-2.</span> 업무 지표는 막대·라인·누적 차트로 시각화하고, 화면 폭 변화에도 읽기 쉽게 표시합니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-mobile">
+  <h3><span class="num">U15.</span>모바일과 반응형 화면</h3>
+  <p>좁은 화면에서는 목록과 상세가 한 화면에 모두 표시되지 않고 단계적으로 전환될 수 있습니다.</p>
+  <ol>
+    <li>목록에서 항목을 선택합니다.</li>
+    <li>상세가 전체 화면 형태로 열립니다.</li>
+    <li>상세의 [목록] 버튼으로 이전 목록에 돌아갑니다.</li>
+  </ol>
+  <ul>
+    <li>넓은 그리드는 좌우 스와이프나 드래그로 이동합니다.</li>
+    <li>페이징 버튼 수와 도구 배치는 화면 폭에 맞게 줄어듭니다.</li>
+    <li>터치 대상은 모바일에서 누르기 쉬운 크기로 조정됩니다.</li>
+  </ul>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u14-01-responsive-desktop.png" alt="목록과 상세 영역을 나란히 표시한 MOCA 데스크톱 업무 화면">
+    <figcaption><span class="fig-label">그림 U15-1A.</span> 넓은 화면에서는 목록과 상세를 나란히 배치해 선택한 데이터를 한 화면에서 확인합니다.</figcaption>
+  </figure>
+  <figure class="book-figure figure-mobile">
+    <img src="images/guide/master/screens/fig-u14-01-responsive-mobile.png" alt="검색, 목록, 상세 영역을 세로 흐름으로 전환한 MOCA 모바일 업무 화면">
+    <figcaption><span class="fig-label">그림 U15-1B.</span> 좁은 화면에서는 같은 업무 화면이 터치하기 쉬운 세로 흐름으로 전환되고 상세에 목록 복귀 버튼을 제공합니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-accessibility">
+  <h3><span class="num">U16.</span>테마·키보드·접근성</h3>
+  <h4>테마</h4>
+  <p>다크·라이트·고대비 테마는 같은 기능을 서로 다른 명도와 색상으로 제공합니다. 선택한 테마는 다음 접속에도 유지될 수 있습니다.</p>
+  <h4>키보드</h4>
+  <ul>
+    <li><span class="kbd">Tab</span>과 <span class="kbd">Shift</span>+<span class="kbd">Tab</span>으로 입력요소와 버튼 사이를 이동합니다.</li>
+    <li><span class="kbd">Enter</span>로 조회·선택·검색을 실행할 수 있는 화면이 있습니다.</li>
+    <li>슬라이더와 선택 목록은 방향키로 조작할 수 있습니다.</li>
+  </ul>
+  <h4>고대비</h4>
+  <p>글자와 배경, 선택 상태와 경계를 더 명확하게 구분해야 할 때 고대비 테마를 사용합니다.</p>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u15-01-theme-light.png" alt="라이트 테마가 적용된 MOCA 위젯 대시보드">
+    <figcaption><span class="fig-label">그림 U16-1A.</span> 라이트 테마는 밝은 배경과 청록색 강조로 업무 정보와 선택 상태를 구분합니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u15-01-theme-dark.png" alt="다크 테마가 적용된 동일한 MOCA 위젯 대시보드">
+    <figcaption><span class="fig-label">그림 U16-1B.</span> 다크 테마에서도 동일한 배치와 정보 구조를 유지하면서 배경·문자·차트 색상을 함께 전환합니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u15-01-theme-hc.png" alt="고대비 테마가 적용된 동일한 MOCA 위젯 대시보드">
+    <figcaption><span class="fig-label">그림 U16-1C.</span> 고대비 테마는 밝은 윤곽선과 강조색을 사용해 패널 경계, 선택 상태와 조작 요소를 더 분명하게 표시합니다.</figcaption>
+  </figure>
+</section>
+
+<section id="u-help">
+  <h3><span class="num">U17.</span>메시지와 문제 해결</h3>
+  <table>
+    <tr><th>증상</th><th>확인할 내용</th></tr>
+    <tr><td>입력할 수 없음</td><td>읽기 전용 항목인지, 목록에서 선택해야 하는 항목인지 확인합니다.</td></tr>
+    <tr><td>저장되지 않음</td><td>필수값 안내, 입력 형식, 실제 변경내용이 있는지 확인합니다.</td></tr>
+    <tr><td>팝업이 열리지 않음</td><td>브라우저의 팝업 차단 상태를 확인합니다.</td></tr>
+    <tr><td>정렬·필터가 사라짐</td><td>재조회로 목록 상태가 초기화된 것인지 확인합니다.</td></tr>
+    <tr><td>로그인 화면으로 이동함</td><td>세션이 만료되었을 수 있으므로 다시 로그인합니다.</td></tr>
+    <tr><td>화면이 잠김</td><td>무활동 보호 기능이 동작한 경우 다시 시작하여 접속합니다.</td></tr>
+  </table>
+  <div class="note"><b>문의할 때 함께 전달할 내용</b> — 화면명, 수행한 작업, 입력조건, 표시된 메시지. 비밀번호나 인증정보는 전달하지 않습니다.</div>
+</section>
+
+<div class="part" id="part-dev">
+  <div class="part-label">PART 2</div>
+  <h2>개발자 가이드</h2>
+  <p class="part-desc">무설치 개발환경에서 시작해 화면 구조, 공개 생명주기, 34종 컴포넌트와 실무 패턴을 익힙니다.</p>
+</div>
+
+<section id="d-overview">
+  <h3><span class="num">D1.</span>MOCA 소개</h3>
+  <p>MOCA는 표준 HTML·CSS·JavaScript 위에서 동작하는 프론트엔드 UI/UX 프레임워크입니다.
+    선언형 속성으로 업무 화면을 구성하고, 화면별 스코프와 공통 컴포넌트로 반복 코드를 줄입니다.</p>
+  <table>
+    <tr><th>특징</th><th>설명</th></tr>
+    <tr><td>선언형 UI</td><td><code>data-m-type</code>과 <code>data-m-*</code> 속성으로 컴포넌트와 동작을 선언합니다.</td></tr>
+    <tr><td>화면별 스코프</td><td>SPA 안에서 여러 화면이 같은 ID를 사용해도 <code>$p</code>가 화면 범위를 분리합니다.</td></tr>
+    <tr><td>업무 컴포넌트</td><td>그리드·폼·팝업·파일·위젯·달력·트리·차트·문서 뷰어 등 34종을 제공합니다.</td></tr>
+    <tr><td>반응형·테마</td><td>같은 화면 구조를 데스크톱·분할창·모바일과 다크·라이트·고대비 환경에서 사용합니다.</td></tr>
+    <tr><td>개발 도구</td><td>자동완성, 화면 생성, 구조 탐색, 레이아웃·실행 미리보기를 제공합니다.</td></tr>
+    <tr><td>서버 독립성</td><td>업무 서버의 기술과 분리되며, JSON 요청·응답과 보안 계약을 통해 연동합니다.</td></tr>
+  </table>
+  <div class="note"><b>제품 경계</b> — MOCA는 화면 렌더링·상태·상호작용·프론트엔드 통신을 담당합니다.
+    업무 규칙, 데이터 저장, 사용자 권한 판정은 연동 시스템이 담당합니다.</div>
+</section>
+
+<section id="d-portable">
+  <h3><span class="num">D2.</span>MOCA Portable 시작하기</h3>
+  <p>MOCA Portable은 제품 평가·학습·화면 개발을 위한 무설치 통합 개발환경입니다.
+    압축을 해제한 폴더 안에 실행도구, 편집기, IntelliSense와 샘플 프로젝트가 함께 들어 있습니다.</p>
+  <h4>빠른 시작</h4>
+  <ol>
+    <li>제공받은 ZIP 파일을 쓰기 가능한 폴더에 압축 해제합니다.</li>
+    <li><code>MOCA-시작.bat</code>을 실행하여 샘플 애플리케이션과 브라우저를 엽니다.</li>
+    <li><code>MOCA-개발도구.bat</code>을 실행하여 무설치 편집기와 작업공간을 엽니다.</li>
+    <li>HTML 화면을 수정하고 저장한 뒤 브라우저를 새로고침하여 결과를 확인합니다.</li>
+  </ol>
+  <h4>패키지 구성</h4>
+  <pre><code>MOCA-시작.bat          샘플 애플리케이션 실행
+MOCA-개발도구.bat       MOCA IntelliSense가 설치된 편집기 실행
+README-사용법.txt      시작 방법과 라이선스 안내
+editor\                무설치 편집기와 확장
+runtime\               실행에 필요한 내장 런타임
+workspace\             샘플 프로젝트와 MOCA 엔진
+  src\main\webapp\
+    vendor\moca\       MOCA 엔진·문서
+    system\demo\       샘플 화면
+      ui\page\         업무 화면 HTML</code></pre>
+  <div class="note">Portable에 포함된 실행환경은 학습과 기능 확인을 위한 샘플입니다. MOCA 프론트엔드 프레임워크가 특정 서버 기술을 요구한다는 의미는 아닙니다.</div>
+  <h4>폴더별 책임</h4>
+  <table>
+    <tr><th>폴더</th><th>개발자가 하는 일</th><th>주의</th></tr>
+    <tr><td><code>editor\</code></td><td>편집기와 IntelliSense가 들어 있습니다.</td><td>프로젝트 소스가 아니므로 화면 개발 중 수정하지 않습니다.</td></tr>
+    <tr><td><code>runtime\</code></td><td>Portable 실행에 필요한 도구를 제공합니다.</td><td>시스템에 별도 설치할 필요가 없으며 직접 실행경로를 바꾸지 않습니다.</td></tr>
+    <tr><td><code>workspace\src\main\webapp\vendor\moca\</code></td><td>MOCA 엔진, 공용 스타일, API·개발자 문서를 확인합니다.</td><td>업무 화면과 엔진 파일을 구분합니다.</td></tr>
+    <tr><td><code>workspace\src\main\webapp\system\demo\ui\page\</code></td><td>화면 HTML을 새로 만들거나 수정합니다.</td><td>새 화면 만들기 기능이 생성하는 기본 위치입니다.</td></tr>
+    <tr><td><code>workspace\src\main\webapp\system\demo\images\</code></td><td>해당 샘플 프로젝트에서만 사용하는 이미지를 둡니다.</td><td>MOCA 공용 이미지와 섞지 않습니다.</td></tr>
+  </table>
+  <h4>첫 화면 수정 실습</h4>
+  <ol>
+    <li>편집기에서 <code>ui\page</code> 아래의 HTML 화면 하나를 엽니다.</li>
+    <li><code>data-m-label</code> 또는 검색영역의 문구를 바꾸고 저장합니다.</li>
+    <li>브라우저에서 해당 화면만 새로고침하여 변경 결과를 확인합니다.</li>
+    <li>IntelliSense로 새 Input을 추가하고 <code>data-m-placeholder</code>를 입력합니다.</li>
+    <li>레이아웃 미리보기에서 새 컴포넌트가 어느 칸에 들어갔는지 확인합니다.</li>
+  </ol>
+  <h4>시작 문제 확인</h4>
+  <table>
+    <tr><th>증상</th><th>확인</th></tr>
+    <tr><td>시작 창이 바로 닫힘</td><td>압축을 완전히 해제했는지, 폴더가 쓰기 가능한지 확인합니다.</td></tr>
+    <tr><td>브라우저가 열리지 않음</td><td>시작 창의 안내와 사용 중인 포트를 확인한 뒤 주소를 직접 엽니다.</td></tr>
+    <tr><td>편집기에 MOCA 표시가 없음</td><td>HTML 파일을 하나 열고 상태표시줄의 MOCA 활성 표시를 확인합니다.</td></tr>
+    <tr><td>HTML을 저장해도 화면이 그대로임</td><td>현재 브라우저 화면과 수정한 파일이 같은 샘플 화면인지 확인한 뒤 해당 화면을 새로고침합니다.</td></tr>
+  </table>
+</section>
+
+<section id="d-intellisense">
+  <h3><span class="num">D3.</span>MOCA IntelliSense</h3>
+  <p>MOCA IntelliSense는 선언형 마크업과 공개 API를 편집기 안에서 탐색·작성·미리보기할 수 있게 하는 개발 도구입니다.
+    VS Code 계열 편집기와 이클립스를 지원합니다. Portable에는 사전 설치되어 있으며, HTML 또는 JavaScript 파일을 열면 활성화됩니다.
+    아래 기능 표는 VS Code 확장 기준이고, 이클립스 지원 범위는 이 절 끝의 <a href="#d-eclipse">이클립스에서</a>를 참고합니다.</p>
+  <h4 id="d-vscode-install">VS Code에서 설치</h4>
+  <p>MOCA IntelliSense는 마켓플레이스에 등록된 확장이 아니라 MOCA 소스 패키지의 <code>vscode-moca</code> 폴더에 소스로 포함되어 있습니다.
+    Portable이 아닌 환경(소스 패키지를 직접 받은 PC)에서는 다음 순서로 설치합니다. 별도의 빌드나 의존성 설치는 필요 없습니다.</p>
+  <ol>
+    <li>소스 패키지의 루트 폴더에서 PowerShell로 설치 스크립트를 실행합니다.
+      <pre><code>powershell -ExecutionPolicy Bypass -File vscode-mocainstall.ps1</code></pre>
+      확장이 <code>%USERPROFILE%.vscodeextensionsmoca-intellisense-&lt;버전&gt;</code>에 복사되며, 이전 버전이 있으면 함께 정리됩니다.</li>
+    <li>VS Code에서 <b>Ctrl+Shift+P → Developer: Reload Window</b>를 실행합니다. 새 명령·메뉴가 보이지 않으면 한 번 더 실행합니다.</li>
+    <li>상태표시줄 오른쪽에 <b>MOCA 24</b>가 표시되면 정상입니다. 이 표시를 클릭하면 읽어들인 카탈로그 파일이 열립니다.</li>
+  </ol>
+  <p class="note"><b>자동완성 후보의 출처</b> — 확장은 워크스페이스 안의 <code>vendor/moca/js/catalog.js</code>를 읽습니다.
+    MOCA 소스 패키지를 열지 않은 창에서는 후보가 없으며, 다른 위치의 카탈로그를 쓰려면 설정 <code>moca.catalogPath</code> 또는
+    명령 팔레트의 <b>MOCA: catalog.js 위치 지정</b>으로 경로를 지정합니다. 제거는 설치 스크립트에 <code>-Uninstall</code>을 붙여 실행하거나 확장 폴더를 삭제합니다.</p>
+  <table>
+    <tr><th>기능</th><th>개발 효과</th></tr>
+    <tr><td>마크업 자동완성</td><td><code>data-m-type</code>과 컴포넌트 속성·이벤트·허용값을 제공합니다.</td></tr>
+    <tr><td>스크립트 자동완성</td><td><code>$p</code>, <code>moca.$g</code>, <code>moca.$g.date</code>, <code>moca.$t</code>의 공개 API를 제안합니다.</td></tr>
+    <tr><td>타입 인식</td><td><code>$p.get('컴포넌트ID').</code> 입력 시 해당 컴포넌트의 메서드만 제안합니다.</td></tr>
+    <tr><td>호버·API 검색</td><td>속성·메서드 설명을 즉시 확인하고 이름을 몰라도 기능으로 검색합니다.</td></tr>
+    <tr><td>MOCA Outline</td><td>HTML 태그 전체가 아니라 Layout·Frame·Grid·Form 등 화면 골격을 트리로 표시하고 클릭 위치로 이동합니다.</td></tr>
+    <tr><td>MOCA 팔레트</td><td>카탈로그의 컴포넌트 목록입니다. 항목을 끌어 디자인뷰의 요소 앞·뒤나 칸 안에 놓으면 그 자리에 골격이 삽입되고, MOCA Outline 의 노드에 놓으면 그 노드 안(칸·폼·위젯·탭) 또는 바로 뒤에 정확히 들어갑니다. 더블클릭하면 편집기 커서 위치에 삽입됩니다.</td></tr>
+    <tr><td>MOCA 속성</td><td>커서가 있는 컴포넌트의 속성을 왼쪽 이름·오른쪽 값의 표로 보여줍니다. 허용값이 정의된 속성은 목록에서 고르고, 값을 바꾸면 소스의 여는 태그가 함께 수정됩니다(비우면 속성 삭제). 미리보기·Outline 에서 고른 컴포넌트도 같은 표로 따라옵니다.</td></tr>
+    <tr><td>구조 색 표시</td><td>레이아웃·프레임·그리드·폼·위젯·탭의 여는 태그를 종류별 색으로 구분합니다.</td></tr>
+    <tr><td>새 화면 만들기</td><td>레이아웃을 시각적으로 분할하고 각 칸의 용도를 선택하여 표준 화면 템플릿을 생성합니다.</td></tr>
+    <tr><td>레이아웃 미리보기</td><td>골격 모드와 실행 모드를 전환하고, 경계 드래그로 비율을 조절하며 소스 위치와 선택을 동기화합니다.</td></tr>
+  </table>
+  <h4>권장 사용 순서</h4>
+  <ol>
+    <li>명령 팔레트에서 <b>MOCA: 새 화면 만들기</b>를 실행합니다.</li>
+    <li>레이아웃 방향·비율과 칸별 컴포넌트를 선택합니다.</li>
+    <li>Outline에서 화면 구조를 확인하고 각 컴포넌트의 속성을 자동완성으로 작성합니다.</li>
+    <li><b>MOCA: 레이아웃 미리보기</b>에서 골격과 실행 결과를 확인합니다.</li>
+    <li>정확한 세부 규격이 필요하면 API 문서를 엽니다.</li>
+  </ol>
+  <h4>자동완성 범위</h4>
+  <table>
+    <tr><th>입력 위치</th><th>제공되는 후보</th><th>예</th></tr>
+    <tr><td><code>data-m-type="</code></td><td>34종 컴포넌트 타입</td><td><code>grid</code>, <code>form</code>, <code>calendar</code></td></tr>
+    <tr><td>컴포넌트 여는 태그</td><td>해당 타입에 유효한 속성·이벤트</td><td>Grid의 <code>data-m-rownum</code>, Input의 <code>data-m-keymask</code></td></tr>
+    <tr><td>속성값</td><td>카탈로그에 정의된 허용값</td><td><code>data-m-total="top"</code>, <code>data-m-datetype="yyyyMMdd"</code></td></tr>
+    <tr><td><code>$p.</code></td><td>화면 스코프 공개 API</td><td><code>get</code>, <code>openPop</code>, <code>getParameter</code></td></tr>
+    <tr><td><code>$p.get('id').</code></td><td>HTML에서 찾은 ID의 컴포넌트 타입에 맞는 메서드</td><td>Grid ID이면 <code>drawGrid</code>, <code>getModifiedJSON</code></td></tr>
+    <tr><td><code>moca.$g.</code></td><td>메시지·포맷·보안 문자열·공통 유틸리티</td><td><code>alert</code>, <code>comma</code>, <code>sanitizeHtml</code></td></tr>
+    <tr><td><code>moca.$g.date.</code></td><td>날짜 계산·비교·표시 API</td><td><code>getToday</code>, <code>format</code>, <code>addDay</code></td></tr>
+    <tr><td><code>moca.$t.</code></td><td>조회·저장·업로드 통신 API</td><td><code>exe</code>, <code>upload</code></td></tr>
+  </table>
+  <figure class="book-figure">
+    <img src="images/guide/master/tooling/fig-d03-01a-attribute-name.png" alt="Grid 컴포넌트에서 data-m 속성 이름 자동완성 목록을 표시한 편집기 화면">
+    <figcaption><span class="fig-label">그림 D3-1A.</span> Grid 선언부에서 <code>data-m-</code>을 입력하면 현재 컴포넌트에 유효한 속성과 이벤트가 제안됩니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/guide/master/tooling/fig-d03-01b-attribute-value.png" alt="Grid 컴포넌트의 data-m-total 속성값 자동완성 목록과 설명을 표시한 편집기 화면">
+    <figcaption><span class="fig-label">그림 D3-1B.</span> 속성값 입력 단계에서는 허용값과 각 값의 의미를 함께 확인할 수 있습니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/guide/master/tooling/fig-d03-02a-component-api.png" alt="Grid ID를 인식해 Grid 전용 메서드를 제안하는 MOCA API 자동완성 화면">
+    <figcaption><span class="fig-label">그림 D3-2A.</span> <code>$p.get('grd_orders').</code>에서 HTML의 ID와 타입을 판별해 Grid 전용 메서드만 제안합니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/guide/master/tooling/fig-d03-02b-common-api.png" alt="moca 전역 날짜 API의 메서드 자동완성 목록을 표시한 편집기 화면">
+    <figcaption><span class="fig-label">그림 D3-2B.</span> <code>moca.$g.date.</code>처럼 공개 API의 단계별 후보를 탐색하며 메서드를 선택할 수 있습니다.</figcaption>
+  </figure>
+  <h4>새 화면 만들기</h4>
+  <ol>
+    <li>화면 ID와 제목을 입력합니다.</li>
+    <li>루트 Layout을 가로 또는 세로로 분할하고 비율·fit·auto 토큰을 지정합니다.</li>
+    <li>필요하면 각 칸을 다시 분할하여 중첩 구조를 만듭니다.</li>
+    <li>칸별로 검색영역·Grid·Form·Frame·빈 영역 등 기본 콘텐츠를 선택합니다.</li>
+    <li>생성 전 미리보기에서 HTML 골격을 확인하고 파일을 생성합니다.</li>
+  </ol>
+  <h4>레이아웃 미리보기의 세 모드</h4>
+  <table>
+    <tr><th>모드</th><th>확인·편집할 수 있는 것</th></tr>
+    <tr><td>골격</td><td>Layout의 방향, 칸 번호와 비율을 도식으로 확인합니다. 칸 경계를 드래그하면 소스의 비율 토큰도 함께 바뀝니다.</td></tr>
+    <tr><td>디자인</td><td>서버 없이 소스만으로 화면을 목업(그리드 제목·컬럼 헤더, 폼·검색 행, 입력·콤보·버튼·달력·탭·프레임)으로 그립니다. 요소를 클릭하면 소스·속성 뷰가 따라오고, 텍스트를 더블클릭하면 고칠 수 있으며, 칸 경계 드래그로 비율을 조절합니다. 선택한 요소는 <b>Ctrl+X / Ctrl+C / Ctrl+V / Delete</b>로 잘라내기·복사·붙여넣기·삭제할 수 있고(붙여넣기는 칸이면 안, 요소면 뒤), 모든 편집은 <b>Ctrl+Z / Ctrl+Y</b>로 되돌리고 다시 실행합니다. 실제 동작이나 데이터 없이 배치와 문안을 자유롭게 편집할 때 씁니다.</td></tr>
+    <tr><td>실행</td><td>실제 실행 화면을 데스크톱·태블릿·모바일 뷰포트로 확인합니다. 선택 모드에서는 화면 요소를 클릭해 소스 위치로 이동하며, 라벨이나 그리드 헤더 같은 텍스트를 클릭하면 그 문자열이 있는 자리로 이동하고, 더블클릭하면 미리보기 중앙에 수정 창이 열려 글자를 고친 뒤 <b>Enter</b> 또는 확인으로 소스에 반영할 수 있습니다.</td></tr>
+  </table>
+  <p class="note"><b>편집 즉시 반영</b> — 실행 모드는 편집기에 열린 소스를 <b>저장하기 전에도</b> 그대로 그립니다. 타이핑, 속성 뷰의 값 변경,
+    미리보기 안의 텍스트 수정이 잠시 뒤 화면에 반영되며, 새 화면은 보이지 않는 곳에서 그려진 뒤 바꿔치기되므로 깜박이지 않습니다.
+    저장은 평소처럼 <b>Ctrl+S</b>로 하고, 공통 화면이나 서버 쪽을 고쳤을 때는 새로고침(↻)으로 전체를 다시 불러옵니다.</p>
+  <p class="note"><b>실행 모드와 로그인</b> — 실행 모드는 로컬 서버가 <b>미리보기 인증 모드</b>로 기동되어 있어야 로그인 없이 화면을 그립니다.
+    편집기 태스크 <b>MOCA: 서버 기동</b>이나 F5 디버그로 띄운 서버는 이 모드로 시작되며, 직접 기동할 때는 환경변수 <code>MOCA_PREVIEW=1</code>을 줍니다.
+    이 모드는 같은 PC 에서 온 미리보기 요청에만 적용되고, 샘플 애플리케이션 런처로 띄운 서버는 로그인이 필요한 제품 모드로 동작합니다.</p>
+  <figure class="book-figure">
+    <img src="images/guide/master/tooling/fig-d03-05-layout-preview.png" alt="MOCA 화면 소스와 Layout 골격 미리보기를 나란히 표시한 편집기 화면">
+    <figcaption><span class="fig-label">그림 D3-5.</span> 소스와 골격 미리보기를 나란히 열어 Layout의 칸 구조와 컴포넌트 배치를 즉시 확인합니다.</figcaption>
+  </figure>
+  <p class="note"><b>세 방향 선택 동기화</b> — 소스 커서, 미리보기에서 선택한 칸·컴포넌트, MOCA Outline 항목은 같은 대상을 가리킵니다.
+    HTML이 길어져도 현재 작업 위치와 화면 구조를 잃지 않게 해줍니다.</p>
+
+  <h4 id="d-eclipse">이클립스에서 — MOCA IntelliSense for Eclipse</h4>
+  <p>SI 현장의 표준 개발환경인 이클립스(전자정부표준프레임워크 포함)를 위한 플러그인입니다.
+    VS Code 확장과 같은 컴포넌트 규격(카탈로그)을 읽으므로, 어느 편집기에서 작성하든 제안 내용이 서로 어긋나지 않습니다.</p>
+  <h5>설치</h5>
+  <ol>
+    <li><a href="https://teammoca.co.kr/system/homepage/download/moca-intellisense-eclipse.jar">플러그인 파일(jar)</a>을 내려받아
+      이클립스 설치 폴더의 <code>dropins</code> 폴더에 복사합니다.</li>
+    <li>이클립스를 완전히 종료했다가 다시 시작합니다.</li>
+    <li>HTML 편집기에서 <code>moca</code>를 입력하고 <b>Ctrl+Space</b> — 설치된 버전과 규격 파일 경로가 표시되면 정상입니다.</li>
+  </ol>
+  <table>
+    <tr><th>기능</th><th>사용 방법</th></tr>
+    <tr><td>새 화면 템플릿</td><td><b>New → HTML File</b> 마법사에서 <code>MOCA 업무화면</code> 템플릿을 선택하면 화면 표준 뼈대(<code>$p</code> 스코프 · <code>onpageload</code> · Layout 골격)로 시작합니다.</td></tr>
+    <tr><td>컴포넌트 골격</td><td>본문에서 <code>m</code> + 컴포넌트 이름(<code>mgrid</code>, <code>mform</code> …) 뒤 <b>Ctrl+Space</b>. 27종이 제공되며, 삽입 후 <b>Tab</b>으로 <code>id</code>·<code>label</code> 등 채울 자리를 이동합니다. 들여쓰기는 넣는 자리에 맞춰 자동으로 정렬됩니다.</td></tr>
+    <tr><td>속성 자동완성</td><td>태그 안에서 <code>data-m-</code> 뒤 <b>Ctrl+Space</b>. 커서가 있는 컴포넌트에 유효한 속성만 설명과 함께 제안합니다. Layout의 칸이나 Grid의 컬럼처럼 타입이 없는 자식 태그 안에서도 부모 컴포넌트를 인식합니다.</td></tr>
+    <tr><td>속성값 자동완성</td><td>값 따옴표 안(<code>data-m-celltype="&#8239;"</code>)에서 <b>Ctrl+Space</b>. 그 속성이 받는 허용값을 의미와 함께 제안합니다.</td></tr>
+    <tr><td>MOCA Outline</td><td><b>Window → Show View → Other → MOCA</b>. HTML 태그 전체가 아니라 Layout·Frame·Grid·Form 등 화면 골격만 트리로 표시하고, 항목을 고르면 소스의 그 태그로 이동합니다.</td></tr>
+    <tr><td>MOCA 디자인뷰</td><td>같은 메뉴에서 엽니다. <code>data-m-layout</code> 골격을 도식으로 그리며 — 칸 클릭 = 소스 이동, 소스 커서 = 칸 선택 표시, <b>칸 경계 드래그 = 소스의 비율 토큰 수정</b>. 편집하면 도식이 즉시 따라옵니다.</td></tr>
+  </table>
+  <figure class="book-figure">
+    <img src="images/plugin/plugin_new.png" alt="이클립스 New HTML File 마법사에서 MOCA 업무화면 템플릿을 선택하는 화면">
+    <figcaption><span class="fig-label">그림 D3-6A.</span> 새 파일 마법사에서 MOCA 업무화면 템플릿을 고르면 표준 뼈대로 시작합니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/plugin/plugin_new_src.png" alt="MOCA 업무화면(레이아웃 포함) 템플릿으로 생성된 화면 소스">
+    <figcaption><span class="fig-label">그림 D3-6B.</span> 생성된 화면 — <code>$p</code> 스코프와 Layout 골격, 칸별 다음 작업 안내가 함께 들어 있습니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/plugin/plugin_mgrid.png" alt="이클립스 편집기에서 mgrid 입력 후 Ctrl+Space 로 그리드 골격이 제안되는 화면">
+    <figcaption><span class="fig-label">그림 D3-6C.</span> <code>mgrid</code> + Ctrl+Space — 그리드 골격 한 벌이 미리보기와 함께 제안됩니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/plugin/plugin_mgrid_celltype.png" alt="Grid 컬럼 태그 안에서 data-m 속성이 설명과 함께 제안되는 화면">
+    <figcaption><span class="fig-label">그림 D3-6D.</span> Grid 컬럼 안에서는 Grid에 유효한 속성만 설명과 함께 나옵니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/plugin/plugin_mgrid_celltype_value.png" alt="data-m-celltype 속성값 후보가 의미 설명과 함께 제안되는 화면">
+    <figcaption><span class="fig-label">그림 D3-6E.</span> 속성값 자리에서는 허용값(input·selectbox·combobox …)을 의미와 함께 고릅니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/plugin/plugin_views.png" alt="이클립스에서 소스·MOCA 디자인뷰·MOCA Outline 을 나란히 열고 같은 컴포넌트를 가리키는 화면">
+    <figcaption><span class="fig-label">그림 D3-6F.</span> 소스 · 디자인뷰 · MOCA Outline — 세 곳이 같은 대상을 가리키며 동기화됩니다.</figcaption>
+  </figure>
+  <p class="note"><b>규격 자동 반영</b> — 플러그인은 프로젝트의 <code>vendor/moca/docs/moca-catalog.json</code>을 실행 중에 읽습니다.
+    엔진 규격이 갱신되면 재설치 없이 자동완성에 반영되며, 프로젝트에서 규격 파일을 찾지 못하면 플러그인에 내장된 사본으로 동작합니다.</p>
+</section>
+
+<section id="d-architecture">
+  <h3><span class="num">D4.</span>화면 구성 모델</h3>
+  <p>MOCA 화면은 Layout 안에 Frame과 컴포넌트를 배치하고, 각 Frame에 독립된 화면 스코프를 부여하는 구조입니다.</p>
+  <table>
+    <tr><th>구성요소</th><th>역할</th></tr>
+    <tr><td>Layout</td><td>상하·좌우·중첩 비율을 선언하고 반응형 화면 골격을 만듭니다.</td></tr>
+    <tr><td>Frame</td><td>화면 HTML을 불러오고 독립된 스코프와 생명주기를 생성합니다.</td></tr>
+    <tr><td>Scope</td><td><code>$p</code>로 표현되는 화면별 함수·상태·컴포넌트 접근 범위입니다.</td></tr>
+    <tr><td>Component</td><td><code>data-m-type</code>으로 선언하는 입력·그리드·달력·차트 등의 UI 단위입니다.</td></tr>
+    <tr><td>Public API</td><td><code>$p</code>, <code>moca.$g</code>, <code>moca.$t</code>와 컴포넌트 인스턴스 메서드입니다.</td></tr>
+  </table>
+  <pre><code>&lt;div data-m-type="layout" data-m-layout="vfit:auto" data-m-layout-part="root"&gt;
+  &lt;div data-m-layout-part="1"&gt;검색영역&lt;/div&gt;
+  &lt;div data-m-layout-part="2" data-m-type="grid" id="grd_main"&gt;...&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+  <h4>구성 흐름</h4>
+  <pre><code>업무 화면 HTML
+  └─ Layout: 화면 공간과 반응형 규칙
+      ├─ Frame: 공통·자식 화면과 독립 Scope
+      ├─ Form / Input 계열: 상세 데이터와 상태
+      ├─ Grid: 목록·편집·선택·집계
+      └─ Calendar / Tree / Widget / Echart: 고급 표현
+
+화면 스크립트
+  ├─ $p: 현재 화면
+  ├─ $p.get(id): 현재 화면의 컴포넌트
+  ├─ moca.$g: 공통 기능
+  └─ moca.$t: 데이터 통신</code></pre>
+  <h4>선언과 명령의 역할</h4>
+  <table>
+    <tr><th>구분</th><th>담당</th><th>예</th></tr>
+    <tr><td>선언형 마크업</td><td>변하지 않는 구조·옵션·연결관계</td><td>레이아웃 비율, 필수값, Grid 컬럼, Form-Grid 참조</td></tr>
+    <tr><td>화면 스크립트</td><td>조회·저장·업무 조건과 동적 변화</td><td>조회 파라미터, 결과 렌더링, 팝업 결과 반영</td></tr>
+    <tr><td>컴포넌트</td><td>반복 상태·렌더링·검증·표준 상호작용</td><td>행상태, 필터, 버튼 상태, 날짜 범위, 위젯 배치</td></tr>
+  </table>
+</section>
+
+<section id="d-lifecycle">
+  <h3><span class="num">D5.</span>스코프와 화면 생명주기</h3>
+  <p>SPA에는 여러 화면이 동시에 존재하므로 전역 함수나 전역 DOM 탐색을 사용하면 같은 ID가 충돌할 수 있습니다.
+    모든 화면 함수와 컴포넌트 접근은 현재 화면의 <code>$p</code>를 기준으로 작성합니다.</p>
+  <table>
+    <tr><th>작업</th><th>권장</th><th>사용하지 않음</th></tr>
+    <tr><td>함수 정의</td><td><code>$p.fn_search = function(){...}</code></td><td>전역 함수</td></tr>
+    <tr><td>컴포넌트 접근</td><td><code>$p.get('grd_main')</code></td><td>전역 ID·문서 전체 탐색</td></tr>
+    <tr><td>초기 진입</td><td><code>$p.onpageload</code></td><td>화면별 <code>window.onload</code></td></tr>
+    <tr><td>파라미터</td><td><code>$p.getParameter()</code></td><td>내부 속성 직접 접근</td></tr>
+  </table>
+  <h4>공개 생명주기</h4>
+  <pre><code>애플리케이션 시작
+  → Frame 화면 로드
+  → 화면별 $p 스코프 생성
+  → 컴포넌트 초기화
+  → 자식 Frame 로딩 완료
+  → 부모 $p.onpageload
+  → 화면 표시 시 $p.onactivate
+  → 화면 비활성화 시 $p.ondeactivate</code></pre>
+  <table>
+    <tr><th>훅</th><th>시점</th><th>주요 용도</th></tr>
+    <tr><td><code>$p.onpageload</code></td><td>자식 Frame과 현재 화면 컴포넌트가 준비된 뒤 최초 1회</td><td>컴포넌트 참조 보관, 최초 조회, 이벤트 초기화</td></tr>
+    <tr><td><code>$p.onactivate</code></td><td>최초 표시 및 탭으로 돌아올 때</td><td>최신 상태 재조회, 타이머 재개</td></tr>
+    <tr><td><code>$p.ondeactivate</code></td><td>다른 화면으로 전환하거나 닫을 때</td><td>타이머 중지, 임시 상태 정리</td></tr>
+  </table>
+  <pre><code>$p.onpageload = function() {
+  $p.grid = $p.get('grd_main');
+  $p.fn_search();
+};
+$p.onactivate = function() { /* 화면이 다시 보일 때 */ };
+$p.ondeactivate = function() { /* 화면이 가려질 때 */ };</code></pre>
+  <h4>주요 $p API</h4>
+  <table>
+    <tr><th>API</th><th>설명</th></tr>
+    <tr><td><code>$p.get(id)</code></td><td>현재 Frame 안에서 ID를 찾아 컴포넌트 인스턴스 또는 요소를 반환합니다.</td></tr>
+    <tr><td><code>$p.findAll(selector)</code></td><td>현재 화면 범위 안에서만 여러 요소를 찾습니다.</td></tr>
+    <tr><td><code>$p.getParameter()</code></td><td>탭·팝업·Frame을 열 때 전달된 파라미터를 반환합니다.</td></tr>
+    <tr><td><code>$p.getParent()</code></td><td>부모 Frame 요소를 반환합니다. 부모 화면 스코프는 이어서 <code>getScope()</code>로 얻습니다.</td></tr>
+    <tr><td><code>$p.openPop(option)</code></td><td>레이어 팝업을 열고 결과 콜백을 받습니다.</td></tr>
+    <tr><td><code>$p.openWin(option)</code></td><td>같은 화면을 브라우저 새 창으로 엽니다.</td></tr>
+    <tr><td><code>$p.close(result)</code></td><td>현재 팝업·탭·새 창을 닫습니다. 결과를 넘기면 호출측 콜백이 실행됩니다.</td></tr>
+  </table>
+  <h4>부모·자식 화면 접근</h4>
+  <pre><code>// 부모가 자식 Frame의 Grid 사용
+var child = $p.get('frm_list').getScope();
+var grid = child.get('grd_child');
+
+// 자식이 부모 화면의 공개 함수 호출
+var parent = $p.getParent().getScope();
+parent.fn_refresh();</code></pre>
+  <div class="warn"><b>내부 속성 직접 접근 금지</b> — <code>frame.scope</code>나 <code>$p.parameter</code> 같은 내부 표현을 읽지 않습니다.
+    반드시 <code>getScope()</code>, <code>getParameter()</code> 같은 공개 메서드를 사용합니다.</div>
+</section>
+
+<section id="d-cycle">
+  <h3><span class="num">D6.</span>표준 화면 개발 사이클</h3>
+  <ol>
+    <li><b>화면 유형 결정</b> — 조회·목록, 배치편집, 목록·상세, 팝업, 대시보드 중 하나를 고릅니다.</li>
+    <li><b>화면 생성</b> — 새 화면 만들기로 표준 HTML과 루트 Layout을 생성합니다.</li>
+    <li><b>레이아웃 구성</b> — 검색·목록·상세 영역의 방향과 비율을 선언합니다.</li>
+    <li><b>컴포넌트 선택</b> — 값을 입력·선택·표시하는 목적에 맞는 기존 컴포넌트를 고릅니다.</li>
+    <li><b>스코프 코드 작성</b> — 함수와 상태를 <code>$p</code>에 두고 공개 API로 컴포넌트에 접근합니다.</li>
+    <li><b>데이터 연동</b> — <code>moca.$t</code> 또는 프로젝트 통신 어댑터를 사용해 JSON 데이터를 연결합니다.</li>
+    <li><b>상태·검증 연결</b> — Form·Grid·ButtonGroup의 상태관리와 필수값 검증을 활용합니다.</li>
+    <li><b>품질 확인</b> — 넓은 화면·좁은 화면과 다크·라이트·고대비 테마에서 확인합니다.</li>
+  </ol>
+  <table>
+    <tr><th>단계</th><th>완료 기준</th><th>주로 쓰는 도구</th></tr>
+    <tr><td>화면 유형</td><td>데이터 한 행에 1:N 상세가 있는지 판단하여 배치편집·목록상세를 구분</td><td>표준 패턴 표</td></tr>
+    <tr><td>골격</td><td>모든 콘텐츠가 Layout 칸 안에 있고 fit·auto·비율이 목적과 일치</td><td>새 화면 만들기·골격 미리보기</td></tr>
+    <tr><td>컴포넌트</td><td>직접 만든 UI 없이 기존 컴포넌트로 요구사항을 충족</td><td>API 검색·자동완성</td></tr>
+    <tr><td>화면 코드</td><td>전역 함수·전역 ID 접근 없이 $p 기반으로 작성</td><td>스크립트 자동완성·Outline</td></tr>
+    <tr><td>데이터</td><td>조회·저장 결과와 실패상태를 공통 통신 흐름으로 처리</td><td>moca.$t</td></tr>
+    <tr><td>상태·검증</td><td>필수값, R/U/C, C/U/D, 취소 복구가 컴포넌트와 연결</td><td>Form·Grid·ButtonGroup</td></tr>
+    <tr><td>품질</td><td>화면 폭·테마·키보드·보안 문자열 처리 확인</td><td>실행 미리보기·체크리스트</td></tr>
+  </table>
+</section>
+
+<section id="d-layout">
+  <h3><span class="num">D7.</span>레이아웃과 반응형 설계</h3>
+  <p>업무 화면의 골격은 Layout 컴포넌트로 작성합니다. 선언은 <b>방향 문자 + 칸별 크기 토큰</b> 하나로 끝납니다 —
+    <code>v</code>는 세로(위·아래) 분할, <code>h</code>는 가로(좌·우) 분할이고, 토큰을 <code>:</code>로 나열한
+    개수가 곧 칸 수입니다. 2분할뿐 아니라 <code>h4:3:3</code>처럼 3칸 이상도 같은 방식으로 선언합니다.</p>
+  <h4>크기 토큰 4종</h4>
+  <table>
+    <tr><th>토큰</th><th>의미</th><th>대표 용도</th></tr>
+    <tr><td><code>숫자</code></td><td>칸끼리의 <b>상대 비율</b>입니다. 합이 10일 필요가 없어 <code>2:8</code>과 <code>1:4</code>는 같은 결과입니다(합을 10으로 쓰면 퍼센트처럼 읽혀 관례로 즐겨 쓸 뿐입니다). <code>0</code>을 주면 그 칸이 접힙니다.</td><td><code>h3:7</code> 좌측 목록·우측 상세</td></tr>
+    <tr><td><code>숫자px</code></td><td>고정 크기 — 가로 분할이면 폭, 세로 분할이면 높이가 고정됩니다.</td><td><code>h240px:auto</code> 고정 사이드바</td></tr>
+    <tr><td><code>fit</code></td><td>내용 크기만큼만 차지합니다(여백이 남지 않음).</td><td><code>vfit:auto</code> 상단 검색영역</td></tr>
+    <tr><td><code>auto</code></td><td>고정 칸(<code>px</code>·<code>fit</code>)을 뺀 <b>남은 공간 전부</b>를 채웁니다.</td><td><code>v200px:auto</code> 가변 본문</td></tr>
+  </table>
+  <ul>
+    <li>비율 분할은 숫자끼리(<code>2:1</code>), 고정+나머지는 <code>px</code>·<code>fit</code> 칸과 <code>auto</code>의
+      짝으로 선언합니다. <code>auto</code>를 비율 숫자와 섞으면 의도가 읽히지 않습니다.</li>
+    <li>분할 없이 <b>한 칸이 전체를 채우는 화면은 <code>v1</code></b>로 선언합니다(칸이 하나면 비율값은 의미가 없습니다).</li>
+    <li>토큰이 다른 종류끼리도 혼합됩니다 — <code>vfit:auto:fit</code>은 검색영역·본문·버튼줄 3칸 골격입니다.</li>
+    <li>더 복잡한 골격은 칸 안에 다른 Layout을 선언하는 <b>중첩</b>으로 구성합니다(검색·목록·상세·하위목록 복합화면).</li>
+  </ul>
+  <h4>실행 중 비율 변경</h4>
+  <p>조회 조건이나 사용자 조작에 따라 분할을 바꿔야 하면 <code>setRatio()</code>를 사용합니다.
+    같은 문법의 토큰을 넘기며, 방향 문자를 붙이면 방향까지 바뀝니다. 한쪽을 <code>0</code>으로 주면
+    그 칸이 접혀 사이드 영역 토글에 쓸 수 있습니다.</p>
+  <pre><code>$p.get('lay_body').setRatio('7:3');    // 비율만 변경
+$p.get('lay_body').setRatio('v3:7');   // 방향까지 변경
+$p.get('lay_body').setRatio('h0:10');  // 왼쪽 칸 접기</code></pre>
+  <div class="warn"><b>구조 규칙</b> — Layout의 직계 자식은 모두 <code>data-m-layout-part</code>를 가진 칸이어야 하며,
+    Form·Grid·Frame 등의 콘텐츠는 반드시 그 칸 안에 둡니다.</div>
+  <h4>모바일 상세 전환</h4>
+  <p>목록·상세 화면의 상세 칸에 <code>data-m-mobileview="pop"</code>을 지정하면 좁은 화면에서 목록을 우선 표시하고,
+    행 선택 시 상세를 전체화면 오버레이로 전환할 수 있습니다.</p>
+  <h4>자주 쓰는 골격</h4>
+  <table>
+    <tr><th>화면 유형</th><th>루트·본문 Layout</th><th>설명</th></tr>
+    <tr><td>검색 + 목록</td><td><code>vfit:auto</code></td><td>검색은 내용 높이, Grid는 남은 높이를 모두 사용합니다.</td></tr>
+    <tr><td>좌 목록 + 우 상세</td><td><code>vfit:auto</code> 안에 <code>h4:6</code></td><td>상단 검색 아래에 좌우 목록·상세를 배치합니다.</td></tr>
+    <tr><td>상 목록 + 하 상세</td><td><code>vfit:4:6</code></td><td>검색 아래에서 목록과 상세를 세로로 나눕니다.</td></tr>
+    <tr><td>Grid + Chart</td><td><code>h5:5</code></td><td>동일 데이터를 목록과 시각화로 비교합니다.</td></tr>
+    <tr><td>고정 사이드 + 본문</td><td><code>h240px:auto</code></td><td>사이드 메뉴 폭을 고정하고 본문이 나머지를 채웁니다.</td></tr>
+    <tr><td>단일 콘텐츠</td><td><code>v1</code></td><td>Grid·달력 등 하나의 컴포넌트가 화면 전체를 채웁니다.</td></tr>
+  </table>
+  <h4>레이아웃 점검</h4>
+  <ul>
+    <li>검색·헤더처럼 높이가 내용으로 결정되는 영역은 <code>fit</code>을 사용합니다.</li>
+    <li>Grid·Tree·Chart처럼 남은 공간을 채워야 하는 영역은 <code>auto</code> 또는 비율 토큰을 사용합니다.</li>
+    <li>고정 px는 업무상 크기가 실제로 고정되어야 할 때만 사용합니다.</li>
+    <li>모바일에서 상세가 별도 단계가 되어야 하면 상세 칸에만 <code>data-m-mobileview="pop"</code>을 지정합니다.</li>
+    <li>골격 미리보기에서 칸 수와 토큰 수가 같은지 확인합니다.</li>
+  </ul>
+</section>
+
+<section id="d-component-common">
+  <h3><span class="num">D8.</span>컴포넌트 소개</h3>
+  <p>MOCA 컴포넌트는 화면을 구성하는 표준 UI 단위입니다. 표준 HTML의 <code>div</code>에 타입과 속성을 선언하고,
+    <code>$p.get()</code>으로 인스턴스를 가져와 사용합니다. 이 장에서는 개별 컴포넌트를 살펴보기 전에 공통 사용법을 설명합니다.</p>
+  <pre><code>&lt;div data-m-type="input" id="ipt_title"
+     data-m-required="true"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+$p.fn_read = function() {
+  return $p.get('ipt_title').getValue();
+};
+&lt;/script&gt;</code></pre>
+  <table>
+    <tr><th>원칙</th><th>설명</th></tr>
+    <tr><td>기존 컴포넌트 우선</td><td>직접 UI를 만들기 전에 API 문서나 IntelliSense 검색에서 같은 기능을 찾습니다.</td></tr>
+    <tr><td>동작은 속성으로</td><td>표준 class는 MOCA가 부여합니다. 표시나 동작을 바꾸는 값은 class가 아니라 <code>data-m-*</code> 속성으로 지정합니다.</td></tr>
+    <tr><td>공개 API 사용</td><td>컴포넌트 내부 속성이 아니라 문서화된 메서드로 값을 읽고 설정합니다.</td></tr>
+    <tr><td>최소 선언</td><td>기본값과 다른 동작만 속성으로 선언하여 화면의 의도를 분명하게 유지합니다.</td></tr>
+    <tr><td>전체 규격 분리</td><td>가이드에서는 선택 기준과 대표 사용법을, API 문서에서는 전체 속성·이벤트·메서드를 확인합니다.</td></tr>
+  </table>
+  <h4>속성·이벤트·메서드 구분</h4>
+  <table>
+    <tr><th>구분</th><th>사용 시점</th><th>예</th></tr>
+    <tr><td>속성</td><td>화면이 처음 만들어질 때 정해지는 구조와 기본 동작</td><td><code>data-m-required</code>, <code>data-m-readonly</code></td></tr>
+    <tr><td>이벤트</td><td>사용자 조작이나 컴포넌트 상태 변화에 화면 함수를 연결</td><td><code>data-m-onchange="$p.fn_changed"</code></td></tr>
+    <tr><td>메서드</td><td>조회 결과나 업무 조건에 따라 런타임 동작을 제어</td><td><code>$p.get('cmb_type').setValue('A')</code></td></tr>
+  </table>
+  <h4>공통 연결 규칙</h4>
+  <ul>
+    <li><code>id</code>는 현재 화면 안에서 컴포넌트를 찾는 식별자입니다. 타입 접두사를 사용하면 소스와 자동완성을 읽기 쉽습니다.</li>
+    <li><code>data-m-ref</code>는 Input·Selectbox·Calendar 등의 값을 Form 행 데이터 필드와 연결합니다.</li>
+    <li><code>data-m-required="true"</code>는 Form·Grid의 <code>validate()</code>와 연결됩니다.</li>
+    <li><code>data-m-readonly</code>는 선언 초기값이며, 런타임 변경은 각 컴포넌트의 <code>setReadOnly()</code>를 사용합니다.</li>
+    <li>이벤트 함수는 전역 이름이 아니라 <code>$p.fn_*</code> 형태로 선언합니다.</li>
+  </ul>
+  <h4>표준 class는 MOCA가 부여합니다</h4>
+  <p>컴포넌트의 표준 스타일 class는 타입에 맞춰 MOCA가 자동으로 부여하므로 화면에서 적지 않습니다.
+    화면이 <code>class</code>에 적는 것은 정렬·여백 같은 <b>프로젝트 전용 class</b>뿐입니다.
+    표시나 동작을 바꾸는 값은 class가 아니라 <b>속성</b>으로 지정합니다. 속성은 값이 정해져 있어 잘못 쓰면 콘솔이 알려주지만,
+    class는 틀려도 아무 알림 없이 모양만 달라집니다.</p>
+  <table>
+    <tr><th>타입</th><th>MOCA가 부여하는 표준 class</th></tr>
+    <tr><td><code>input</code></td><td><code>moca_input</code></td></tr>
+    <tr><td><code>textarea</code></td><td><code>moca_textarea</code></td></tr>
+    <tr><td><code>selectbox</code></td><td><code>moca_selectbox</code></td></tr>
+    <tr><td><code>combobox</code></td><td><code>moca_combobox</code></td></tr>
+    <tr><td><code>inputCalendar</code>·<code>inputMultiCalendar</code></td><td><code>moca_ica</code></td></tr>
+    <tr><td><code>tab</code></td><td><code>moca_tab</code></td></tr>
+    <tr><td><code>grid</code></td><td><code>moca_grid</code>와 남은 높이를 채우는 <code>fauto</code>입니다. 화면이 지정한 <code>class</code>와 무관하게 항상 부여하며, 높이 채우기를 끄려면 <code>data-m-fill="false"</code>를 지정합니다.</td></tr>
+    <tr><td><code>form</code></td><td><code>data-m-variant</code> 값에 따라 <code>moca_table_form</code>(상세) 또는 <code>moca_table_search</code>(검색)</td></tr>
+  </table>
+  <h4>컴포넌트 도판 위치</h4>
+  <p>하나의 화면에 함께 배치되는 입력 컴포넌트는 공통 도판으로 묶고, 구조·업무·시각화 컴포넌트는 대표 동작이 보이는 도판에 연결했습니다.</p>
+  <table>
+    <tr><th>컴포넌트</th><th>도판</th><th>확인할 장면</th></tr>
+    <tr><td>Layout</td><td>D9-1</td><td>Layout 골격 미리보기</td></tr>
+    <tr><td>Frame</td><td>D3-5, U2-2</td><td>Layout 칸의 자식 화면과 실행 셸</td></tr>
+    <tr><td>MDI</td><td>U2-2</td><td>여러 업무 화면 탭</td></tr>
+    <tr><td>Tab</td><td>D9-3</td><td>화면 내부 게시판 탭 전환</td></tr>
+    <tr><td>Form</td><td>D10-1</td><td>제목·검증 버튼·입력 행</td></tr>
+    <tr><td>Input</td><td>D10-2</td><td>문자·전화번호·숫자·금액 입력</td></tr>
+    <tr><td>Textarea</td><td>D10-3</td><td>여러 줄 PATH 입력</td></tr>
+    <tr><td>Selectbox</td><td>D10-4</td><td>정해진 후보 목록 펼침</td></tr>
+    <tr><td>Combobox</td><td>D10-5</td><td>검색 가능한 후보 목록 펼침</td></tr>
+    <tr><td>Radio</td><td>D10-6</td><td>단일 선택 그룹</td></tr>
+    <tr><td>CheckboxGroup</td><td>D10-7</td><td>복수 선택 그룹</td></tr>
+    <tr><td>Toggle</td><td>D10-8</td><td>ON·OFF 전환</td></tr>
+    <tr><td>Slider</td><td>D10-9</td><td>현재값과 범위 눈금</td></tr>
+    <tr><td>InputCalendar·InputMultiCalendar</td><td>D10-10</td><td>날짜·기간 입력과 달력 팝업</td></tr>
+    <tr><td>InputPop</td><td>D10-11</td><td>검색 입력과 돋보기 버튼</td></tr>
+    <tr><td>Grid</td><td>D11-1</td><td>셀 타입·툴바·행 편집</td></tr>
+    <tr><td>ButtonGroup</td><td>D11-2</td><td>Form 상태에 따른 신규·수정·삭제 버튼</td></tr>
+    <tr><td>FileUpload</td><td>D11-3</td><td>파일 선택과 드래그앤드롭</td></tr>
+    <tr><td>Calendar</td><td>D12-1</td><td>화면에 펼쳐진 날짜 선택 달력</td></tr>
+    <tr><td>ScheduleCalendar</td><td>D12-2</td><td>월간·기간 일정 표시</td></tr>
+    <tr><td>Treeview</td><td>D12-3</td><td>일반 조직 계층과 선택 상세</td></tr>
+    <tr><td>VirtualTree</td><td>D12-4</td><td>10,010개 노드의 가상 렌더링</td></tr>
+    <tr><td>Widget</td><td>D12-5</td><td>대시보드 조회·편집 상태</td></tr>
+    <tr><td>Echart</td><td>D12-6</td><td>막대·라인·누적 차트</td></tr>
+    <tr><td>Pdfviewer 등 뷰어 8종</td><td>D13</td><td>형식별 담당 뷰어와 장착 방법</td></tr>
+  </table>
+</section>
+
+<section id="d-component-structure">
+  <h3><span class="num">D9.</span>화면 구조 컴포넌트</h3>
+  <p>화면 구조 컴포넌트는 콘텐츠를 직접 입력받기보다 화면의 공간과 이동 단위를 정의합니다.
+    Layout과 Frame은 모든 업무 화면의 기반이며, Tab과 MDI는 여러 화면을 전환하는 컨테이너입니다.</p>
+
+  <h4>D9-1. Layout — 화면 골격</h4>
+  <p><code>layout</code>은 화면을 상하·좌우·중첩 구조로 나누는 필수 골격 컴포넌트입니다.
+    직접 flex 비율이나 높이를 계산하지 않고 화면의 의도를 토큰으로 선언합니다.</p>
+  <table>
+    <tr><th>속성</th><th>설명</th><th>대표 값</th></tr>
+    <tr><td><code>data-m-layout</code></td><td>방향과 칸별 크기를 지정합니다. 첫 글자 <code>v</code>는 세로, <code>h</code>는 가로입니다.</td><td><code>vfit:auto</code>, <code>h3:7</code>, <code>v200px:auto</code></td></tr>
+    <tr><td><code>data-m-layout-part</code></td><td>칸의 위치를 표시합니다. 루트는 <code>root</code>, 하위 칸은 <code>1</code>, <code>2.1</code>처럼 적습니다.</td><td><code>root</code>, <code>2.1</code></td></tr>
+    <tr><td><code>data-m-width</code></td><td>루트 Layout의 고정 폭 기준입니다. 숫자만 쓰면 px로 처리됩니다.</td><td><code>1200</code></td></tr>
+    <tr><td><code>data-m-height</code></td><td>루트 Layout의 고정 높이 기준입니다. 팝업처럼 기준 높이가 필요한 화면에 사용합니다.</td><td><code>560</code></td></tr>
+    <tr><td><code>data-m-mobileview</code></td><td>좁은 화면에서 해당 칸을 전체화면 상세 오버레이로 전환합니다.</td><td><code>pop</code></td></tr>
+    <tr><td><code>data-m-mobileheight</code></td><td>모바일 세로 배치에서 특정 칸의 높이를 px 기준으로 정합니다.</td><td><code>360</code></td></tr>
+  </table>
+  <table>
+    <tr><th>크기 토큰</th><th>동작</th></tr>
+    <tr><td>숫자</td><td>남은 공간을 숫자 비율로 나눕니다. <code>h3:7</code>은 좌우 30%:70%에 해당합니다.</td></tr>
+    <tr><td><code>숫자px</code></td><td>주축 방향으로 고정 크기를 사용합니다.</td></tr>
+    <tr><td><code>fit</code></td><td>헤더·검색영역처럼 콘텐츠 크기만큼만 차지합니다.</td></tr>
+    <tr><td><code>auto</code></td><td>고정·fit 칸을 제외한 나머지 공간을 채웁니다.</td></tr>
+    <tr><td><code>0</code></td><td>해당 칸을 접습니다. <code>setRatio()</code>와 함께 사이드 패널 토글에 사용할 수 있습니다.</td></tr>
+  </table>
+  <pre><code>&lt;div data-m-type="layout" id="lay_page"
+     data-m-layout="vfit:auto" data-m-layout-part="root"&gt;
+  &lt;div data-m-layout-part="1"&gt;검색영역&lt;/div&gt;
+  &lt;div data-m-layout-part="2" id="lay_body"
+       data-m-type="layout" data-m-layout="h4:6"&gt;
+    &lt;div data-m-layout-part="2.1"&gt;목록&lt;/div&gt;
+    &lt;div data-m-layout-part="2.2" data-m-mobileview="pop"&gt;상세&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+// 본문 Layout의 좌측 칸을 접고 우측 칸을 확장
+$p.get('lay_body').setRatio('h0:1');
+&lt;/script&gt;</code></pre>
+  <div class="warn"><b>직계 자식 규칙</b> — Layout 바로 아래 요소는 모두 <code>data-m-layout-part</code>를 가져야 합니다.
+    Grid·Form·Frame을 Layout과 형제로 두거나 칸 표시 없이 바로 넣으면 높이와 반응형 계산이 깨집니다.</div>
+
+  <h4>레이아웃 구조 확인</h4>
+  <p>루트 Layout 오른쪽 아래의 [레이아웃 구조 보기] 버튼을 누르면 현재 화면의 중첩 방향과 비율 토큰이 각 영역 위에 표시됩니다.
+    화면 골격을 확인한 뒤 같은 버튼을 다시 누르면 원래 업무 화면으로 돌아옵니다.</p>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d09-01-layout-debug.png" alt="레이아웃 구조 보기 버튼을 눌러 vfit:auto, v5:5, h3:7 등의 영역 비율을 표시한 PC 화면">
+    <figcaption><span class="fig-label">그림 D9-1.</span> 레이아웃 구조 보기는 중첩된 Layout의 방향·비율과 칸 경계를 화면 위에서 바로 확인하는 기능입니다.</figcaption>
+  </figure>
+
+  <h4>D9-2. Frame — 자식 화면 로드와 스코프 생성</h4>
+  <p><code>frame</code>은 다른 HTML 화면을 현재 화면에 포함하고, 포함된 화면마다 독립된 <code>$p</code> 스코프를 생성합니다.</p>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>id</code></td><td>부모 화면에서 Frame을 찾는 식별자입니다.</td></tr>
+    <tr><td><code>data-m-src</code></td><td>불러올 화면 HTML 경로입니다. 동적으로 바꾸어 다시 로드할 수 있습니다.</td></tr>
+    <tr><td><code>data-m-label</code></td><td>자식 화면에 전달하는 간단한 라벨입니다. 공통 제목 Frame 등에 사용합니다.</td></tr>
+    <tr><td><code>data-m-scopeid</code></td><td>엔진이 부여하는 스코프 ID입니다. 업무 화면에서 직접 선언하지 않습니다.</td></tr>
+    <tr><td><code>data-m-scopepath</code></td><td>부모부터 이어지는 스코프 경로입니다. 엔진 관리 속성입니다.</td></tr>
+    <tr><td><code>data-m-kind</code></td><td>메인·팝업·새 창 등 Frame의 용도를 나타내는 엔진 관리 표식입니다.</td></tr>
+  </table>
+  <pre><code>&lt;div data-m-type="frame" id="frm_title"
+     data-m-src="./common/title.html"
+     data-m-label="사용자 관리"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+// 자식 화면 로드 완료 후 자식 스코프의 공개 함수 호출
+var childScope = $p.get('frm_title').getScope();
+if (childScope) childScope.fn_refresh();
+&lt;/script&gt;</code></pre>
+  <p class="note"><b>초기화 순서</b> — 자식 Frame의 컴포넌트와 <code>onpageload</code>가 끝난 뒤 부모 화면의
+    <code>onpageload</code>가 실행됩니다. 따라서 부모 초기화 시 자식의 스코프와 컴포넌트를 바로 가져올 수 있습니다.</p>
+
+  <h4>D9-3. Tab — 화면 내부 패널 전환</h4>
+  <p><code>tab</code>은 하나의 업무 화면 안에서 여러 패널을 전환합니다. 선언 탭과 동적 탭을 함께 사용할 수 있습니다.</p>
+  <table>
+    <tr><th>속성·이벤트</th><th>설명</th></tr>
+    <tr><td><code>data-m-target</code></td><td>탭 버튼이 활성화할 패널 ID이며 탭 식별자로도 사용됩니다.</td></tr>
+    <tr><td><code>data-m-src</code></td><td>패널이 선택될 때 Frame 방식으로 불러올 화면 경로입니다.</td></tr>
+    <tr><td><code>data-m-closable</code></td><td><code>true</code>이면 탭에 닫기 버튼을 표시합니다.</td></tr>
+    <tr><td><code>data-m-disabled</code></td><td><code>true</code>이면 탭 전환을 막습니다.</td></tr>
+    <tr><td><code>data-m-ontabclick</code></td><td>탭 헤더를 누른 직후, 선택 확정 전에 호출합니다. <code>false</code>를 반환하면 전환을 취소할 수 있습니다.</td></tr>
+    <tr><td><code>data-m-ontabchange</code></td><td>클릭 또는 API 호출로 활성 탭이 바뀐 뒤 호출합니다.</td></tr>
+  </table>
+  <table>
+    <tr><th>메서드</th><th>설명</th></tr>
+    <tr><td><code>selectTab(indexOrId)</code></td><td>인덱스 또는 탭 ID로 활성 탭을 변경합니다.</td></tr>
+    <tr><td><code>addTab(option)</code></td><td><code>id</code>, <code>text</code>, <code>src</code>, <code>param</code>, <code>closable</code>, <code>select</code> 등을 지정하여 탭을 추가합니다.</td></tr>
+    <tr><td><code>removeTab(indexOrId)</code></td><td>지정 탭을 제거합니다. 생략하면 현재 탭을 제거합니다.</td></tr>
+    <tr><td><code>reloadTab(indexOrId)</code></td><td>탭에 로드된 화면을 같은 경로와 파라미터로 다시 불러옵니다.</td></tr>
+    <tr><td><code>getSelectedIndex()</code>, <code>getTabId()</code></td><td>선택된 인덱스와 탭 ID를 조회합니다.</td></tr>
+    <tr><td><code>getTabCount()</code>, <code>getTabIds()</code></td><td>탭 개수와 전체 ID 목록을 조회합니다.</td></tr>
+    <tr><td><code>getTabTitle()</code>, <code>setTabTitle()</code></td><td>탭 제목을 읽거나 변경합니다.</td></tr>
+    <tr><td><code>setTabDisabled(id, bool)</code>, <code>isTabDisabled()</code></td><td>탭 잠금 상태를 설정하거나 확인합니다.</td></tr>
+  </table>
+  <pre><code>var tab = $p.get('tab_detail');
+
+tab.addTab({
+  id: 'tabHistory',
+  text: '변경이력',
+  src: './history.html',
+  closable: true,
+  select: true
+});
+
+tab.setTabDisabled('tabHistory', true);
+tab.setTabTitle('tabHistory', '변경이력(12)');</code></pre>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d09-03-tab.png" alt="게시판 탭 두 개와 선택된 탭의 목록·상세 화면">
+    <figcaption><span class="fig-label">그림 D9-3.</span> Tab은 한 업무 화면 안에서 패널을 전환하고 선택된 탭의 목록·상세 상태를 유지합니다.</figcaption>
+  </figure>
+
+  <h4>D9-4. MDI — 애플리케이션 업무 탭</h4>
+  <p><code>mdi</code>는 애플리케이션 전체의 업무 화면 탭을 관리하는 셸 전용 컴포넌트입니다.
+    일반 업무 화면 안에서는 직접 만들기보다 이미 구성된 MDI의 공개 메서드를 사용합니다.</p>
+  <table>
+    <tr><th>메서드</th><th>설명</th></tr>
+    <tr><td><code>openTab(url, param)</code></td><td>업무 화면을 열고, 이미 같은 화면이 열려 있으면 해당 탭을 활성화합니다.</td></tr>
+    <tr><td><code>closeTab(tabId)</code></td><td>지정한 업무 탭을 닫습니다.</td></tr>
+    <tr><td><code>getActiveTab()</code></td><td>현재 활성 탭의 정보를 반환합니다.</td></tr>
+  </table>
+</section>
+
+<section id="d-component-input">
+  <h3><span class="num">D10.</span>폼·입력 컴포넌트</h3>
+  <p>입력 컴포넌트는 값의 종류와 선택 방식에 맞게 고릅니다. Form의 <code>data-m-ref</code> 매핑을 사용하면
+    한 행의 데이터를 필드에 일괄 설정하고 수정값을 Grid와 자동으로 동기화할 수 있습니다.</p>
+
+  <h4>D10-1. Form — 입력영역·상태·검증</h4>
+  <table>
+    <tr><th>주요 속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-label</code>, <code>data-m-sublabel</code></td><td>폼 제목과 보조 제목을 표시합니다.</td></tr>
+    <tr><td><code>data-m-addition</code></td><td>타이틀바 좌우에 추가할 버튼·라벨을 JSON 배열로 정의합니다.</td></tr>
+    <tr><td><code>data-m-readonly</code></td><td>내부 입력 컴포넌트를 일괄 읽기 전용으로 시작합니다.</td></tr>
+    <tr><td><code>data-m-status</code></td><td><code>R</code>(조회), <code>U</code>(수정), <code>C</code>(신규) 상태를 나타냅니다.</td></tr>
+    <tr><td><code>data-m-refgrid</code></td><td>연결할 Grid ID 또는 표현식입니다. 행 선택→폼 채움, 폼 변경→선택행 반영을 자동 처리합니다.</td></tr>
+    <tr><td><code>data-m-variant</code></td><td>폼 변형을 지정합니다. <code>form</code>은 상세 입력용, <code>search</code>는 조회조건용 모양입니다.</td></tr>
+    <tr><td><code>data-m-toolbarfold</code></td><td><code>true</code>이면 폼 접기·펼치기 버튼을 표시합니다.</td></tr>
+    <tr><td><code>data-m-showrowselection</code></td><td>폼 행 클릭 선택을 사용할지 지정합니다.</td></tr>
+    <tr><td><code>data-m-oncellclick</code>, <code>data-m-onfoldclick</code></td><td>행·셀 클릭과 접기 상태 변경 이벤트입니다.</td></tr>
+  </table>
+  <table>
+    <tr><th>메서드</th><th>설명</th></tr>
+    <tr><td><code>setRowJSON(row)</code></td><td>행 데이터를 내부의 <code>data-m-ref</code> 필드에 일괄 설정합니다.</td></tr>
+    <tr><td><code>setStatus(status)</code>, <code>getStatus()</code></td><td>R/U/C 상태를 설정·조회합니다.</td></tr>
+    <tr><td><code>setReadOnly(bool)</code></td><td>내부 입력 컴포넌트를 한 번에 잠그거나 해제합니다.</td></tr>
+    <tr><td><code>validate()</code></td><td><code>data-m-required="true"</code>인 필드를 검사하고 실패 위치로 포커스를 이동합니다.</td></tr>
+    <tr><td><code>reset()</code></td><td>폼 값을 초기 상태로 비웁니다.</td></tr>
+    <tr><td><code>getFormObj(id)</code>, <code>setFormValue(id, value)</code></td><td>폼 내부 컴포넌트를 찾거나 값을 지정합니다.</td></tr>
+  </table>
+  <pre><code>&lt;div data-m-type="form" id="fom_detail"
+     data-m-variant="form"
+     data-m-refgrid="grd_main"
+     data-m-readonly="true"&gt;
+  &lt;div data-m-type="input" id="ipt_name"
+       data-m-ref="NAME"
+       data-m-required="true"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+  <h4>D10-2. Input — 한 줄 입력</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-value</code></td><td>초기 입력값입니다.</td></tr>
+    <tr><td><code>data-m-inputtype</code></td><td><code>password</code>를 지정하면 입력 문자를 가립니다.</td></tr>
+    <tr><td><code>data-m-required</code></td><td>Form·Grid 검증 시 필수 입력으로 판정합니다.</td></tr>
+    <tr><td><code>data-m-readonly</code>, <code>data-m-innerdisabled</code></td><td>읽기 전용 또는 비활성 상태를 지정합니다.</td></tr>
+    <tr><td><code>data-m-keymask</code></td><td>숫자·금액·실수·전화번호·대문자·소문자 등 입력 가능한 문자를 제어합니다.</td></tr>
+    <tr><td><code>data-m-displayfunction</code></td><td>원본값을 바꾸지 않고 콤마·전화번호·백분율 등 표시만 가공합니다.</td></tr>
+    <tr><td><code>data-m-displayfunctionapply</code></td><td><code>realtime</code>이면 입력 중에도 표시함수를 적용합니다.</td></tr>
+    <tr><td><code>data-m-maxlength</code>, <code>data-m-placeholder</code></td><td>최대 길이와 안내 문구를 지정합니다.</td></tr>
+    <tr><td><code>data-m-ref</code></td><td>Form의 행 데이터와 연결할 필드명입니다.</td></tr>
+    <tr><td><code>data-m-inneronblur</code>, <code>data-m-callfunction</code></td><td>포커스 이탈 또는 사용자 정의 호출 이벤트입니다.</td></tr>
+  </table>
+  <table>
+    <tr><th>메서드</th><th>반환·동작</th></tr>
+    <tr><td><code>getValue()</code></td><td>표시 가공 전 원본값을 반환합니다.</td></tr>
+    <tr><td><code>getDisplayValue()</code></td><td>화면에 표시된 가공값을 반환합니다.</td></tr>
+    <tr><td><code>setValue(value)</code></td><td>원본값을 저장하고 표시함수를 적용합니다.</td></tr>
+    <tr><td><code>setReadOnly(bool)</code></td><td>읽기 전용 상태를 변경합니다.</td></tr>
+  </table>
+  <pre><code>&lt;div data-m-type="input" id="ipt_amount"
+     data-m-keymask="onlyNumber"
+     data-m-displayfunction="moca.$g.comma"
+     data-m-required="true" data-m-maxlength="12"&gt;&lt;/div&gt;</code></pre>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d10-02-input.png" alt="Form 화면에 배치된 문자·전화번호·숫자·금액 Input 입력 영역">
+    <figcaption><span class="fig-label">그림 D10-2.</span> Input은 문자·전화번호·숫자·금액 등 한 줄 업무값을 형식에 맞게 입력합니다.</figcaption>
+  </figure>
+
+  <h4>D10-3. Textarea — 여러 줄 입력</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-value</code></td><td>초기 본문입니다.</td></tr>
+    <tr><td><code>data-m-readonly</code>, <code>data-m-innerdisabled</code></td><td>읽기 전용·비활성 상태입니다.</td></tr>
+    <tr><td><code>data-m-placeholder</code>, <code>data-m-maxlength</code>, <code>data-m-rows</code></td><td>안내 문구, 길이와 표시 행 수를 지정합니다.</td></tr>
+    <tr><td><code>data-m-ref</code></td><td>Form 데이터 필드와 연결합니다.</td></tr>
+    <tr><td><code>data-m-rendertype</code></td><td>textarea 또는 div 방식 등 렌더 유형을 지정합니다.</td></tr>
+    <tr><td><code>data-m-inneronblur</code></td><td>포커스를 잃을 때 호출할 함수입니다.</td></tr>
+  </table>
+  <p><code>getValue()</code>, <code>setValue()</code>, <code>setReadOnly()</code>로 값을 관리합니다.</p>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d10-03-textarea.png" alt="선택 컴포넌트 화면에 배치된 Textarea 입력 영역">
+    <figcaption><span class="fig-label">그림 D10-3.</span> Textarea는 여러 줄 본문을 입력하고 읽기 전용·길이·행 수를 설정할 수 있습니다.</figcaption>
+  </figure>
+
+  <h4>D10-4. Selectbox — 정해진 목록 선택</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-itemset</code></td><td>목록 JSON 배열입니다. 기본 코드·라벨 키는 <code>cd</code>와 <code>nm</code>입니다.</td></tr>
+    <tr><td><code>data-m-cdkey</code>, <code>data-m-nmkey</code></td><td>목록에서 코드와 표시명을 읽을 필드명을 바꿉니다.</td></tr>
+    <tr><td><code>data-m-codeopt</code></td><td>‘전체’·‘선택’ 같은 앞쪽 기본 옵션을 지정합니다.</td></tr>
+    <tr><td><code>data-m-displayformat</code></td><td><code>[value]</code>와 <code>[label]</code> 토큰으로 표시형식을 정의합니다.</td></tr>
+    <tr><td><code>data-m-parentcomp</code>, <code>data-m-parentkey</code></td><td>부모 선택값에 따라 목록을 필터링하는 연동 Selectbox를 구성합니다.</td></tr>
+    <tr><td><code>data-m-defaultvalue</code></td><td>초기 기본 선택값입니다.</td></tr>
+    <tr><td><code>data-m-readonly</code>, <code>data-m-disabled</code></td><td>읽기 전용·비활성 상태입니다.</td></tr>
+    <tr><td><code>data-m-onchange</code></td><td>사용자가 선택을 바꾼 뒤 호출할 함수입니다.</td></tr>
+  </table>
+  <table>
+    <tr><th>메서드</th><th>설명</th></tr>
+    <tr><td><code>getValue()</code>, <code>getLabel()</code></td><td>선택 코드와 표시 라벨을 반환합니다.</td></tr>
+    <tr><td><code>setValue(value)</code></td><td>코드값으로 선택을 변경합니다.</td></tr>
+    <tr><td><code>getList()</code></td><td>추가 옵션을 제외한 원본 목록을 반환합니다.</td></tr>
+    <tr><td><code>draw(options)</code></td><td>목록·키·부모 연동 설정을 합쳐 다시 렌더링합니다.</td></tr>
+    <tr><td><code>setReadOnly(bool)</code></td><td>잠금 상태를 변경합니다.</td></tr>
+  </table>
+  <pre><code>&lt;div data-m-type="selectbox" id="cmb_useYn"
+     data-m-itemset='[{"cd":"Y","nm":"사용"},{"cd":"N","nm":"미사용"}]'
+     data-m-defaultvalue="Y"
+     data-m-onchange="$p.fn_useChanged"&gt;&lt;/div&gt;</code></pre>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d10-04-selectbox-open.png" alt="PC 화면의 Selectbox 컴포넌트에서 후보 항목 목록을 펼친 화면">
+    <figcaption><span class="fig-label">그림 D10-4.</span> Selectbox는 선택 필드 아래로 정해진 후보를 펼쳐 한 항목을 선택합니다.</figcaption>
+  </figure>
+
+  <h4>D10-5. Combobox — 검색 가능한 목록 선택</h4>
+  <p>후보가 많아 사용자가 글자를 입력해 좁혀야 할 때 사용합니다. 기본 목록 키와 부모 연동 규칙은 Selectbox와 같습니다.</p>
+  <table>
+    <tr><th>주요 속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-itemset</code></td><td>검색 대상 목록입니다.</td></tr>
+    <tr><td><code>data-m-cdkey</code>, <code>data-m-nmkey</code></td><td>코드·라벨 필드명입니다.</td></tr>
+    <tr><td><code>data-m-value</code>, <code>data-m-text</code></td><td>현재 선택 코드와 표시 텍스트입니다.</td></tr>
+    <tr><td><code>data-m-parentcomp</code>, <code>data-m-parentkey</code></td><td>부모 컴포넌트 값에 따른 목록 필터입니다.</td></tr>
+    <tr><td><code>data-m-readonly</code></td><td>입력·선택을 잠급니다.</td></tr>
+    <tr><td><code>data-m-inneronchange</code></td><td>선택 변경 후 추가로 실행할 함수입니다.</td></tr>
+  </table>
+  <p><code>getValue()</code>, <code>getLabel()</code>, <code>getList()</code>, <code>setValue()</code>,
+    <code>setReadOnly()</code>, <code>draw()</code>, <code>setList()</code>를 제공합니다.</p>
+  <div class="warn"><b>Selectbox와의 차이</b> — Combobox의 <code>draw()</code>에는 <code>chooseOption</code>을 전달하지 않습니다.
+    ‘선택’ 항목이 필요하면 데이터 목록에 명시적으로 포함합니다.</div>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-u07-03-combobox-open.png" alt="Combobox의 검색 입력과 후보 목록을 펼친 확대 화면">
+    <figcaption><span class="fig-label">그림 D10-5.</span> Combobox는 입력값으로 후보를 좁히면서 목록에서 선택합니다.</figcaption>
+  </figure>
+
+  <h4>D10-6. Radio — 단일 선택</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-itemset</code></td><td>화면에 펼쳐서 표시할 라디오 항목 배열입니다.</td></tr>
+    <tr><td><code>data-m-disabled</code></td><td>전체 항목을 비활성화합니다.</td></tr>
+    <tr><td><code>data-m-inneronclick</code></td><td>항목 선택 시 호출할 함수입니다.</td></tr>
+  </table>
+  <p><code>getValue()</code>, <code>getLabel()</code>, <code>setValue()</code>, <code>setReadOnly()</code>,
+    <code>redraw()</code>를 제공합니다.</p>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d10-06-radio.png" alt="선택 컴포넌트 화면에 배치된 Radio 단일 선택 영역">
+    <figcaption><span class="fig-label">그림 D10-6.</span> Radio는 펼쳐진 항목 가운데 하나의 값을 선택합니다.</figcaption>
+  </figure>
+
+  <h4>D10-7. CheckboxGroup — 복수·독립 선택</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-checktype</code></td><td><code>checkbox</code>는 단일, <code>checkboxGroup</code>은 다중 선택입니다.</td></tr>
+    <tr><td><code>data-m-label</code></td><td>단일 체크박스의 라벨입니다.</td></tr>
+    <tr><td><code>data-m-itemset</code></td><td>그룹 항목 배열입니다. 각 항목에 label·value·checked·onclick·disabled를 지정할 수 있습니다.</td></tr>
+    <tr><td><code>data-m-direction</code></td><td><code>vertical</code>이면 항목을 세로로 배치합니다.</td></tr>
+    <tr><td><code>data-m-disabled</code></td><td>전체 선택을 비활성화합니다.</td></tr>
+  </table>
+  <p><code>getValue()</code>는 단일형이면 boolean, 그룹형이면 선택된 값의 배열을 반환합니다.
+    <code>setValue()</code>, <code>setReadOnly()</code>, <code>redraw()</code>도 제공합니다.</p>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d10-07-checkbox-group.png" alt="선택 컴포넌트 화면에 배치된 CheckboxGroup 복수 선택 영역">
+    <figcaption><span class="fig-label">그림 D10-7.</span> CheckboxGroup은 여러 항목을 독립적으로 선택합니다.</figcaption>
+  </figure>
+
+  <h4>D10-8. Toggle — 두 상태 전환</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-label</code></td><td>토글 옆에 표시할 라벨입니다.</td></tr>
+    <tr><td><code>data-m-onoff</code></td><td>초기 상태입니다. <code>on</code> 또는 <code>off</code>를 사용합니다.</td></tr>
+    <tr><td><code>data-m-truevalue</code>, <code>data-m-falsevalue</code></td><td>ON·OFF일 때 <code>getValue()</code>가 반환할 업무값입니다.</td></tr>
+    <tr><td><code>data-m-readonly</code></td><td>사용자 조작을 막습니다.</td></tr>
+    <tr><td><code>data-m-onchange</code></td><td>클릭으로 상태가 바뀐 뒤 <code>fn(comp, onoff)</code> 형태로 호출됩니다.</td></tr>
+  </table>
+  <p><code>isOn()</code>, <code>getValue()</code>, <code>setValue()</code>, <code>setReadOnly()</code>를 제공합니다.</p>
+  <pre><code>&lt;div data-m-type="toggle" id="tog_use"
+     data-m-label="사용"
+     data-m-truevalue="Y" data-m-falsevalue="N"
+     data-m-onchange="$p.fn_toggleChanged"&gt;&lt;/div&gt;</code></pre>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d10-08-toggle.png" alt="선택 컴포넌트 화면에 배치된 Toggle 상태 전환 영역">
+    <figcaption><span class="fig-label">그림 D10-8.</span> Toggle은 ON·OFF 두 상태를 직관적으로 전환합니다.</figcaption>
+  </figure>
+
+  <h4>D10-9. Slider — 범위값 선택</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-min</code>, <code>data-m-max</code></td><td>선택 가능한 최솟값과 최댓값입니다.</td></tr>
+    <tr><td><code>data-m-step</code></td><td>키보드·드래그 조작 시 증감 단위입니다.</td></tr>
+    <tr><td><code>data-m-value</code></td><td>초기값이며 조작 시 현재값으로 갱신됩니다.</td></tr>
+    <tr><td><code>data-m-unit</code></td><td>값과 눈금에 표시할 단위입니다.</td></tr>
+    <tr><td><code>data-m-showvalue</code>, <code>data-m-showscale</code></td><td>현재값과 양끝 눈금 표시 여부입니다.</td></tr>
+    <tr><td><code>aria-label</code></td><td>화면 라벨이 없을 때 제공해야 하는 접근성 이름입니다.</td></tr>
+    <tr><td><code>data-m-oninput</code>, <code>data-m-onchange</code></td><td>조작 중과 값 확정 시 호출할 이벤트입니다.</td></tr>
+  </table>
+  <p><code>getValue()</code>, <code>setValue()</code>, <code>setReadOnly()</code>를 제공합니다.</p>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d10-09-slider.png" alt="선택 컴포넌트 화면에 배치된 Slider 범위값 선택 영역">
+    <figcaption><span class="fig-label">그림 D10-9.</span> Slider는 정해진 범위 안에서 현재값을 드래그하거나 키보드로 조정합니다.</figcaption>
+  </figure>
+
+  <h4>D10-10. InputCalendar·InputMultiCalendar — 날짜·기간 입력</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-type</code></td><td><code>inputCalendar</code>는 단일 날짜, <code>inputMultiCalendar</code>는 시작일~종료일입니다.</td></tr>
+    <tr><td><code>data-m-datetype</code></td><td>일·월·연·일시 등 선택 단위와 값 자릿수를 정합니다.</td></tr>
+    <tr><td><code>data-m-displayformat</code></td><td><code>#</code> 자리표시자를 사용해 날짜 표시형식을 지정합니다.</td></tr>
+    <tr><td><code>data-m-defaultvalue</code></td><td>초기 날짜값입니다.</td></tr>
+    <tr><td><code>data-m-datemin</code>, <code>data-m-datemax</code></td><td>달력과 직접입력 모두에 적용되는 선택 가능 범위입니다.</td></tr>
+    <tr><td><code>data-m-showradiooption</code>, <code>data-m-selecteritem</code></td><td>오늘·당월 같은 기간 빠른선택 옵션을 구성합니다.</td></tr>
+    <tr><td><code>data-m-maxtermbyday</code>, <code>data-m-maxtermbymonth</code>, <code>data-m-maxtermbyyear</code></td><td>기간 선택의 최대 길이를 제한합니다.</td></tr>
+    <tr><td><code>data-m-ondateselected</code></td><td>날짜 선택이 확정되면 호출됩니다.</td></tr>
+  </table>
+  <table>
+    <tr><th>메서드</th><th>설명</th></tr>
+    <tr><td><code>getValue()</code>, <code>setValue(value)</code></td><td>단일 날짜값을 숫자 문자열로 읽고 설정합니다.</td></tr>
+    <tr><td><code>setFrom(value)</code>, <code>setTo(value)</code></td><td>기간의 시작일과 종료일을 설정합니다.</td></tr>
+    <tr><td><code>setMultiCalendar({from,to})</code></td><td>기간을 한 번에 초기화합니다.</td></tr>
+    <tr><td><code>setReadOnly(bool)</code></td><td>입력과 달력 선택을 잠급니다.</td></tr>
+  </table>
+  <pre><code>&lt;div data-m-type="inputCalendar" id="cal_workDt"
+     data-m-datetype="yyyyMMdd"
+     data-m-displayformat="####-##-##"
+     data-m-datemin="20260101" data-m-datemax="20261231"&gt;&lt;/div&gt;</code></pre>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d10-10-calendar-inputs.png" alt="InputMultiCalendar 달력 아이콘을 눌러 시작일과 종료일 달력이 좌우로 펼쳐진 PC 기간선택 화면">
+    <figcaption><span class="fig-label">그림 D10-10A.</span> PC에서는 기간 입력의 달력 아이콘을 누르면 시작일(From)과 종료일(To) 달력이 좌우로 펼쳐져 범위를 한 번에 선택할 수 있습니다.</figcaption>
+  </figure>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-u12-02-input-calendar.png" alt="InputCalendar 입력 필드와 달력 팝업을 함께 보여주는 확대 화면">
+    <figcaption><span class="fig-label">그림 D10-10B.</span> 달력 버튼을 누르면 현재 값과 선택 가능한 날짜를 팝업에서 확인할 수 있습니다.</figcaption>
+  </figure>
+
+  <h4>D10-11. InputPop — 팝업 검색 입력</h4>
+  <table>
+    <tr><th>속성·이벤트</th><th>설명</th></tr>
+    <tr><td><code>data-m-value</code></td><td>초기 표시값입니다.</td></tr>
+    <tr><td><code>data-m-placeholder</code>, <code>data-m-maxlength</code></td><td>안내 문구와 최대 길이입니다.</td></tr>
+    <tr><td><code>data-m-ref</code></td><td>Form 데이터 필드와 연결합니다.</td></tr>
+    <tr><td><code>data-m-readonly</code></td><td>직접입력과 팝업 호출을 잠급니다.</td></tr>
+    <tr><td><code>data-m-onclick</code></td><td>돋보기나 Enter 입력 시 <code>fn(comp)</code> 형태로 호출됩니다.</td></tr>
+  </table>
+  <p><code>openPop(option)</code>, <code>getValue()</code>, <code>setValue()</code>, <code>setReadOnly()</code>를 제공합니다.</p>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d10-11-input-pop.png" alt="선택 컴포넌트 화면에 배치된 InputPop 검색 입력 영역">
+    <figcaption><span class="fig-label">그림 D10-11.</span> InputPop은 입력값과 팝업 호출 버튼을 함께 제공합니다.</figcaption>
+  </figure>
+
+  <h4 id="d-component-ckeditor">D10-12. Ckeditor — 리치 텍스트(HTML) 본문</h4>
+  <p>게시글·공지·메일 본문처럼 글꼴·표·이미지가 들어가는 본문은 <code>data-m-type="ckeditor"</code>로 넣습니다.
+    CKEditor 4를 감싼 컴포넌트이므로 화면에 <code>&lt;script&gt;</code> 태그를 넣지 않습니다 — 화면에 선언이 있으면 MOCA가 필요할 때 불러옵니다.
+    값은 HTML 문자열로 주고받습니다.</p>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>id</code></td><td>컴포넌트 이름입니다. 접두사는 <code>edt_</code>를 씁니다(예: <code>edt_body</code>). 같은 화면이 탭·MDI에 여러 번 열려도 내부 에디터 ID는 MOCA가 화면별로 구분합니다.</td></tr>
+    <tr><td><code>data-m-readonly</code></td><td><code>"true"</code>이면 잠긴 상태로 시작합니다.</td></tr>
+    <tr><td><code>data-m-toolbar</code></td><td>툴바 구성을 고정합니다. 지정하지 않으면 PC는 <code>Default</code>, 모바일은 <code>Mobile</code>(짧은 툴바)을 자동으로 고릅니다.
+      <code>View</code>는 <b>보기 전용</b>입니다 — 툴바·하단 경로 없이 항상 읽기 전용으로, 받은 메일·게시글처럼 남이 쓴 HTML을 보여 줄 때 씁니다(아래 4).</td></tr>
+    <tr><td><code>data-m-fill</code></td><td>남은 높이 채우기입니다. 기본은 채우고, 내용 높이만 쓰려면 <code>"false"</code>를 줍니다.</td></tr>
+  </table>
+  <table>
+    <tr><th>메서드</th><th>설명</th></tr>
+    <tr><td><code>getValue()</code> · <code>setValue(html)</code></td><td>본문 HTML을 읽고 씁니다. 에디터가 준비되기 전에 넣은 값은 보관했다가 준비되는 순간 반영합니다.</td></tr>
+    <tr><td><code>setReadOnly(bool)</code></td><td>읽기 전용을 전환합니다.</td></tr>
+    <tr><td><code>getEditor(fn)</code> · <code>onReady(fn)</code></td><td>에디터가 준비되면 CKEditor 인스턴스를 넘겨 줍니다. 아직 만들어지지 않았으면 이 호출이 에디터를 만듭니다.</td></tr>
+    <tr><td><code>getEditorObj()</code></td><td>이미 만들어진 인스턴스를 바로 돌려줍니다(없으면 <code>null</code>).</td></tr>
+  </table>
+
+  <p><b>1) 넣는 자리 — 상세 폼의 한 행.</b> 에디터는 상세 폼(<code>data-m-variant="form"</code>)의 <code>td</code>에 넣고 <b>폭과 높이를 적지 않습니다</b>(<code>style="width:…; height:…"</code> 없이).
+    에디터는 칸의 <b>가로를 끝까지</b> 채우고, 상세 폼은 칸의 남는 높이를 스스로 채우면서 에디터·Textarea가 든 행에 그 높이를 줍니다.
+    그래서 창 크기가 바뀌거나 모바일로 넘어가도 에디터가 카드에 맞춰 가로·세로로 늘고 줄어듭니다.</p>
+  <pre><code>&lt;div data-m-type="form" data-m-variant="form" id="fom_detail" data-m-label="게시글"&gt;
+  &lt;div data-m-body="tbody"&gt;
+    &lt;div data-m-row="tr"&gt;
+      &lt;div data-m-cell="th"&gt;제목&lt;/div&gt;
+      &lt;div data-m-cell="td"&gt;&lt;div data-m-type="input" id="ipt_title" data-m-ref="TITLE"&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div data-m-row="tr"&gt;
+      &lt;div data-m-cell="th"&gt;내용&lt;/div&gt;
+      &lt;div data-m-cell="td"&gt;&lt;div data-m-type="ckeditor" id="edt_body"&gt;&lt;/div&gt;&lt;/div&gt;   &lt;!-- 높이 없음 — 이 행이 늘어난다 --&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+  <p>에디터가 아닌 다른 행을 늘리고 싶을 때만 폼에 <code>class="flex"</code>, 늘릴 행에 <code>class="flex-grow1"</code>을 줍니다.
+    화면 전체는 레이아웃 컴포넌트로 짜고, 에디터 폼이 든 칸은 <code>auto</code>(남는 높이)로 둡니다 — 예: <code>data-m-layout="vfit:auto"</code>의 두 번째 칸, 좌우 분할이면 <code>h5:5</code>의 한쪽.</p>
+
+  <p><b>2) 값 다루기.</b> 조회한 본문은 <code>setValue(html)</code>, 저장할 본문은 <code>getValue()</code>로 받습니다.
+    본문은 다른 필드와 달리 <code>data-m-ref</code>로 묶지 않고 저장 직전에 따로 읽어 요청에 싣습니다.</p>
+  <pre><code>$p.onpageload = function () {
+  $p.edt = $p.get('edt_body');
+  $p.edt.getEditor();                       // 빈 본문으로 시작하는 화면이면 에디터를 바로 만든다
+};
+$p.fn_save = function () {
+  var _row = $p.get('fom_detail').getRowJSON();
+  _row.CONTENT = $p.edt.getValue();         // 본문 HTML
+  // … 저장 요청
+};</code></pre>
+
+  <div class="note"><b>에디터 오른쪽이 비어 보일 때</b> — 에디터를 폼 <code>td</code>나 한 줄(<code>.moca_row</code>) 바로 안에 두었는지 확인합니다.
+    그 자리에서는 MOCA가 에디터를 칸 폭 전체로 늘립니다. 에디터를 다른 <code>div</code>로 한 겹 더 감싸면 그 <code>div</code>가 툴바 폭만큼만 차지해
+    넓은 화면에서 오른쪽이 빈칸으로 남습니다 — 감싸지 말고 <code>td</code>에 바로 둡니다. 화면이 폭을 <code>px</code>로 고정해도 같은 일이 생깁니다.</div>
+
+  <div class="note"><b>에디터가 뜨지 않고 작은 입력칸만 보일 때</b> — Ckeditor는 필요할 때 만들어집니다. 값이 있는 <code>setValue()</code>나 <code>getEditor()</code>가 불릴 때 생성되므로,
+    <b>새 글 쓰기처럼 빈 본문으로 시작하는 화면</b>은 <code>onpageload</code>에서 <code>getEditor()</code>를 한 번 불러 에디터를 띄웁니다(빈 값의 <code>setValue('')</code>로는 만들어지지 않습니다).
+    또 에디터는 <b>화면에 보일 때</b> 만들어집니다 — 닫힌 모바일 상세창이나 뒤쪽 탭 안에 있으면 그 칸이 열리는 순간 생성되고, 그사이 넣은 값은 그대로 반영됩니다.</div>
+
+  <p><b>3) 기본 본문·서명.</b> 본문을 미리 채우려면 화면이 열릴 때 <code>setValue()</code>로 넣습니다(예: 빈 줄 + 서명 이미지).
+    메일처럼 <b>밖으로 보내는 HTML</b>에 이미지를 넣을 때는 받는 쪽이 인터넷에서 읽을 수 있도록 <code>https://</code>로 시작하는 절대주소를 쓰고,
+    메일 프로그램은 스타일시트를 읽지 않으므로 크기는 <code>&lt;img width="360" style="max-width:100%"&gt;</code>처럼 태그에 직접 적습니다.</p>
+
+  <p><b>4) 보기 전용(<code>data-m-toolbar="View"</code>).</b> 남이 쓴 HTML(받은 메일, 외부에서 온 본문)은 편집하지 않는 에디터로 보여 줍니다.
+    에디터는 자기 iframe 안에 본문을 그리므로 <b>본문의 스타일이 화면을 흔들지 않고</b>, 화면의 스타일도 본문을 흔들지 않습니다.
+    넣기 전에 <code>moca.$g.sanitizeHtml(html)</code>로 실행되는 것(script·이벤트 속성)을 걷어낸 뒤 <code>setValue()</code>합니다.
+    보기 전용 에디터는 폼 <code>td</code>가 아니라 <b>레이아웃 칸에 바로</b> 두어도 칸의 가로·세로를 채웁니다 — 팝업에서 머리 정보(폼) 아래 본문 칸을 <code>auto</code>로 두면 본문이 남는 높이를 가져갑니다.</p>
+  <pre><code>&lt;div data-m-type="layout" data-m-layout="vfit:auto:fit" data-m-layout-part="root" data-m-height="680"&gt;
+  &lt;div data-m-layout-part="1"&gt; … 보낸 사람·날짜 보기 폼 … &lt;/div&gt;
+  &lt;div data-m-layout-part="2"&gt;&lt;div data-m-type="ckeditor" id="edt_view" data-m-toolbar="View"&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div data-m-layout-part="3" class="bd_modal_btns pop_btn_area"&gt; … [삭제] [목록] … &lt;/div&gt;
+&lt;/div&gt;
+$p.get('edt_view').setValue(moca.$g.sanitizeHtml(mailHtml));</code></pre>
+
+  <p><b>5) 테마·모바일.</b> 다크·라이트·고대비 테마 색은 MOCA가 에디터 안쪽까지 맞추므로 화면이 색을 정하지 않습니다.
+    좁은 화면에서는 툴바가 짧은 구성으로 바뀌고, 폼이 세로로 쌓이면서 에디터 행이 남는 높이를 계속 채웁니다.</p>
+</section>
+
+<section id="d-component-work">
+  <h3><span class="num">D11.</span>업무 처리 컴포넌트</h3>
+  <p>Grid, ButtonGroup, FileUpload, FloatingButton은 조회·편집·저장 중심의 업무 화면을 구성합니다.
+    이 가운데 Grid는 속성이 가장 많으므로 그리드 전체, 헤더, 데이터 셀로 나누어 이해하는 것이 좋습니다.</p>
+
+  <h4>D11-1. Grid — 선언 구조</h4>
+  <pre><code>&lt;div data-m-type="grid" id="grd_main"
+     data-m-label="사용자 목록"
+     data-m-rownum="true"
+     data-m-rowstatus="true"
+     data-m-delcheck="true"
+     data-m-toolbarbtnpc='{"addrow":"true","delrow":"true","exdn":"true","full":"true"}'
+     data-m-onrowselected="$p.fn_rowSelected"&gt;
+  &lt;div data-m-body="tbody"&gt;
+    &lt;div data-m-row="tr"&gt;
+      &lt;div data-m-cell="th" data-m-sortable="true"&gt;이름&lt;/div&gt;
+      &lt;div data-m-cell="th" data-m-filterable="true"&gt;상태&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div data-m-row="tr"&gt;
+      &lt;div data-m-cell="td" id="NAME"
+           data-m-celltype="input"
+           data-m-required="true"
+           data-m-maxlength="50"&gt;&lt;/div&gt;
+      &lt;div data-m-cell="td" id="USE_YN"
+           data-m-celltype="selectbox"
+           data-m-itemset='[{"code":"Y","codeNm":"사용"},{"code":"N","codeNm":"미사용"}]'&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d11-01-grid.png" alt="Checkbox, Radio, Selectbox, Combobox와 입력 셀이 포함된 편집 Grid">
+    <figcaption><span class="fig-label">그림 D11-1.</span> Grid는 셀 타입, 행 상태, 정렬·필터와 공통 툴바를 하나의 목록·편집 컴포넌트로 제공합니다.</figcaption>
+  </figure>
+
+  <h4>Grid 전체 속성</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-label</code>, <code>data-m-sublabel</code></td><td>그리드 제목과 보조 제목입니다.</td></tr>
+    <tr><td><code>data-m-defaultcellheight</code></td><td>기본 행 높이 기준입니다.</td></tr>
+    <tr><td><code>data-m-rowselectedcolor</code></td><td>선택행 색상을 화면별로 지정할 때 사용합니다.</td></tr>
+    <tr><td><code>data-m-rownum</code></td><td>순번 컬럼을 자동 생성합니다.</td></tr>
+    <tr><td><code>data-m-rowstatus</code></td><td>C/U/D 행상태 컬럼을 자동 생성합니다.</td></tr>
+    <tr><td><code>data-m-delcheck</code></td><td>삭제선택 컬럼과 헤더 전체선택을 자동 생성합니다.</td></tr>
+    <tr><td><code>data-m-autoselectfirst</code></td><td>데스크톱에서 조회 후 첫 행을 자동 선택합니다.</td></tr>
+    <tr><td><code>data-m-editguard</code></td><td>편집 중 다른 행으로 이동할 때 변경 유실 확인을 표시합니다.</td></tr>
+    <tr><td><code>data-m-editguardtarget</code></td><td>마스터 행 이동 시 변경 여부를 감시할 상세 Grid를 지정합니다.</td></tr>
+    <tr><td><code>data-m-editguardmsg</code></td><td>편집 유실 확인 메시지를 바꿉니다.</td></tr>
+    <tr><td><code>data-m-paging</code></td><td>번호 목록 등 페이징 옵션을 JSON으로 지정합니다.</td></tr>
+    <tr><td><code>data-m-onscrollend</code></td><td>스크롤 끝에 도달할 때 호출할 함수를 지정합니다.</td></tr>
+    <tr><td><code>data-m-filterdistinctlimit</code></td><td>필터 후보의 고유값이 지나치게 많을 때 필터 생성을 중단하는 보호 기준입니다.</td></tr>
+    <tr><td><code>data-m-subtotal</code></td><td>소계를 나눌 그룹 컬럼 ID입니다.</td></tr>
+    <tr><td><code>data-m-total</code></td><td>합계행 위치를 <code>top</code>, <code>bottom</code>, <code>false</code>로 지정합니다.</td></tr>
+    <tr><td><code>data-m-subtotallabel</code>, <code>data-m-totallabel</code></td><td>소계·합계 라벨을 바꿉니다.</td></tr>
+  </table>
+
+  <h4>툴바 속성</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-fill</code></td><td>남은 높이를 채울지 여부입니다. 지정하지 않으면 채우며, 내용 높이만 쓰려면 <code>false</code>를 지정합니다.</td></tr>
+    <tr><td><code>data-m-toolbar</code></td><td>툴바(제목줄) 노출 여부입니다. 지정하지 않으면 노출하며, 조회 전용 팝업처럼 툴바가 필요 없으면 <code>false</code>를 지정합니다.</td></tr>
+    <tr><td><code>data-m-toolbarbtnpc</code></td><td>데스크톱의 상세·엑셀·행추가·행삭제·전체화면·컬럼표시·더보기 등의 기본 버튼을 JSON으로 설정합니다.</td></tr>
+    <tr><td><code>data-m-toolbarbtnmobile</code></td><td>모바일에서 사용할 기본 버튼 구성을 별도로 지정합니다.</td></tr>
+    <tr><td><code>data-m-toolbarleft</code>, <code>data-m-toolbarright</code></td><td>좌우 영역에 사용자 정의 도구 항목 배열을 추가합니다.</td></tr>
+    <tr><td><code>data-m-toolbarbtn*</code></td><td>라벨과 onclick을 가진 사용자 버튼을 추가합니다.</td></tr>
+    <tr><td><code>data-m-toolbarlabel*</code>, <code>data-m-toolbarspan*</code></td><td>일반 라벨 또는 라벨+값+단위를 표시합니다.</td></tr>
+    <tr><td><code>data-m-toolbarinput*</code>, <code>data-m-toolbarselectbox*</code></td><td>툴바에 입력칸이나 콤보를 추가합니다.</td></tr>
+    <tr><td><code>data-m-toolbarradio*</code>, <code>data-m-toolbarcheckbox*</code></td><td>라디오·체크박스 선택 도구를 추가합니다.</td></tr>
+  </table>
+  <p>툴바의 <b>행 상세보기</b>는 <code>detail</code> 키로 켭니다. 값에 따라 동작이 갈립니다.</p>
+  <pre><code>&lt;div data-m-type="grid" id="grd_main"
+     data-m-toolbarbtnpc='{"detail":"true","exdn":"true","full":"true"}'
+     data-m-toolbarbtnmobile='{"detail":"true"}'&gt;</code></pre>
+  <ul>
+    <li><code>"detail":"true"</code> — 내장 상세뷰를 엽니다. 선택 행의 모든 컬럼이 「라벨 — 값」으로
+      펼쳐지며 <b>기본 3단</b>(버튼 순서 3·2·1단, 모바일은 1단 고정)입니다.
+      입력·콤보·검색콤보·라디오·체크박스 셀타입은 상세뷰에서 <b>실제 컴포넌트로 렌더되어 편집</b>할 수 있고,
+      수정한 값은 <code>setCellData()</code> 경로로 그리드 행에 반영되어 행상태(U)와 저장 대상에 포함됩니다.
+      읽기 전용(<code>data-m-readonly</code>)이나 표시함수(<code>data-m-displayfunction</code>)가 있는 컬럼,
+      그 밖의 셀타입은 값만 표시됩니다.</li>
+    <li><code>"detail":"dblclick"</code> — 내장 상세뷰 대신 버튼이 화면의
+      <code>data-m-ondblclick</code> 함수를 호출합니다. 목록·상세 패턴(D13-3)처럼 화면이 자체 상세
+      UI(폼·팝업)를 가진 경우, 더블클릭과 같은 진입을 툴바 버튼으로도 제공할 때 씁니다.</li>
+    <li>행을 선택하지 않은 상태에서 누르면 선택 안내 메시지가 표시됩니다.</li>
+  </ul>
+
+  <h4>컬럼·헤더 속성</h4>
+  <table>
+    <tr><th>위치</th><th>속성</th><th>설명</th></tr>
+    <tr><td><code>col</code></td><td><code>data-m-columnkey</code></td><td>폭을 적용할 데이터 셀 ID와 col을 연결합니다.</td></tr>
+    <tr><td><code>col</code></td><td><code>data-m-hide</code></td><td>기기와 무관하게 해당 컬럼을 숨깁니다.</td></tr>
+    <tr><td><code>col</code></td><td><code>data-m-mobilehide</code></td><td>모바일에서만 컬럼을 숨깁니다.</td></tr>
+    <tr><td><code>th</code></td><td><code>data-m-sortable</code></td><td>정렬 버튼을 표시합니다.</td></tr>
+    <tr><td><code>th</code></td><td><code>data-m-filterable</code></td><td>값 목록 필터 버튼을 표시합니다.</td></tr>
+    <tr><td><code>th</code></td><td><code>data-m-required</code></td><td>필수 컬럼 표식을 표시합니다.</td></tr>
+    <tr><td><code>th</code></td><td><code>data-m-celltype="checkbox"</code></td><td>헤더 전체선택 체크박스를 렌더링합니다.</td></tr>
+  </table>
+
+  <h4>데이터 셀 속성</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>id</code></td><td>행 데이터의 필드명과 연결되는 컬럼 식별자입니다.</td></tr>
+    <tr><td><code>data-m-celltype</code></td><td><code>input</code>, <code>checkbox</code>, <code>button</code>, <code>radio</code>, <code>selectbox</code>, <code>combobox</code>, <code>tree</code> 등 셀 편집·표시 유형입니다.</td></tr>
+    <tr><td><code>data-m-readonly</code></td><td>셀 편집 가능 여부입니다.</td></tr>
+    <tr><td><code>data-m-required</code></td><td><code>validate()</code>에서 검사할 필수 셀입니다.</td></tr>
+    <tr><td><code>data-m-keymask</code></td><td>Input과 동일한 숫자·금액·전화·대소문자 입력제어를 적용합니다.</td></tr>
+    <tr><td><code>data-m-displayfunction</code></td><td>원본 셀값은 유지하고 화면 표시만 가공합니다.</td></tr>
+    <tr><td><code>data-m-displayformat</code></td><td>Selectbox·코드 셀의 <code>[value]</code>·<code>[label]</code> 표시형식입니다.</td></tr>
+    <tr><td><code>data-m-maxlength</code></td><td>편집 셀의 최대 입력 길이입니다.</td></tr>
+    <tr><td><code>data-m-align</code></td><td><code>left</code>, <code>center</code>, <code>right</code> 정렬입니다.</td></tr>
+    <tr><td><code>data-m-itemset</code></td><td>Selectbox·Combobox 셀의 목록입니다.</td></tr>
+    <tr><td><code>data-m-cdfield</code>, <code>data-m-nmfield</code></td><td>Grid 목록 항목의 코드·라벨 키입니다. 기본값은 <code>code</code>·<code>codeNm</code>입니다.</td></tr>
+    <tr><td><code>data-m-parentcol</code>, <code>data-m-parentkey</code></td><td>같은 행 안의 부모 컬럼과 연결하여 단계형 Selectbox를 구성합니다.</td></tr>
+    <tr><td><code>data-m-onselectchanged</code></td><td>Selectbox·Combobox 셀의 값 변경 이벤트입니다.</td></tr>
+    <tr><td><code>data-m-truevalue</code>, <code>data-m-falsevalue</code></td><td>체크박스 셀의 체크·해제 저장값입니다.</td></tr>
+    <tr><td><code>data-m-btnlabel</code></td><td>버튼 셀에 표시할 라벨입니다.</td></tr>
+    <tr><td><code>data-m-popupurl</code>, <code>data-m-popupdata</code></td><td>팝업 셀에서 호출할 URL과 전달 데이터입니다.</td></tr>
+    <tr><td><code>data-m-callfunction</code></td><td>셀 동작 시 호출할 화면 함수입니다.</td></tr>
+    <tr><td><code>data-m-calc</code></td><td><code>sum</code>, <code>count</code>, <code>avg</code>, <code>min</code>, <code>max</code> 집계 연산입니다.</td></tr>
+    <tr><td><code>data-m-colmerge</code>, <code>data-m-colmergealign</code></td><td>연속 같은 값의 세로 병합과 병합 셀의 세로 정렬을 지정합니다.</td></tr>
+  </table>
+
+  <h4>Grid 이벤트</h4>
+  <table>
+    <tr><th>이벤트</th><th>호출 시점</th></tr>
+    <tr><td><code>data-m-onrowselected</code></td><td>행 선택 후 Grid, 실제 행 인덱스, 셀 정보와 인스턴스를 전달합니다.</td></tr>
+    <tr><td><code>data-m-onbeforeclick</code></td><td>클릭에 따른 데이터 반영 전 호출합니다. <code>false</code> 또는 Promise로 후속 처리를 제어할 수 있습니다.</td></tr>
+    <tr><td><code>data-m-onafterclick</code></td><td>클릭에 따른 데이터 반영 후 호출합니다.</td></tr>
+    <tr><td><code>data-m-ondblclick</code></td><td>행 더블클릭 시 행·컬럼 정보를 전달합니다.</td></tr>
+    <tr><td><code>data-m-onselectchanged</code></td><td>Selectbox·Combobox 셀값 변경 시 이전·새 값과 라벨을 전달합니다.</td></tr>
+    <tr><td><code>data-m-onscrollend</code></td><td>무한스크롤에서 마지막 위치에 도달했을 때 호출합니다.</td></tr>
+    <tr><td><code>data-m-onpageclick</code></td><td>번호 페이징의 페이지 선택 시 호출합니다.</td></tr>
+  </table>
+
+  <h4>Grid 주요 메서드</h4>
+  <table class="grid-method-table">
+    <tr><th>분류</th><th>메서드</th><th>설명</th></tr>
+    <tr><td>렌더</td><td><code>drawGrid(list)</code>, <code>draw(list,response)</code>, <code>redrawGrid()</code></td><td>목록을 렌더링하거나 현재 목록을 다시 그립니다.</td></tr>
+    <tr><td>행</td><td><code>addRow()</code>, <code>removeRow()</code>, <code>restoreRow()</code></td><td>신규행 추가, 삭제 상태 처리, 원본값 복구를 수행합니다.</td></tr>
+    <tr><td>선택</td><td><code>setRowSelect()</code>, <code>clearSelect()</code>, <code>getSelectedRowIndex()</code>, <code>getSelectedRowJSON()</code></td><td>선택 상태와 선택행 데이터를 관리합니다.</td></tr>
+    <tr><td>셀</td><td><code>getCellData()</code>, <code>getCellOriData()</code>, <code>setCellData()</code>, <code>setFocus()</code></td><td>현재값·원본값을 읽고 값을 변경하거나 포커스를 이동합니다.</td></tr>
+    <tr><td>변경행</td><td><code>getModifiedJSON()</code>, <code>getCreateJSON()</code>, <code>getUpdateJSON()</code>, <code>getDeleteJSON()</code></td><td>C/U/D 전체 또는 상태별 행을 추출합니다.</td></tr>
+    <tr><td>검증</td><td><code>validate()</code></td><td>필수 셀을 검사하고 실패 위치로 이동합니다.</td></tr>
+    <tr><td>목록</td><td><code>setCellList()</code></td><td>Selectbox·Combobox 컬럼의 원본 목록과 선택 옵션을 설정합니다.</td></tr>
+    <tr><td>페이징</td><td><code>getCurrentPage()</code>, <code>setTotalCnt()</code>, <code>pagingFirst/Prev/Next/Last()</code></td><td>현재 페이지, 총건수와 페이지 이동을 제어합니다.</td></tr>
+    <tr><td>필터</td><td><code>doFilter()</code>, <code>filterRemoveAll()</code></td><td>필터 적용과 전체 해제를 수행합니다.</td></tr>
+    <tr><td>툴바</td><td><code>getToolbarObj()</code>, <code>getBtn()</code>, <code>clickBtn()</code></td><td>사용자 도구와 기본 버튼에 접근합니다.</td></tr>
+  </table>
+
+  <h4>집계 예</h4>
+  <pre><code>&lt;div data-m-type="grid" id="grd_sales"
+     data-m-subtotal="REGION_NM"
+     data-m-total="top"
+     data-m-subtotallabel="소계"
+     data-m-totallabel="총계"&gt;
+  ...
+  &lt;div data-m-cell="td" id="SALE_QTY"
+       data-m-celltype="input" data-m-readonly="true"
+       data-m-displayfunction="moca.$g.comma"
+       data-m-calc="sum"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+  <h4>D11-2. ButtonGroup — Form 상태 기반 버튼</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-form</code></td><td>연결할 Form ID입니다.</td></tr>
+    <tr><td><code>data-m-buttons</code></td><td><code>라벨|후속함수</code> 형식의 버튼 목록입니다. 수정·취소처럼 공통처리만 필요한 버튼은 함수명을 생략할 수 있습니다.</td></tr>
+    <tr><td><code>data-m-title</code></td><td>R/U/C 상태에 따라 문구를 자동 변경할 제목 요소 ID입니다.</td></tr>
+  </table>
+  <p><code>applyStatus()</code>는 Form 상태를 다시 읽어 버튼과 제목을 갱신하고,
+    <code>getButton(label)</code>은 특정 버튼 엘리먼트를 반환합니다.</p>
+  <pre><code>&lt;div data-m-type="buttonGroup" id="btg_detail"
+     data-m-form="fom_detail" data-m-title="detailTitle"
+     data-m-buttons="신규|$p.fn_new,수정,저장|$p.fn_save,취소,삭제|$p.fn_delete"&gt;&lt;/div&gt;</code></pre>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d11-02-button-group.png" alt="상세 Form 위에 신규·수정·삭제 버튼이 표시된 ButtonGroup 화면">
+    <figcaption><span class="fig-label">그림 D11-2.</span> ButtonGroup은 연결된 Form 상태에 맞춰 신규·수정·저장·취소·삭제 버튼과 상세 제목을 자동 전환합니다.</figcaption>
+  </figure>
+
+  <h4>D11-3. FileUpload — 첨부파일 목록과 저장</h4>
+  <table>
+    <tr><th>속성·이벤트</th><th>설명</th></tr>
+    <tr><td><code>data-m-label</code></td><td>첨부영역 제목입니다.</td></tr>
+    <tr><td><code>data-m-uploadurl</code></td><td>해당 화면에서 사용할 업로드 팝업 경로입니다. 프로젝트 공통 설정이 있으면 생략합니다.</td></tr>
+    <tr><td><code>data-m-selectquery</code>, <code>data-m-insertquery</code>, <code>data-m-updatequery</code></td><td>연동 어댑터가 사용하는 파일 조회·신규·설명수정 식별자입니다.</td></tr>
+    <tr><td><code>data-m-autoheight</code></td><td>첨부 개수에 맞춰 높이를 자동 조절할지 지정합니다.</td></tr>
+    <tr><td><code>data-m-ondblclick</code></td><td>파일 행을 더블클릭했을 때 호출할 함수입니다.</td></tr>
+  </table>
+  <table>
+    <tr><th>메서드</th><th>설명</th></tr>
+    <tr><td><code>load(contentId)</code></td><td>업무 콘텐츠 ID로 파일목록을 조회해 표시합니다.</td></tr>
+    <tr><td><code>setData(files, contentId)</code></td><td>이미 조회한 파일목록을 직접 설정합니다.</td></tr>
+    <tr><td><code>save(contentId)</code></td><td>설명 변경과 신규 파일을 저장하며 Promise를 반환합니다.</td></tr>
+    <tr><td><code>setEditable(bool)</code></td><td>업로드 가능 상태와 버튼 노출을 변경합니다.</td></tr>
+    <tr><td><code>openUploadPopup()</code></td><td>업로드 팝업을 엽니다.</td></tr>
+    <tr><td><code>reset()</code>, <code>getList()</code></td><td>초기화하거나 현재 첨부목록을 반환합니다.</td></tr>
+  </table>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-u09-01-file-upload.png" alt="FileUpload 파일추가 버튼과 드래그앤드롭 영역이 표시된 업로드 팝업">
+    <figcaption><span class="fig-label">그림 D11-3.</span> 업로드 팝업에서 파일 선택과 드래그앤드롭을 동일한 흐름으로 처리합니다.</figcaption>
+  </figure>
+
+  <h4>D11-4. FloatingButton — 화면 위에 떠 있는 액션 버튼</h4>
+  <p>FloatingButton은 화면 위에 떠 있는 원형·알약형 액션 버튼(FAB)입니다. 기본은 우측 하단 고정이며,
+    라벨을 지정하면 아이콘 옆에 텍스트가 붙는 알약형이 됩니다. 버튼을 길게 누르면 드래그 모드로 전환되어
+    원하는 위치로 옮길 수 있고, 짧게 누르면 그대로 클릭으로 동작합니다.
+    ButtonGroup이 모바일 목록 위에 자동으로 만드는 신규 버튼과 레이아웃 골격 미리보기 버튼도 이 컴포넌트로 렌더링됩니다.</p>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-label</code></td><td>아이콘 옆 텍스트입니다. 지정하면 알약형, 생략하면 원형이 되며 접근성 이름(aria-label)으로도 사용합니다. 라벨을 생략한 경우 마크업에 직접 지정한 aria-label은 보존됩니다.</td></tr>
+    <tr><td><code>data-m-icon</code></td><td>아이콘 세 가지 형태를 지원합니다 — 내장 <code>plus</code>(기본), 이미지 파일 경로, 이모지 등 글리프 문자열.</td></tr>
+    <tr><td><code>data-m-iconmode</code></td><td>경로 아이콘의 렌더 방식입니다. 기본 <code>img</code>는 파일 원색으로 그리고, <code>mask</code>를 지정하면 현재 글자색으로 채워 테마·상태 색을 자동으로 따라갑니다.</td></tr>
+    <tr><td><code>data-m-bgcolor</code>, <code>data-m-color</code></td><td>배경과 아이콘·글자 색입니다. 기본은 테마 변수라 테마를 자동으로 따릅니다.</td></tr>
+    <tr><td><code>data-m-position</code></td><td>초기 모서리 위치입니다 — <code>rb</code>(우하단, 기본)·<code>lb</code>·<code>rt</code>·<code>lt</code>.</td></tr>
+    <tr><td><code>data-m-draggable</code></td><td><code>false</code>로 지정하면 길게 눌러 이동하는 기능을 끕니다. 드래그로 옮긴 위치는 화면이 유지되는 동안만 보존됩니다.</td></tr>
+    <tr><td><code>data-m-onclick</code></td><td>클릭 시 호출할 화면 함수입니다. 드래그로 이동한 직후의 클릭은 호출되지 않습니다.</td></tr>
+  </table>
+  <p><code>show()</code>·<code>hide()</code> 메서드로 표시 여부를 제어합니다.</p>
+  <pre><code>&lt;div data-m-type="floatingButton" id="fab_new" data-m-label="신규"
+     data-m-icon="plus" data-m-onclick="$p.fn_new"&gt;&lt;/div&gt;
+
+&lt;!-- 파일 아이콘 + 테마 색 자동 추종 --&gt;
+&lt;div data-m-type="floatingButton" id="fab_search" aria-label="일정 찾기"
+     data-m-icon="/vendor/moca/images/icon_search.svg" data-m-iconmode="mask"
+     data-m-onclick="$p.fn_searchOpen"&gt;&lt;/div&gt;</code></pre>
+
+</section>
+
+<section id="d-component-visual">
+  <h3><span class="num">D12.</span>시각화·계층 컴포넌트</h3>
+  <p>날짜·일정·계층·대시보드·차트는 복잡한 렌더링을 컴포넌트가 담당하도록 데이터와 표시 옵션을 분리합니다.</p>
+
+  <h4>D12-1. Calendar — 붙박이 날짜 선택</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-datetype</code></td><td>일·월·연 등 선택 단위와 값 자릿수를 정합니다.</td></tr>
+    <tr><td><code>data-m-value</code>, <code>data-m-startym</code></td><td>선택값과 최초 표시 연월입니다.</td></tr>
+    <tr><td><code>data-m-header</code>, <code>data-m-todaybutton</code></td><td>내부 이동 헤더와 오늘 버튼의 표시 여부입니다.</td></tr>
+    <tr><td><code>data-m-weekendoff</code></td><td>토·일을 비영업일 형태로 표시합니다.</td></tr>
+    <tr><td><code>data-m-legend</code></td><td>오늘·선택·공휴일·비영업일 범례를 표시합니다.</td></tr>
+    <tr><td><code>data-m-datemin</code>, <code>data-m-datemax</code></td><td>선택 가능한 날짜 범위입니다.</td></tr>
+    <tr><td><code>data-m-readonly</code>, <code>data-m-ref</code></td><td>선택 잠금과 Form 데이터 연결입니다.</td></tr>
+    <tr><td><code>data-m-onselect</code></td><td>사용자가 값을 확정하면 <code>fn(comp,value,view)</code>로 호출됩니다.</td></tr>
+    <tr><td><code>data-m-onviewchange</code></td><td>표시 월·연·연대가 바뀔 때 <code>fn(comp,ym,view)</code>로 호출됩니다.</td></tr>
+  </table>
+  <table>
+    <tr><th>메서드</th><th>설명</th></tr>
+    <tr><td><code>getValue()</code>, <code>setValue()</code>, <code>clear()</code></td><td>선택값을 읽고 설정하거나 해제합니다.</td></tr>
+    <tr><td><code>setData({dayInfo})</code></td><td>날짜별 공휴일·비영업일·뱃지·추가 class를 설정합니다.</td></tr>
+    <tr><td><code>setDateRange()</code>, <code>getDateRange()</code></td><td>선택범위를 동적으로 변경하거나 조회합니다.</td></tr>
+    <tr><td><code>getDayInfo(ymd)</code></td><td>특정 날짜의 업무 표시 데이터를 반환합니다.</td></tr>
+    <tr><td><code>getViewYm()</code>, <code>setViewYm()</code></td><td>현재 표시 연월을 읽고 이동합니다.</td></tr>
+    <tr><td><code>today()</code>, <code>next()</code>, <code>prev()</code></td><td>오늘·다음·이전 기간으로 이동합니다.</td></tr>
+    <tr><td><code>refresh()</code>, <code>setReadOnly()</code></td><td>다시 렌더링하거나 선택을 잠급니다.</td></tr>
+  </table>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d12-01-calendar.png" alt="공휴일·비영업일·범례와 선택 날짜가 표시된 Calendar 컴포넌트 화면">
+    <figcaption><span class="fig-label">그림 D12-1.</span> Calendar는 화면에 펼쳐진 달력에서 날짜를 고르고 공휴일·비영업일과 선택 상태를 함께 표시합니다.</figcaption>
+  </figure>
+
+  <h4>D12-2. ScheduleCalendar — 월간 일정</h4>
+  <table>
+    <tr><th>속성·이벤트</th><th>설명</th></tr>
+    <tr><td><code>data-m-startym</code></td><td>최초 표시 월입니다.</td></tr>
+    <tr><td><code>data-m-header</code></td><td>이전·연월·다음·오늘 헤더를 표시할지 지정합니다.</td></tr>
+    <tr><td><code>data-m-dayrenderer</code></td><td>날짜 칸에 추가 HTML을 넣는 렌더러 함수입니다.</td></tr>
+    <tr><td><code>data-m-todayflag</code></td><td>오늘 칸에 TODAY 깃발을 표시합니다.</td></tr>
+    <tr><td><code>data-m-menubutton</code>, <code>data-m-onmenuclick</code></td><td>헤더의 메뉴 버튼과 클릭 이벤트입니다.</td></tr>
+    <tr><td><code>data-m-onmonthchange</code></td><td>스와이프·버튼·API로 월이 바뀔 때 호출됩니다.</td></tr>
+    <tr><td><code>data-m-ondayclick</code></td><td>일 칸 클릭 시 날짜 객체를 전달합니다.</td></tr>
+  </table>
+  <p><code>setData({schedules,dayInfo,hideOutside})</code>로 일정과 날짜 메타를 그립니다.
+    <code>getDayItems()</code>, <code>getDayInfo()</code>, <code>getYm()</code>, <code>setYm()</code>,
+    <code>today()</code>, <code>next()</code>, <code>prev()</code>, <code>refresh()</code>,
+    <code>setDayRenderer()</code>를 제공합니다.</p>
+  <pre><code>$p.get('sch_plan').setData({
+  schedules: [
+    { start:'20260810', end:'20260812', title:'제품 심사', crucial:true },
+    { start:'20260815', title:'결과 정리', done:true }
+  ],
+  dayInfo: {
+    '20260815': { holi:'광복절' }
+  }
+});</code></pre>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d12-02-schedule-calendar.png" alt="월간 일정, 기간 일정, 완료 상태와 휴일이 표시된 ScheduleCalendar 화면">
+    <figcaption><span class="fig-label">그림 D12-2.</span> ScheduleCalendar는 한 달의 단일·기간 일정과 상태·휴일 정보를 날짜 칸에 연속해서 표시합니다.</figcaption>
+  </figure>
+
+  <h4>D12-3. Treeview — 일반 계층</h4>
+  <p>전체 노드를 한 번에 렌더링해도 부담이 없는 메뉴·조직·분류 데이터에 사용합니다.</p>
+  <table>
+    <tr><th>메서드</th><th>설명</th></tr>
+    <tr><td><code>setData(data)</code></td><td>노드 배열을 설정하고 렌더링합니다.</td></tr>
+    <tr><td><code>getData()</code></td><td>현재 노드 데이터를 반환합니다.</td></tr>
+    <tr><td><code>setOnSelect(fn)</code></td><td>노드 선택 콜백을 등록합니다.</td></tr>
+    <tr><td><code>selectById(id)</code></td><td>특정 노드를 선택합니다.</td></tr>
+  </table>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-u13-03-treeview.png" alt="조직 Treeview의 펼친 노드와 선택한 직원 상세정보 화면">
+    <figcaption><span class="fig-label">그림 D12-3.</span> Treeview는 전체 계층을 렌더링하고 노드 펼침·선택 결과를 상세 영역과 연동합니다.</figcaption>
+  </figure>
+
+  <h4>D12-4. VirtualTree — 대용량 계층</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-rowheight</code></td><td>스크롤 위치 계산에 사용하는 고정 행 높이입니다. CSS 행 높이와 일치해야 합니다.</td></tr>
+    <tr><td><code>data-m-indent</code></td><td>깊이 한 단계의 들여쓰기 폭입니다.</td></tr>
+    <tr><td><code>data-m-guideline</code></td><td>깊이 연결선 표시 여부입니다.</td></tr>
+    <tr><td><code>data-m-defaultexpand</code></td><td><code>all</code>, <code>none</code> 또는 숫자 깊이로 최초 펼침 범위를 지정합니다.</td></tr>
+    <tr><td><code>data-m-onselect</code></td><td>노드 선택 시 <code>fn(node,comp)</code>로 호출됩니다.</td></tr>
+  </table>
+  <p><code>setData()</code>, <code>getData()</code>, <code>getSelectedNode()</code>, <code>selectById()</code>,
+    <code>scrollToId()</code>, <code>expand/collapse/toggle()</code>, <code>expandAll/collapseAll()</code>,
+    <code>getVisibleCount()</code>, <code>getTotalCount()</code>, <code>getRenderedCount()</code>,
+    <code>refresh()</code>, <code>destroy()</code>를 제공합니다.</p>
+  <div class="note"><b>가상화 확인</b> — 전체 노드가 10,000개여도 <code>getRenderedCount()</code>는
+    현재 보이는 영역과 여유분만 반환해야 정상입니다.</div>
+
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-u13-02-virtual-tree.png" alt="VirtualTree에서 선택된 노드와 상세 정보, 렌더링 행 수를 보여주는 확대 화면">
+    <figcaption><span class="fig-label">그림 D12-4.</span> 10,010개 노드 중 화면에는 28행만 렌더링하면서 선택 결과를 상세 영역과 연동합니다.</figcaption>
+  </figure>
+
+  <h4>D12-5. Widget — 개인화 대시보드</h4>
+  <table>
+    <tr><th>속성</th><th>설명</th></tr>
+    <tr><td><code>data-m-cols</code></td><td>대시보드의 전체 컬럼 수입니다.</td></tr>
+    <tr><td><code>data-m-pageid</code></td><td>사용자 배치를 저장할 화면 식별자입니다.</td></tr>
+    <tr><td><code>data-m-editbutton</code>, <code>data-m-editgroup</code></td><td>조회상태의 편집 버튼과 편집상태의 추가·저장·취소 버튼그룹 ID입니다.</td></tr>
+    <tr><td><code>data-m-widget-definition</code></td><td>위젯 정의 화면의 루트 표식입니다.</td></tr>
+    <tr><td><code>data-m-widgetid</code></td><td>레지스트리에서 사용할 위젯 식별자입니다.</td></tr>
+    <tr><td><code>data-m-defaultcols</code>, <code>data-m-defaultrows</code></td><td>위젯의 기본 너비와 높이입니다.</td></tr>
+    <tr><td><code>data-m-addicon</code>, <code>data-m-addtype</code></td><td>추가 패널에 표시할 아이콘과 분류입니다.</td></tr>
+    <tr><td><code>data-m-showheader</code></td><td>공통 카드 제목 헤더 표시 여부입니다.</td></tr>
+    <tr><td><code>data-m-defaultvisible</code></td><td>저장 배치가 없을 때 기본으로 포함할지 지정합니다.</td></tr>
+  </table>
+  <table>
+    <tr><th>메서드 분류</th><th>메서드</th></tr>
+    <tr><td>초기화</td><td><code>load()</code>, <code>draw()</code>, <code>setRegistry()</code>, <code>setLayout()</code>, <code>render()</code></td></tr>
+    <tr><td>조회</td><td><code>getLayout()</code>, <code>refresh(id)</code>, <code>showEmpty()</code></td></tr>
+    <tr><td>편집</td><td><code>startEdit()</code>, <code>saveEdit()</code>, <code>cancelEdit()</code></td></tr>
+    <tr><td>추가 패널</td><td><code>showAddPanel()</code>, <code>closeAddPanel()</code></td></tr>
+    <tr><td>배치 변경</td><td><code>addWidget()</code>, <code>removeWidget()</code>, <code>moveWidget()</code>, <code>resizeWidget()</code></td></tr>
+  </table>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d12-05-widget.png" alt="KPI 카드, 달력과 차트 위젯을 배치한 Widget 대시보드">
+    <figcaption><span class="fig-label">그림 D12-5A.</span> Widget은 KPI·달력·차트 같은 독립 콘텐츠를 저장된 대시보드 배치로 구성합니다.</figcaption>
+  </figure>
+  <figure class="book-figure">
+    <img src="images/guide/master/components/fig-d12-05-widget-edit.png" alt="위젯 이동 손잡이, 크기와 제거 버튼이 표시된 Widget 편집 화면">
+    <figcaption><span class="fig-label">그림 D12-5B.</span> 편집 상태에서는 위젯의 이동·크기조절·추가·제거 후 저장하거나 취소할 수 있습니다.</figcaption>
+  </figure>
+
+  <h4>D12-6. Echart — 데이터 시각화</h4>
+  <table>
+    <tr><th>속성·메서드</th><th>설명</th></tr>
+    <tr><td><code>data-m-theme</code></td><td>적용할 ECharts 테마명입니다.</td></tr>
+    <tr><td><code>setValue(option)</code>, <code>setData(option)</code></td><td>차트 option 전체를 설정하고 필요할 때 인스턴스를 생성합니다.</td></tr>
+    <tr><td><code>getValue()</code>, <code>getData()</code></td><td>현재 option을 반환합니다.</td></tr>
+    <tr><td><code>clear()</code></td><td>차트를 비웁니다.</td></tr>
+    <tr><td><code>getChart(callback)</code>, <code>onReady(callback)</code></td><td>준비된 ECharts 인스턴스를 콜백으로 전달합니다.</td></tr>
+    <tr><td><code>getChartObj()</code></td><td>이미 생성된 인스턴스를 즉시 반환합니다.</td></tr>
+    <tr><td><code>resize()</code></td><td>즉시 크기 조정이 필요한 경우 수동으로 다시 계산합니다.</td></tr>
+    <tr><td><code>destroy()</code></td><td>동적으로 제거하기 전에 관찰자와 차트 인스턴스를 해제합니다.</td></tr>
+  </table>
+  <figure class="book-figure">
+    <img src="images/guide/master/screens/fig-u13-01-chart.png" alt="세로·가로 막대, 라인 영역과 누적 막대를 함께 보여주는 Echart 화면">
+    <figcaption><span class="fig-label">그림 D12-6.</span> Echart 래퍼는 업무 데이터를 막대·라인·영역·누적 차트로 표시하고 화면 크기와 테마 변화에 맞춰 다시 그립니다.</figcaption>
+  </figure>
+  <pre><code>$p.get('cht_sales').setData({
+  tooltip: { trigger:'axis' },
+  xAxis: { type:'category', data:['1월','2월','3월'] },
+  yAxis: { type:'value' },
+  series: [{ name:'매출', type:'bar', data:[120,180,150] }]
+});</code></pre>
+</section>
+<section id="d-component-viewer">
+  <h3><span class="num">D13.</span>문서·파일 뷰어 컴포넌트</h3>
+  <p>뷰어 컴포넌트는 업무 파일을 내려받지 않고 화면 안에서 바로 보여줍니다. 다른 컴포넌트와 같이
+    <code>div</code>에 타입을 선언하면 장착이 끝나며, 형식별로 필요한 렌더링 라이브러리는 엔진이
+    해당 뷰어를 처음 사용할 때 자동으로 로드하므로 화면에 <code>&lt;script src&gt;</code>를 추가하지 않습니다.</p>
+  <table>
+    <tr><th>타입</th><th>담당 형식</th><th>특징</th></tr>
+    <tr><td><code>pdfviewer</code></td><td>PDF</td><td>쪽 이동·확대·인쇄·다운로드, 본문 텍스트 선택</td></tr>
+    <tr><td><code>imageviewer</code></td><td>PNG·JPG·GIF·SVG·WebP·BMP</td><td>확대·회전·반전·슬라이드쇼, 단일·갤러리 모드</td></tr>
+    <tr><td><code>textviewer</code></td><td>TXT·LOG·CSV·JSON·XML·HTML</td><td>대용량도 보이는 구간만 그려 빠름. 찾기, 인코딩 자동 판별(EUC-KR 포함), XML·HTML 접기 트리</td></tr>
+    <tr><td><code>excelviewer</code></td><td>XLSX·XLS</td><td>시트를 뷰어 전용 경량 그리드로 렌더 — 시트 탭·정렬·필터 제공</td></tr>
+    <tr><td><code>docviewer</code></td><td>DOCX</td><td>쪽·표·머리말/꼬리말을 원본 레이아웃대로</td></tr>
+    <tr><td><code>pptviewer</code></td><td>PPTX</td><td>텍스트·표·기본 도형 — 내용 확인용(애니메이션·SmartArt 재현 안 됨)</td></tr>
+    <tr><td><code>hwpviewer</code></td><td>HWPX·HWP</td><td>HWPX는 직접 렌더(텍스트 선택 가능), 구형 HWP는 내용 확인용. 형식은 파일 내용으로 자동 판별</td></tr>
+    <tr><td><code>zipviewer</code></td><td>ZIP</td><td>압축을 풀지 않고 트리로 탐색, 항목별 미리보기는 그 형식의 담당 뷰어로 연결</td></tr>
+  </table>
+  <h4>D13-1. 장착 방법</h4>
+  <p>가장 기본은 화면 레이아웃 칸에 직접 배치하는 것입니다. 뷰어는 부모가 준 높이를 100% 채우므로
+    높이가 관리되는 레이아웃 칸에 두면 별도 크기 계산이 필요 없습니다.</p>
+  <pre><code>&lt;div data-m-layout-part="1" data-m-type="pdfviewer" id="pdv_main"
+     data-m-src="/files/manual.pdf"&gt;&lt;/div&gt;</code></pre>
+  <p>문서를 실행 중에 바꿀 때는 <code>load()</code>를 사용합니다. 조회 결과의 파일 경로를 그대로 전달합니다.</p>
+  <pre><code>$p.get('pdv_main').load('/common/download.do?fileId=' + row.FILE_ID);</code></pre>
+  <p>첨부 목록처럼 여러 형식의 파일을 다루는 화면은 형식 판별과 팝업 구성을 직접 만들지 않고
+    공용 API 한 줄로 엽니다. 확장자에 맞는 뷰어를 골라 레이어 팝업으로 띄우며, 소스·설정·전문처럼
+    담당 뷰어가 따로 없는 텍스트성 파일과 미지의 확장자는 텍스트 뷰어로 열립니다 — 내용이 바이너리로
+    판별되면 뷰어가 안내와 함께 스스로 내려받기로 전환합니다. 확장자만으로 바이너리가 확실한
+    파일(실행 파일·동영상 등)만 <code>false</code>를 반환하므로 그때 내려받기로 폴백합니다.</p>
+  <pre><code>if (!moca.$g.openFileViewer({ url: _url, name: row.FILE_NAME })) {
+  $p.fn_download(row);   // 확장자만으로 바이너리가 확실한 형식(실행 파일 등)만 여기로 온다
+}</code></pre>
+  <p>모달 대신 화면 안에서 열 수도 있습니다 — <code>target</code>에 영역(요소 또는 id)을 주면
+    확장자에 맞는 뷰어가 그 자리에 열리고, 다른 파일을 다시 열면 이전 뷰어를 정리한 뒤 교체합니다.
+    목록 옆 미리보기 패널처럼 행을 옮길 때마다 바로바로 보여주는 화면에 적합하며,
+    영역은 레이아웃 칸처럼 높이가 관리되는 자리에 둡니다.</p>
+  <pre><code>moca.$g.openFileViewer({ url: _url, name: row.FILE_NAME, target: 'pnl_preview' });</code></pre>
+  <h4>D13-2. 공통 규약</h4>
+  <table>
+    <tr><th>구분</th><th>내용</th></tr>
+    <tr><td>문서 지정</td><td><code>data-m-src</code> 선언 또는 <code>load(url)</code>·<code>setValue(url)</code>. 파일은 같은 출처(same-origin)여야 하며 외부 파일은 서버 프록시를 경유합니다.</td></tr>
+    <tr><td>이벤트</td><td><code>data-m-onloaded</code>(로드 완료), <code>data-m-onerror</code>(실패 — 형식 오류·경로 오류를 화면이 안내)</td></tr>
+    <tr><td>툴바</td><td>기본 표시. <code>data-m-toolbar="false"</code>로 감출 수 있으며 확대·내려받기·도움말은 툴바가 담당합니다.</td></tr>
+    <tr><td>도움말 연결</td><td><code>data-m-help</code>에 화면 설명 요소를 지정하면 뷰어의 [?] 도움말 모달에 화면 설명과 조작법이 함께 표시됩니다.</td></tr>
+    <tr><td>공통 메서드</td><td><code>load()</code>·<code>reload()</code>·<code>clear()</code>·<code>download()</code>·<code>showHelp()</code>·<code>destroy()</code></td></tr>
+  </table>
+  <h4>D13-3. 형식별 대표 옵션</h4>
+  <table>
+    <tr><th>뷰어</th><th>대표 속성·메서드</th></tr>
+    <tr><td><code>pdfviewer</code></td><td><code>data-m-page</code>(시작 쪽), <code>goPage()</code>·<code>fitWidth()</code>·<code>print()</code></td></tr>
+    <tr><td><code>textviewer</code></td><td><code>data-m-mode</code>(auto·text·xml), <code>data-m-encoding</code>(자동·UTF-8·EUC-KR), <code>find()</code>·<code>goLine()</code></td></tr>
+    <tr><td><code>excelviewer</code></td><td><code>data-m-sheet</code>(시작 시트), <code>data-m-maxrows</code>(대용량 상한), <code>getRows()</code>·<code>setSheet()</code></td></tr>
+    <tr><td><code>docviewer</code></td><td><code>data-m-breakpages</code>(쪽 나눔), <code>goPage()</code>·<code>fitWidth()</code></td></tr>
+    <tr><td><code>pptviewer</code></td><td><code>data-m-notice</code>(재현 한계 안내 표시), <code>goSlide()</code></td></tr>
+    <tr><td><code>imageviewer</code></td><td><code>data-m-mode</code>(단일·갤러리), <code>add()</code>·<code>rotate()</code>·<code>play()</code></td></tr>
+    <tr><td><code>zipviewer</code></td><td><code>getFileList()</code>·<code>preview()</code>·<code>downloadEntry()</code></td></tr>
+  </table>
+  <p>속성·이벤트·메서드의 전체 규격은 <a href="moca-api.html">MOCA API 문서</a>의 각 뷰어 항목에서 확인합니다.</p>
+  <div class="checkpoint"><b>확인</b> — 원본과 똑같은 재현이 필요한 문서는 PDF로 받아 <code>pdfviewer</code>로 여는 구성이 가장 정확합니다.
+    PPTX·구형 HWP 뷰어는 내용 확인용이라는 한계를 화면에서 안내합니다.</div>
+</section>
+<section id="d-patterns">
+  <h3><span class="num">D14.</span>표준 화면 패턴</h3>
+  <p>표준 화면 패턴은 화면마다 조회·선택·편집 상태를 새로 구현하지 않기 위한 조합 규칙입니다.
+    먼저 사용자가 처리할 데이터 단위와 편집 위치를 결정한 뒤 가장 가까운 패턴을 선택합니다.</p>
+  <table>
+    <tr><th>패턴</th><th>구성</th><th>선택 기준</th><th>핵심 상태</th></tr>
+    <tr><td>조회·목록</td><td>검색 Form + Grid</td><td>조건으로 목록을 탐색하고 읽는 화면</td><td>검색조건, 선택행, 페이지</td></tr>
+    <tr><td>배치편집</td><td>편집 Grid + Grid 도구영역</td><td>행 데이터만으로 등록·수정·삭제가 끝나는 화면</td><td>C/U/D 행상태, 변경분</td></tr>
+    <tr><td>목록·상세</td><td>Grid + Form + ButtonGroup</td><td>선택행의 상세정보나 하위 데이터가 있는 화면</td><td>읽기·편집, 선택행, 원본값</td></tr>
+    <tr><td>팝업 검색</td><td>검색 Form + 조회 Grid + 선택·닫기</td><td>원래 화면에 한 건 또는 여러 건의 결과를 반환</td><td>전달조건, 반환값, 취소</td></tr>
+    <tr><td>대시보드</td><td>Widget + KPI·Echart·목록</td><td>여러 현황을 한 화면에서 요약</td><td>배치, 표시여부, 새로고침</td></tr>
+  </table>
+
+  <h4>D14-1. 조회·목록</h4>
+  <p>검색조건은 Form으로 묶고 결과는 Grid에 전달합니다. 검색 버튼과 Enter 입력은 같은 조회 함수를 호출하게 하여
+    검색 경로가 달라도 결과와 진행 상태가 같도록 구성합니다.</p>
+  <pre><code>$p.fn_search = async function(page) {
+  var _form = $p.get('fom_search');
+  var _grid = $p.get('grd_main');
+  var _res = await moca.$t.exe({
+    url: '/api/items',
+    data: {
+      page: page || 1,
+      keyword: $p.get('ipt_keyword').getValue(),
+      useYn: $p.get('cmb_useYn').getValue()
+    },
+    progressMsg: '조회 중입니다.'
+  });
+
+  _grid.draw(_res.items || [], _res);
+};</code></pre>
+  <div class="note"><b>검색조건 유지</b> — 상세 화면이나 팝업에서 돌아왔을 때 조건을 무조건 초기화하지 않습니다.
+    다시 보여질 때 갱신이 필요하면 <code>$p.onactivate</code>에서 현재 조건으로 조회합니다.</div>
+
+  <h4>D14-2. Grid 배치편집</h4>
+  <p>한 행이 하나의 처리 단위이고 별도 상세 Form이 필요 없다면 Grid 안에서 편집합니다.
+    Grid가 관리하는 C(신규)·U(수정)·D(삭제) 상태를 저장 요청의 변경분으로 사용합니다.</p>
+  <pre><code>$p.fn_add = function() {
+  $p.get('grd_main').addRow(0, { USE_YN:'Y' });
+};
+
+$p.fn_save = async function() {
+  var _grid = $p.get('grd_main');
+  if (!_grid.validate()) return;
+
+  var _changes = _grid.getModifiedJSON();
+  if (!_changes.length) {
+    moca.$g.alert('변경된 내용이 없습니다.');
+    return;
+  }
+  await moca.$t.exe({ url:'/api/items/batch', data:{ items:_changes } });
+  await $p.fn_search();
+};</code></pre>
+  <p>행 삭제는 DOM을 직접 제거하지 않고 <code>removeRow()</code>를 사용합니다. 신규행은 목록에서 제거되고,
+    기존행은 삭제 상태로 관리되어 저장 대상에 포함됩니다.</p>
+
+  <h4>D14-3. 목록·상세 자동 연동</h4>
+  <p>Form의 참조 Grid와 ButtonGroup을 연결하면 행 선택에 따른 폼 채움, 읽기·편집 상태,
+    버튼 전환과 취소 복구를 공통 컴포넌트가 처리합니다.</p>
+  <pre><code>&lt;div data-m-type="grid" id="grd_main" data-m-editguard="true"&gt;...&lt;/div&gt;
+
+&lt;div data-m-type="form" id="fom_detail" data-m-variant="form"
+     data-m-refgrid="grd_main" data-m-readonly="true"&gt;...&lt;/div&gt;
+
+&lt;div data-m-type="buttonGroup" id="btg_detail"
+     data-m-form="fom_detail"
+     data-m-buttons="신규|$p.fn_new,수정,저장|$p.fn_save,취소,삭제|$p.fn_delete"&gt;&lt;/div&gt;</code></pre>
+  <table>
+    <tr><th>사용자 동작</th><th>Form 상태</th><th>권장 처리</th></tr>
+    <tr><td>행 선택</td><td>선택행 값 표시, 읽기</td><td>참조 Grid 자동 연동을 사용합니다.</td></tr>
+    <tr><td>신규</td><td>빈값 또는 기본값, 편집</td><td><code>reset()</code> 후 기본값을 설정합니다.</td></tr>
+    <tr><td>수정</td><td>현재값 유지, 편집</td><td>읽기 전용을 해제하고 첫 입력에 포커스를 둡니다.</td></tr>
+    <tr><td>취소</td><td>원본값 복구, 읽기</td><td>직접 값을 다시 조립하지 않고 Form의 취소 흐름을 사용합니다.</td></tr>
+    <tr><td>저장·삭제</td><td>처리 완료 후 읽기</td><td>목록을 갱신하고 처리한 행을 다시 선택합니다.</td></tr>
+  </table>
+
+  <h4>D14-4. 팝업 검색</h4>
+  <p>팝업은 독립된 MOCA 화면입니다. 여는 화면은 초기 조건을 <code>data</code>로 보내고,
+    팝업은 <code>$p.getParameter()</code>로 읽습니다. 사용자가 확정한 경우에만 <code>$p.close(result)</code>로 값을 반환합니다.</p>
+  <pre><code>// 여는 화면
+$p.openPop({
+  url: '/ui/POP_ITEM.html',
+  title: '품목 검색',
+  width: '720px',
+  data: { keyword: $p.get('ipt_itemNm').getValue() },
+  callback: function(row) {
+    $p.get('ipt_itemCd').setValue(row.ITEM_CD);
+    $p.get('ipt_itemNm').setValue(row.ITEM_NM);
+  }
+});
+
+// 팝업 화면
+$p.onpageload = function() {
+  var _param = $p.getParameter();
+  $p.get('ipt_keyword').setValue(_param.keyword || '');
+  $p.fn_search();
+};
+$p.fn_select = function() {
+  var _row = $p.get('grd_result').getSelectedRowJSON();
+  if (_row) $p.close(_row);
+};</code></pre>
+  <div class="warn"><b>취소와 확정 구분</b> — 닫기·취소는 <code>$p.close()</code>, 선택 완료는
+    <code>$p.close(value)</code>를 사용합니다. 취소 시 여는 화면의 callback은 호출되지 않습니다.</div>
+
+  <h4>D14-5. 대시보드</h4>
+  <p>Widget은 배치와 편집 상태를 관리하고, 각 카드의 실제 내용은 독립 Frame 화면으로 구성합니다.
+    목록·KPI·차트는 자신의 조회와 렌더링만 책임지며, 크기가 바뀔 때 필요한 처리는 생명주기 훅에 둡니다.</p>
+  <pre><code>$p.onwidgetrefresh = function(ctx) {
+  $p.fn_loadWidget(ctx.id);
+};
+
+$p.onwidgetresize = function() {
+  var _chart = $p.get('cht_summary');
+  if (_chart) _chart.resize();
+};
+
+$p.onwidgetdestroy = function() {
+  clearInterval($p.refreshTimer);
+};</code></pre>
+  <h4>패턴 선택 체크</h4>
+  <ol>
+    <li>사용자가 저장하는 최소 데이터 단위가 행인지 상세 객체인지 정합니다.</li>
+    <li>읽기와 편집 상태가 분리되어야 하면 Form과 ButtonGroup 조합을 사용합니다.</li>
+    <li>다른 화면에 값을 돌려주어야 하면 팝업 검색 패턴을 사용합니다.</li>
+    <li>크기 변경과 부분 새로고침이 독립적이어야 하면 Widget 카드로 분리합니다.</li>
+    <li>직접 상태 전환 코드를 만들기 전에 컴포넌트의 참조·검증·변경분 API를 확인합니다.</li>
+  </ol>
+</section>
+
+<section id="d-api">
+  <h3><span class="num">D15.</span>공개 API와 데이터 연동</h3>
+  <p>화면 코드는 전역 DOM 탐색보다 현재 화면 스코프의 공개 API를 사용합니다. 컴포넌트 접근은 <code>$p</code>,
+    공통 표현과 검증은 <code>moca.$g</code>, 날짜는 <code>moca.$g.date</code>, 서버 통신은 <code>moca.$t</code>가 담당합니다.</p>
+  <table>
+    <tr><th>API 영역</th><th>역할</th></tr>
+    <tr><td><code>$p</code></td><td>현재 화면의 컴포넌트, 파라미터, 부모화면, 팝업·창, 화면 생명주기</td></tr>
+    <tr><td><code>moca.$g</code></td><td>메시지, 값 변환, 포맷, 보안 문자열 처리, 공통 화면 유틸리티</td></tr>
+    <tr><td><code>moca.$g.date</code></td><td>오늘·현재시각, 날짜 계산·비교·포맷, 달력 데이터</td></tr>
+    <tr><td><code>moca.$t</code></td><td>JSON 조회·저장·업로드와 진행 상태, Promise 기반 비동기 처리</td></tr>
+    <tr><td>컴포넌트 인스턴스</td><td><code>$p.get('id')</code>로 얻는 각 컴포넌트의 값·목록·상태·렌더링 API</td></tr>
+  </table>
+
+  <h4>D15-1. <code>$p</code> — 현재 화면의 경계</h4>
+  <table>
+    <tr><th>호출</th><th>용도</th><th>주의사항</th></tr>
+    <tr><td><code>$p.get(id)</code></td><td>현재 화면의 컴포넌트 또는 요소 조회</td><td>같은 ID가 다른 Frame에 있어도 현재 화면 안에서만 찾습니다.</td></tr>
+    <tr><td><code>$p.findAll(selector)</code></td><td>현재 화면 안의 여러 요소 조회</td><td>공개 컴포넌트 API로 해결할 수 없는 단순 표시 제어에 사용합니다.</td></tr>
+    <tr><td><code>$p.getParameter()</code></td><td>Frame·탭·팝업으로 전달된 초기값 조회</td><td>값이 없으면 빈 객체이므로 개별 키를 확인합니다.</td></tr>
+    <tr><td><code>$p.getParent()</code></td><td>부모 Frame 요소 조회</td><td>부모 기능은 <code>getScope()</code>를 거쳐 호출합니다.</td></tr>
+    <tr><td><code>$p.openPop(option)</code></td><td>레이어 팝업 열기</td><td>결과는 callback으로 받고 팝업은 <code>$p.close(value)</code>로 닫습니다.</td></tr>
+    <tr><td><code>$p.openWin(option)</code></td><td>독립 브라우저 창 열기</td><td>원래 화면을 계속 보아야 하는 업무에 제한적으로 사용합니다.</td></tr>
+    <tr><td><code>$p.code(config, callback)</code></td><td>공통 코드 목록 바인딩</td><td>Selectbox·Combobox·Grid 코드셀을 한 번에 설정할 수 있습니다. 옵션은 공통코드 그룹 <code>{ code }</code> 또는 업무 쿼리 <code>{ queryId, body }</code>이고, <code>allOption</code>·<code>selectedValue</code>·<code>cdField</code>·<code>nmField</code>를 더할 수 있습니다. 그 밖의 키는 무시되어 목록이 비게 됩니다.</td></tr>
+  </table>
+  <pre><code>$p.onpageload = function() {
+  var _param = $p.getParameter();
+  $p.get('ipt_keyword').setValue(_param.keyword || '');
+
+  $p.code({
+    'cmb_useYn': { code: 'USE_YN' },
+    'cmb_type':  { queryId: 'selectItemTypeCombo', allOption: { value: '', label: '전체' } }
+  }, $p.fn_search);
+};</code></pre>
+
+  <h4>D15-2. <code>moca.$g</code> — 메시지·값·표시 유틸리티</h4>
+  <table>
+    <tr><th>분류</th><th>대표 API</th><th>적용 예</th></tr>
+    <tr><td>사용자 메시지</td><td><code>alert</code>, <code>error</code>, <code>confirm</code></td><td>완료·실패 안내와 삭제 확인</td></tr>
+    <tr><td>값 판정</td><td><code>isEmpty</code>, <code>isNumeric</code>, <code>nul</code>, <code>getNumber</code></td><td>입력값 검사와 안전한 기본값</td></tr>
+    <tr><td>표시 변환</td><td><code>comma</code>, <code>phoneWithDashFormatter</code>, <code>percentFormatter</code></td><td><code>data-m-displayfunction</code>에 연결</td></tr>
+    <tr><td>화면·환경</td><td><code>getUserInfo</code>, <code>isMobileView</code></td><td>현재 사용자 표시와 폭 기반 UI 분기</td></tr>
+    <tr><td>안전한 문자열</td><td><code>escapeHtml</code>, <code>escapeAttr</code>, <code>sanitizeHtml</code></td><td>문자·속성·제한된 HTML 문맥별 처리</td></tr>
+  </table>
+  <pre><code>$p.fn_delete = function() {
+  moca.$g.confirm('선택한 항목을 삭제하시겠습니까?', async function() {
+    try {
+      await moca.$t.delete({
+        url: '/api/items',
+        data: { list: $p.get('grd_main').getSelectedRowJSON() }
+      });
+      await $p.fn_search();
+    } catch (e) {
+      moca.$g.error('삭제 처리 중 오류가 발생했습니다.');
+    }
+  });
+};</code></pre>
+
+  <h4>D15-3. <code>moca.$g.date</code> — 숫자 문자열 날짜 규약</h4>
+  <p>날짜 값은 <code>yyyyMMdd</code>, 연월은 <code>yyyyMM</code>, 일시는 <code>yyyyMMddHHmmss</code> 숫자 문자열을 사용합니다.
+    화면 표시 형식은 값 자체와 분리하고 <code>format()</code> 또는 컴포넌트 표시 속성으로 지정합니다.</p>
+  <table>
+    <tr><th>목적</th><th>API</th><th>예</th></tr>
+    <tr><td>오늘·현재시각</td><td><code>getToday([pattern])</code></td><td><code>getToday()</code> → <code>20260804</code></td></tr>
+    <tr><td>표시 형식</td><td><code>format(value, pattern)</code></td><td><code>format('20260804','yyyy-MM-dd')</code></td></tr>
+    <tr><td>일·월 계산</td><td><code>addDay</code>, <code>addMonth</code>, <code>addYm</code></td><td>일주일 전, 다음달 말일 보정</td></tr>
+    <tr><td>기간 계산</td><td><code>diffDays</code>, <code>diffMonths</code></td><td>두 일자 간 일수와 두 연월 간 개월 수</td></tr>
+    <tr><td>기간 경계</td><td><code>getFirstDayOfMonth</code>, <code>getLastDayOfMonth</code>, <code>getQuarterTerm</code></td><td>월간·분기 조회조건 생성</td></tr>
+    <tr><td>검증</td><td><code>isDate</code>, <code>isTime</code>, <code>inRange</code></td><td>실재 일자와 선택 가능 범위 확인</td></tr>
+  </table>
+  <pre><code>var _today = moca.$g.date.getToday();
+$p.get('cal_from').setValue(moca.$g.date.addDay(_today, -7));
+$p.get('cal_to').setValue(_today);
+
+var _label = moca.$g.date.format(_today, 'yyyy년 M월 d일 (E)');</code></pre>
+
+  <h4>D15-4. <code>moca.$t</code> — 공통 통신</h4>
+  <table>
+    <tr><th>메서드</th><th>용도</th><th>주요 입력·반환</th></tr>
+    <tr><td><code>exe(options)</code></td><td>일반 조회·저장</td><td><code>url</code>, <code>data</code>, <code>callback</code>, <code>progress</code>, Promise</td></tr>
+    <tr><td><code>insert(options)</code></td><td>단건 등록</td><td><code>data.list</code>에 생성 상태를 부여하고 완료 메시지를 처리합니다.</td></tr>
+    <tr><td><code>update(options)</code></td><td>단건 수정</td><td><code>data.list</code>에 수정 상태를 부여합니다.</td></tr>
+    <tr><td><code>delete(options)</code></td><td>단건 삭제</td><td><code>data.list</code>에 삭제 상태를 부여합니다.</td></tr>
+    <tr><td><code>upload(options)</code></td><td>파일 업로드</td><td><code>formData</code>를 전달하고 공통 진행·오류 처리를 사용합니다.</td></tr>
+    <tr><td><code>getResList(res, ids)</code></td><td>다중 목록 응답 추출</td><td>조회 식별자 목록에 해당하는 배열을 반환합니다.</td></tr>
+    <tr><td><code>getResOne(res, key)</code></td><td>단건 응답 추출</td><td>지정 키 또는 기본 단건 데이터를 반환합니다.</td></tr>
+  </table>
+  <pre><code>$p.fn_load = async function() {
+  var _result = await moca.$t.exe({
+    url: '/api/items',
+    data: { keyword: $p.get('ipt_keyword').getValue() },
+    progressMsg: '조회 중입니다.'
+  });
+  $p.get('grd_main').drawGrid(_result.items || []);
+};</code></pre>
+  <p><code>callback</code>과 <code>await</code>를 모두 지원하지만 한 함수 안에서는 한 방식을 선택합니다.
+    여러 요청을 순서대로 처리하거나 오류를 한 곳에서 다룰 때는 <code>async/await</code>가 읽기 쉽습니다.</p>
+
+  <h4>D15-5. 데이터 계약과 오류 처리</h4>
+  <table>
+    <tr><th>계약 항목</th><th>화면에서 정할 내용</th></tr>
+    <tr><td>요청</td><td>필드명, 자료형, 필수값, 날짜 형식, 페이징 번호를 명확히 합니다.</td></tr>
+    <tr><td>성공 응답</td><td>목록 배열, 단건 객체, 총건수, 업무 메시지의 위치를 고정합니다.</td></tr>
+    <tr><td>빈 결과</td><td>목록은 빈 배열, 단건은 빈 객체 또는 null 중 하나로 일관되게 처리합니다.</td></tr>
+    <tr><td>검증 오류</td><td>사용자가 수정할 수 있는 항목과 메시지를 구분하여 표시합니다.</td></tr>
+    <tr><td>인증·권한 오류</td><td>공통 흐름에 맡기고 화면이 임의로 성공 상태를 만들지 않습니다.</td></tr>
+    <tr><td>재시도</td><td>중복 저장 가능성이 있는 요청은 자동 재시도하지 않습니다.</td></tr>
+  </table>
+
+  <h4>연동 원칙</h4>
+  <ul>
+    <li>MOCA 화면은 JSON 요청·응답 계약을 기준으로 하며 서버 구현 기술과 분리합니다.</li>
+    <li>공통 통신 API를 사용하면 진행 표시, 오류 처리, CSRF 헤더와 응답 처리를 일관되게 적용할 수 있습니다.</li>
+    <li>특정 시스템의 URL·필드·인증 규칙은 프로젝트 설정이나 연동 어댑터에서 관리합니다.</li>
+    <li>화면마다 진행 레이어와 오류 알림을 새로 만들지 말고 공통 통신 흐름을 사용합니다.</li>
+    <li>전체 옵션과 반환 형식은 <a href="moca-api.html">MOCA API 문서</a>에서 확인합니다.</li>
+  </ul>
+</section>
+
+<section id="d-config">
+  <h3><span class="num">D16.</span>설정·테마·접근성</h3>
+  <p>프로젝트 공통값은 화면마다 반복하지 않고 MOCA 설정에 둡니다. 개별 화면 속성은 해당 화면만 달라야 할 때 사용하며,
+    테마와 접근성은 기능 구현이 끝난 뒤가 아니라 컴포넌트 선택과 화면 구조 단계에서 함께 결정합니다.</p>
+  <h4>프로젝트 설정</h4>
+  <table>
+    <tr><th>설정</th><th>용도</th><th>개별 화면 재정의</th></tr>
+    <tr><td><code>mocaHome</code>, <code>vendorHome</code></td><td>MOCA 엔진과 외부 라이브러리의 기준경로</td><td>하지 않음</td></tr>
+    <tr><td><code>componentSize</code></td><td>Input·Selectbox 등 컴포넌트 종류별 공통 폭</td><td>요소의 width 속성·스타일</td></tr>
+    <tr><td><code>calendarDateRange</code></td><td>프로젝트 공통 최소·최대 일자</td><td><code>data-m-datemin</code>, <code>data-m-datemax</code></td></tr>
+    <tr><td><code>fileUploadPopup</code></td><td>프로젝트 공통 파일 선택·업로드 화면</td><td><code>data-m-uploadurl</code></td></tr>
+    <tr><td><code>loginUrl</code></td><td>인증 만료 시 이동할 로그인 화면</td><td>공통 처리 권장</td></tr>
+    <tr><td><code>idleLock</code></td><td>무활동 시간이 지난 뒤 화면 잠금</td><td>공통 처리 권장</td></tr>
+    <tr><td><code>winShell</code></td><td><code>$p.openWin()</code>이 사용할 창 컨테이너</td><td>호출 옵션의 화면 URL</td></tr>
+  </table>
+  <pre><code>var mconfig = {
+  mocaHome: '/vendor/moca',
+  vendorHome: '/vendor',
+  componentSize: {
+    input: '180px',
+    selectbox: '180px',
+    inputCalendar: '150px'
+  },
+  calendarDateRange: { min:'20000101', max:'20991231' },
+  loginUrl: '/login.html'
+};</code></pre>
+  <div class="note"><b>설정 우선순위</b> — 달력 범위와 파일 업로드 화면처럼 공통값과 화면 속성이 모두 있는 기능은
+    엔진 기본값 → 프로젝트 설정 → 개별 화면 속성 순으로 구체화됩니다.</div>
+
+  <h4>테마</h4>
+  <p>색상은 의미 기반 테마 변수로 정의하고 컴포넌트는 동일한 변수를 사용합니다. 새 화면은 다크·라이트·고대비에서
+    텍스트, 경계, 선택, 오류 상태가 구분되는지 확인합니다.</p>
+  <table>
+    <tr><th>의미</th><th>확인 대상</th><th>판정 기준</th></tr>
+    <tr><td>기본 본문</td><td>페이지·Form·Grid의 문자와 배경</td><td>장시간 읽어도 구분되고 비활성 문자와 혼동되지 않아야 합니다.</td></tr>
+    <tr><td>강조·선택</td><td>선택행, 활성 탭, 주요 버튼</td><td>색상뿐 아니라 테두리·굵기·아이콘으로도 상태가 드러나야 합니다.</td></tr>
+    <tr><td>오류·경고</td><td>필수값, 유효성 오류, 경고 메시지</td><td>성공·정보 상태와 명확히 구분되어야 합니다.</td></tr>
+    <tr><td>포커스</td><td>입력, 버튼, Grid 셀, 팝업</td><td>배경색이 달라도 키보드 포커스 윤곽이 보여야 합니다.</td></tr>
+    <tr><td>시각화</td><td>Echart 범례와 계열색</td><td>고대비와 색각 차이에서도 계열을 구별할 수 있어야 합니다.</td></tr>
+  </table>
+
+  <h4>반응형 화면</h4>
+  <p>CSS와 JavaScript가 서로 다른 폭 기준을 사용하면 같은 화면에서 표시와 동작이 어긋납니다.
+    코드에서 폭 기반 동작을 결정할 때는 <code>moca.$g.isMobileView(element)</code>를 사용합니다.</p>
+  <ul>
+    <li>목록·상세 화면의 상세 칸에는 <code>data-m-mobileview="pop"</code>을 적용합니다.</li>
+    <li>좁은 화면에서 중요도가 낮은 Grid 열은 <code>data-m-mobilehide="true"</code>로 숨깁니다.</li>
+    <li>가로 Layout을 세로로 전환할 때 필요한 칸 높이는 <code>data-m-mobileheight</code>로 지정합니다.</li>
+    <li>모바일에 같은 정보를 별도 마크업으로 복제하지 말고 동일한 컴포넌트의 배치와 표시 속성을 조정합니다.</li>
+  </ul>
+
+  <h4>접근성</h4>
+  <table>
+    <tr><th>검사 항목</th><th>구현 기준</th></tr>
+    <tr><td>키보드 이동</td><td>Tab 순서가 화면의 읽기 순서와 일치하고, 주요 기능을 마우스 없이 실행할 수 있어야 합니다.</td></tr>
+    <tr><td>포커스 이동</td><td>팝업이 열리면 팝업 안으로, 닫히면 열었던 요소로 포커스가 돌아와야 합니다.</td></tr>
+    <tr><td>이름과 설명</td><td>아이콘만 있는 버튼에는 기능을 알 수 있는 이름을 제공하고 입력에는 연결된 라벨을 둡니다.</td></tr>
+    <tr><td>오류 안내</td><td>오류가 난 항목을 문자로 설명하고 확인 후 해당 입력으로 포커스를 이동합니다.</td></tr>
+    <tr><td>상태 표현</td><td>선택·필수·오류·비활성 상태를 색상 하나에만 의존하지 않습니다.</td></tr>
+    <tr><td>명도대비</td><td>본문, 보조문자, 경계선, 포커스 윤곽이 각 테마에서 식별되는지 확인합니다.</td></tr>
+    <tr><td>확대·축소</td><td>브라우저 확대 시 문자가 잘리거나 주요 버튼이 화면 밖으로 사라지지 않아야 합니다.</td></tr>
+  </table>
+  <h4>화면 완료 전 조합 검사</h4>
+  <ol>
+    <li>프로젝트 공통값을 화면마다 중복 선언하지 않았는지 확인합니다.</li>
+    <li>넓은 화면과 좁은 화면에서 정보 우선순위와 동작이 유지되는지 확인합니다.</li>
+    <li>라이트·다크·고대비 테마에서 선택·오류·포커스를 구분합니다.</li>
+    <li>키보드만으로 검색, 행 선택, 편집, 저장, 팝업 닫기를 수행합니다.</li>
+  </ol>
+</section>
+
+<section id="d-security">
+  <h3><span class="num">D17.</span>프론트엔드 보안과 서버 연동 계약</h3>
+  <p>MOCA는 화면 렌더링과 공통 통신에서 반복되는 보안 처리를 제공합니다. 서버는 인증·권한·토큰 검증과 업로드 정책을
+    반드시 별도로 적용해야 하며, 화면에서 버튼을 숨기는 것만으로 권한을 보장할 수 없습니다.</p>
+
+  <h4>보안 책임 경계</h4>
+  <table>
+    <tr><th>영역</th><th>MOCA 화면의 책임</th><th>서버 연동 계약</th></tr>
+    <tr><td>출력</td><td>외부 값을 문맥에 맞게 텍스트·속성·제한된 HTML로 처리</td><td>저장된 값도 신뢰하지 않고 응답 형식과 자료형을 보장</td></tr>
+    <tr><td>요청</td><td>공통 통신을 사용하고 CSRF 토큰 헤더를 전달</td><td>상태 변경 요청마다 토큰의 유효성과 사용자 세션을 검증</td></tr>
+    <tr><td>인증</td><td>만료 응답을 공통 흐름으로 처리하고 로그인 화면으로 이동</td><td>보호 자원 접근 전 인증 상태를 판정</td></tr>
+    <tr><td>권한</td><td>권한에 따라 버튼·메뉴를 표시하여 잘못된 조작을 줄임</td><td>모든 조회·변경 요청에서 최종 권한을 다시 판정</td></tr>
+    <tr><td>파일</td><td>허용 확장자·크기 안내와 선택 단계 검증</td><td>파일 내용·크기·이름·저장경로를 최종 검증</td></tr>
+  </table>
+
+  <h4>XSS 무해화</h4>
+  <ul>
+    <li>Grid·Form·Input·팝업·탭·위젯 등 공통 렌더링 경로는 외부 값을 무해화합니다.</li>
+    <li>화면에서 직접 문자열을 그릴 때 일반 텍스트는 <code>textContent</code>를 사용합니다.</li>
+    <li>표시용 HTML이 필요하면 <code>moca.$g.sanitizeHtml()</code>, 속성값은 <code>moca.$g.escapeAttr()</code>을 사용합니다.</li>
+  </ul>
+  <pre><code>// 일반 텍스트
+element.textContent = row.TITLE;
+
+// 제한된 표시 마크업
+element.innerHTML = moca.$g.sanitizeHtml(row.CONTENT);</code></pre>
+
+  <h4>CSRF 연동</h4>
+  <table>
+    <tr><th>구간</th><th>요구사항</th></tr>
+    <tr><td>서버</td><td>사용자 세션과 연결된 CSRF 토큰을 발급하고 상태 변경 요청의 토큰을 검증합니다.</td></tr>
+    <tr><td>MOCA 통신</td><td><code>moca.$t</code>를 사용하면 토큰 헤더를 공통으로 첨부합니다.</td></tr>
+    <tr><td>직접 통신</td><td>불가피하게 직접 요청할 때 <code>moca.$g.csrfHeaders()</code>로 헤더를 구성합니다.</td></tr>
+  </table>
+  <pre><code>// 공통 통신을 사용할 때 토큰 헤더는 자동 적용됩니다.
+await moca.$t.exe({
+  url: '/api/items',
+  data: { item: _item }
+});
+
+// 직접 요청이 불가피한 경우에만 헤더를 명시합니다.
+await fetch('/api/items', {
+  method: 'POST',
+  headers: moca.$g.csrfHeaders({ 'Content-Type':'application/json' }),
+  body: JSON.stringify({ item:_item })
+});</code></pre>
+
+  <h4>인증과 권한</h4>
+  <ul>
+    <li>인증 만료 응답은 공통 처리하여 로그인 화면으로 이동할 수 있습니다.</li>
+    <li>조회·저장·삭제·파일 요청의 최종 권한은 서버에서 판정합니다.</li>
+    <li>공개 데이터는 명시적으로 구분하고, 기본값은 인증이 필요한 상태로 설계합니다.</li>
+  </ul>
+
+  <h4>파일 업로드</h4>
+  <ul>
+    <li>클라이언트 제한은 사용성 보조이며 최종 파일형식·크기·경로 검증은 서버에서 수행합니다.</li>
+    <li>실행 가능한 형식, 이중확장자, 경로 이탈을 차단하고 저장 파일명은 안전하게 변환합니다.</li>
+    <li>화면에 표시하는 원본 파일명도 외부 입력값으로 취급합니다.</li>
+  </ul>
+
+  <h4>민감정보와 오류 메시지</h4>
+  <ul>
+    <li>비밀번호, 토큰, 개인식별정보를 URL 파라미터나 화면 로그에 넣지 않습니다.</li>
+    <li>오류 알림에는 사용자가 다음 행동을 결정하는 데 필요한 정보만 표시합니다.</li>
+    <li>통신 실패 응답의 원문을 그대로 HTML로 출력하지 않습니다.</li>
+    <li>브라우저 저장소에는 화면 기능에 꼭 필요한 최소 정보만 보관하고 만료 흐름을 둡니다.</li>
+  </ul>
+
+  <h4>보안 연동 완료 체크</h4>
+  <ol>
+    <li>외부 값이 들어가는 모든 위치를 텍스트·속성·HTML 문맥으로 구분했는가?</li>
+    <li>상태를 바꾸는 요청이 공통 통신 또는 CSRF 헤더를 사용하는가?</li>
+    <li>화면의 버튼 표시와 별개로 서버가 조회·저장·삭제 권한을 검증하는가?</li>
+    <li>인증 만료 시 부분 화면에 오류만 남지 않고 공통 로그인 흐름으로 이동하는가?</li>
+    <li>업로드 제한이 화면 안내에만 머물지 않고 서버에서도 검증되는가?</li>
+    <li>오류 메시지와 로그에 민감정보가 포함되지 않는가?</li>
+  </ol>
+</section>
+
+<section id="d-troubleshooting">
+  <h3><span class="num">D18.</span>문제 해결과 체크리스트</h3>
+  <p>증상부터 코드를 넓게 바꾸기보다 로드 → 스코프 → 선언 → 데이터 → 상태 → 반응형 순서로 범위를 좁힙니다.
+    같은 ID가 여러 화면에 있을 수 있으므로 오류가 발생한 Frame과 그 화면의 <code>$p</code>를 먼저 확인합니다.</p>
+
+  <h4>D18-1. 진단 순서</h4>
+  <ol>
+    <li><b>화면 로드</b> — HTML과 필요한 리소스 요청이 성공했고 <code>$p.onpageload</code>까지 실행되었는지 확인합니다.</li>
+    <li><b>화면 스코프</b> — 현재 화면의 <code>$p.get(id)</code>가 기대한 컴포넌트를 반환하는지 확인합니다.</li>
+    <li><b>컴포넌트 선언</b> — <code>data-m-type</code>, 구조 태그와 연결 ID를 확인합니다.</li>
+    <li><b>입력 데이터</b> — API 응답의 필드명·자료형·배열 위치가 컴포넌트 계약과 맞는지 확인합니다.</li>
+    <li><b>상태 전환</b> — 읽기·신규·수정 상태와 선택행, Grid의 C/U/D 상태를 확인합니다.</li>
+    <li><b>폭과 테마</b> — 넓은 화면에서 정상인 뒤 좁은 화면과 각 테마에서 같은 기능을 확인합니다.</li>
+  </ol>
+
+  <h4>D18-2. 증상별 확인표</h4>
+  <table>
+    <tr><th>증상</th><th>먼저 확인할 내용</th><th>관련 절</th></tr>
+    <tr><td>입력 컴포넌트가 기본 브라우저 모양</td><td><code>data-m-type</code> 값의 철자와, 해당 영역이 MOCA 화면으로 정상 로드되었는지 확인합니다.</td><td>D8, D10</td></tr>
+    <tr><td>컴포넌트 인스턴스를 찾지 못함</td><td>ID 오타, 현재 Frame, <code>$p.get(id)</code> 호출 시점을 확인합니다.</td><td>D4, D5</td></tr>
+    <tr><td>다른 화면의 같은 ID가 선택됨</td><td>전역 탐색 대신 현재 화면의 <code>$p.get(id)</code>를 사용하는지 확인합니다.</td><td>D5</td></tr>
+    <tr><td>부모 화면 함수 호출 오류</td><td><code>$p.getParent().getScope()</code> 경로와 부모 로드 완료 여부를 확인합니다.</td><td>D5, D6</td></tr>
+    <tr><td>자식 값을 너무 일찍 읽음</td><td>자식 Frame의 <code>onpageload</code> 완료 뒤 호출되는 구조인지 확인합니다.</td><td>D6</td></tr>
+    <tr><td>Layout 높이가 0이거나 겹침</td><td>루트·하위 <code>data-m-layout-part</code>와 직계 자식 구조를 확인합니다.</td><td>D7, D9</td></tr>
+    <tr><td>좁은 화면에서 상세가 열리지 않음</td><td><code>data-m-mobileview="pop"</code>, Layout 칸 구조, 상세 표시 트리거를 확인합니다.</td><td>D7, D16</td></tr>
+    <tr><td>Grid가 비어 있음</td><td>응답의 실제 배열, 필드명, <code>drawGrid</code>에 전달한 값을 확인합니다.</td><td>D11, D15</td></tr>
+    <tr><td>Grid 수정행이 저장 대상에 없음</td><td>DOM을 직접 바꾸지 않고 <code>setCellData()</code>로 값을 반영했는지 확인합니다.</td><td>D11, D14</td></tr>
+    <tr><td>Form과 Grid 값이 다름</td><td><code>data-m-refgrid</code>, 필드의 <code>data-m-ref</code>, 선택행을 확인합니다.</td><td>D10, D14</td></tr>
+    <tr><td>Selectbox 라벨이 비거나 코드만 보임</td><td>목록의 코드·명칭 키와 <code>data-m-valuefield</code>·<code>data-m-labelfield</code>를 확인합니다.</td><td>D10</td></tr>
+    <tr><td>달력 입력을 확정할 수 없음</td><td>값 형식과 <code>data-m-datemin</code>·<code>data-m-datemax</code> 범위를 확인합니다.</td><td>D10, D15</td></tr>
+    <tr><td>팝업 callback이 호출되지 않음</td><td>팝업이 취소 <code>$p.close()</code>가 아니라 <code>$p.close(value)</code>로 닫혔는지 확인합니다.</td><td>D14, D15</td></tr>
+    <tr><td>Echart 크기가 맞지 않음</td><td>부모 Layout 크기 확정 후 렌더되었는지, 필요하면 <code>resize()</code>를 호출했는지 확인합니다.</td><td>D12</td></tr>
+    <tr><td>상태 변경 요청이 거부됨</td><td>공통 통신 사용 여부, 인증 상태와 CSRF 헤더를 확인합니다.</td><td>D15, D17</td></tr>
+    <tr><td>자동완성 후보가 없음</td><td>HTML·JavaScript 파일인지, 상태표시줄에 MOCA 활성 상태가 표시되는지 확인합니다.</td><td>D3</td></tr>
+    <tr><td>미리보기와 실행화면이 다름</td><td>원본 미리보기와 런타임 미리보기의 차이, 프로젝트 설정 로드 여부를 확인합니다.</td><td>D3, D16</td></tr>
+  </table>
+
+  <h4>D18-3. 구현 단계별 완료 체크리스트</h4>
+  <table>
+    <tr><th>단계</th><th>완료 기준</th></tr>
+    <tr><td>골격</td><td>Layout의 모든 직계 자식이 칸으로 선언되고 목록·상세·도구영역의 책임이 분리되었습니다.</td></tr>
+    <tr><td>컴포넌트</td><td>주요 속성, 이벤트 함수, 컴포넌트 간 연결 ID가 정확합니다.</td></tr>
+    <tr><td>생명주기</td><td>초기 조회는 <code>onpageload</code>, 재활성화와 정리는 해당 훅에 배치되었습니다.</td></tr>
+    <tr><td>데이터</td><td>요청·응답 필드, 날짜 형식, 빈 결과, 페이징 총건수의 계약이 정해졌습니다.</td></tr>
+    <tr><td>편집</td><td>필수값 검증, 신규·수정·삭제 상태, 취소 복구, 중복 저장 방지가 동작합니다.</td></tr>
+    <tr><td>보안</td><td>출력 무해화, CSRF, 인증·권한, 업로드 제한의 화면·서버 책임이 확인되었습니다.</td></tr>
+    <tr><td>사용성</td><td>좁은 화면, 테마, 키보드, 포커스, 빈 데이터와 오류 상황을 확인했습니다.</td></tr>
+  </table>
+
+  <h4>최종 확인</h4>
+  <ol>
+    <li>화면 골격을 Layout으로 구성했는가?</li>
+    <li>기존 34종 컴포넌트에서 필요한 기능을 먼저 찾았는가?</li>
+    <li>함수와 상태를 <code>$p</code>에 두고 공개 API로 접근했는가?</li>
+    <li><code>data-m-*</code> 속성을 자동완성 또는 API 문서에서 확인했는가?</li>
+    <li>직접 DOM에 외부 값을 넣는 위치를 안전하게 처리했는가?</li>
+    <li>넓은 화면과 좁은 화면에서 목록·상세 전환을 확인했는가?</li>
+    <li>다크·라이트·고대비에서 텍스트·아이콘·상태가 구분되는가?</li>
+    <li>키보드만으로 주요 입력과 버튼에 접근할 수 있는가?</li>
+    <li>조회 결과가 0건이거나 요청이 실패해도 화면 상태가 일관되는가?</li>
+    <li>팝업 취소, 편집 취소, 탭 전환 뒤 복귀 흐름을 확인했는가?</li>
+    <li>콘솔 오류 없이 화면 로드와 주요 사용자 흐름이 끝나는가?</li>
+  </ol>
+</section>
+
+<div class="doc-foot">
+  MOCA 사용자 가이드 &amp; 개발자 가이드 · v4.4 · 2026-09-29
+  &nbsp;|&nbsp; <a href="moca-api.html">MOCA API 문서</a>
+  &nbsp;|&nbsp; teammoca.co.kr
+</div>
+
+</div>
+</body>
+</html>

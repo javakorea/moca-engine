@@ -1,0 +1,144 @@
+@charset "UTF-8";
+/*
+ * pptviewer — PPT 뷰어 스타일 (plugins/pptviewer.js 전용)
+ * --------------------------------------------------------------------------
+ * 슬라이드 내부는 벤더가 pptx 에서 뽑아낸 인라인 스타일로 그린다 — 덮지 않는다.
+ * 여기서는 껍데기(툴바·안내·스크롤·슬라이드 그림자)만 맡는다.
+ */
+
+.moca_pptviewer {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	background: var(--c-bg);
+	border: 1px solid var(--c-border);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+.moca_ppt_toolbar {
+	flex: 0 0 auto;
+	display: flex; align-items: center; gap: 5px;
+	padding: 6px 8px;
+	background: var(--c-surface);
+	border-bottom: 1px solid var(--c-border);
+	color: var(--c-text); font-size: 12px; flex-wrap: wrap;
+}
+.moca_ppt_toolbar .moca_ppt_sp { flex: 1 1 auto; }
+.moca_ppt_btn {
+	display: inline-flex; align-items: center; justify-content: center;
+	min-width: 28px; height: 26px; padding: 0 7px;
+	background: var(--c-bg-elevated, var(--c-bg));
+	color: var(--c-text);
+	border: 1px solid var(--c-border-dark);
+	border-radius: 3px; font-size: 12px; line-height: 1; cursor: pointer;
+}
+.moca_ppt_btn:hover { border-color: var(--c-primary); color: var(--c-primary); }
+.moca_ppt_btn:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+/* 배율 표시 = [폭 맞춤] 버튼 — 테두리·배경 없이 글자만(pdfviewer·docviewer 와 같은 규약) */
+.moca_ppt_zoomval { padding: 0; border: 0; background: none; font: inherit; font-size: 12px; cursor: pointer; }
+.moca_ppt_zoomval:hover { color: var(--c-primary); text-decoration: underline; }
+/* ★ 폭 고정 — 값이 길어져도 툴바가 밀리지 않게(배율 100%→250%) */
+.moca_ppt_pos, .moca_ppt_zoomval {
+	color: var(--c-text-sub); text-align: center;
+	display: inline-block; flex: 0 0 46px; width: 46px;
+	overflow: hidden; white-space: nowrap;
+}
+.moca_ppt_pageinput {
+	width: 44px; height: 26px; padding: 0 4px;
+	background: var(--c-bg-input, var(--c-bg));
+	color: var(--c-text);
+	border: 1px solid var(--c-border-dark);
+	border-radius: 3px; font-size: 12px; text-align: center;
+}
+
+/* 재현 한계 안내 — 이 뷰어는 "내용 확인용"이라는 것을 화면에서 먼저 알린다 */
+.moca_ppt_notice {
+	flex: 0 0 auto;
+	padding: 5px 10px;
+	background: var(--c-primary-pale, rgba(0,240,255,.06));
+	border-bottom: 1px solid var(--c-border);
+	color: var(--c-text-sub);
+	font-size: 11.5px;
+}
+
+.moca_ppt_body {
+	flex: 1 1 auto; min-height: 0; overflow: auto;
+	padding: 12px 0; background: var(--c-bg);
+}
+.moca_ppt_stage { width: 100%; }
+
+/* 배율 상자 — 우리 소유. transform(배율)은 JS 가 여기에만 건다(자리 잡기는 stage). */
+.moca_ppt_scalebox { display: block; }
+
+/* ★ 벤더 wrapper 의 자기관리 인라인을 무력화한다.
+   pptx-preview 는 wrapper 에 고정 높이(한 장 크기)·overflow-y:auto·창 폭 기준 transform·검은 배경을
+   **인라인으로 계속 다시 쓴다.** 그대로 두면 ① 슬라이드가 한 장 높이 안에서 잘리고(그 아래는 빈 공간)
+   ② 우리 배율과 벤더 배율이 겹쳐 크기가 틀어진다(폰 실측 사고). 인라인보다 세게(!important) 눌러
+   wrapper 를 "자연 크기로 다 그리는 통"으로만 쓴다 — 배율·스크롤·자리는 전부 우리 몫이다. */
+.moca_ppt_scalebox > .pptx-preview-wrapper {
+	width: auto !important; height: auto !important;
+	overflow: visible !important;
+	transform: none !important;
+	margin: 0 !important;
+	background: transparent !important;
+}
+
+/* 벤더가 그린 슬라이드 — 배경은 문서가 정한다(테마로 덮지 않는다) */
+.moca_ppt_scalebox .pptx-preview-slide-wrapper {
+	margin: 0 auto 14px;
+	box-shadow: 0 1px 6px rgba(0,0,0,.45);
+	background: #ffffff;
+}
+
+.moca_ppt_msg { padding: 24px 16px; color: var(--c-text-sub); font-size: 13px; text-align: center; }
+.moca_ppt_msg.is_error { color: var(--c-danger, #ff6b6b); }
+
+@media (max-width: 768px) {
+	.moca_ppt_toolbar { gap: 4px; padding: 5px 6px; }
+	/* 폰(390px)에서 한 줄에 들어가도록 표시칸을 조인다 — 데스크톱은 46px 그대로.
+	   조작 버튼은 하나도 숨기지 않는다(옆 조작 패널이 접히므로 툴바가 유일한 수단이다). */
+	.moca_ppt_btn       { min-width: 26px; height: 24px; padding: 0 5px; }
+	.moca_ppt_pos       { flex-basis: 34px; width: 34px; }
+	.moca_ppt_zoomval   { flex-basis: 42px; width: 42px; }
+	.moca_ppt_pageinput { width: 38px; }
+	.moca_ppt_notice  { font-size: 11px; padding: 4px 8px; }
+	.moca_ppt_body    { padding: 8px 0; }
+}
+
+/* ★ 모바일 높이 규칙 (2026-08-27 폰 실측 → 2차 수정) ─────────────────────────
+   1차엔 height:72svh 로 못박았는데, 그러면 부모가 높이를 제대로 주는 화면에서도
+   **뷰어가 칸을 못 채운다**(탭 패널이 화면을 꽉 채워도 뷰어만 작게 남는다).
+   그래서 높이는 부모에게 맡기고(height:100%), 대신 **상한만** 둔다:
+   부모가 높이를 안 주는 화면(모바일 세로 스택 등)에서 height 가 auto 로 풀려
+   문서 전체 길이만큼 늘어나는 것을 여기서 막는다 — 그때만 상한이 작동한다. */
+@media (max-width: 768px) {
+	.moca_pptviewer {
+		max-height: 82vh;      /* svh 미지원 브라우저 대비 */
+		max-height: 82svh;
+		min-height: 240px;
+	}
+	/* ★ 레이아웃 칸(pane)으로 쓰일 때는 위 min-height 가 먹지 않는다 —
+	   `.moca_layout > .moca_layout_pane { min-height: 0 }` 이 더 구체적이기 때문이다.
+	   모바일에서 레이아웃이 세로로 쌓이면 뷰어 칸이 **내용 높이(2px)로 접혀** 거의 안 보였다
+	   (폭 500px 실측). 특이도를 올려 되찾는다. */
+	.moca_layout > .moca_layout_pane.moca_pptviewer {
+		min-height: 46vh;
+		min-height: 46svh;
+	}
+}
+
+/* ★ 스크롤 안정화 + 잡고 끌 수 있는 스크롤바 (2026-08-27)
+   이 뷰어들은 보이는 부분만 그리고 나머지는 자리표로 채운다. 내용이 바뀔 때마다 브라우저가
+   "보던 요소를 붙잡아 두려고" 스크롤 위치를 스스로 옮기는데(scroll anchoring), 폰의 관성
+   스크롤과 겹치면 그 보정이 쌓여 끝없이 밀려 올라간다 — 텍스트 뷰어에서 실제로 겪었다.
+   위치는 우리가 계산한 자리표가 정하므로 앵커링은 끈다.
+   폰 기본 오버레이 스크롤바는 가늘고 금세 사라져 손으로 잡을 수 없어 두껍게 만든다. */
+.moca_ppt_body { overflow-anchor: none; overscroll-behavior: contain; }
+
+/* 네이티브 스크롤바는 감춘다 — 엔진이 그리는 드래그 막대(.moca_dragbar)가 그 역할을 대신한다.
+   둘 다 보이면 막대가 두 줄로 겹친다. 휠·터치 스크롤은 그대로 동작한다. */
+.moca_ppt_body { scrollbar-width: none; }
+.moca_ppt_body::-webkit-scrollbar { width: 0; height: 0; }

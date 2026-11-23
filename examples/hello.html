@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Hello MOCA</title>
+</head>
+<script>
+/* 화면 함수는 모두 $p 아래에 둔다 — 화면마다 스코프가 분리된다 */
+$p.onpageload = function () {
+	$p.fn_search();
+};
+
+$p.fn_search = function () {
+	/* 실제 화면에서는 서버를 부른다: tran.exe({ url, data, callback }) — 여기서는 고정 데이터 */
+	var list = [
+		{ ID: 'U001', NAME: '김하나', DEPT: '개발팀',   JOIN_DT: '2024-03-02', USE_YN: '사용' },
+		{ ID: 'U002', NAME: '이두리', DEPT: '디자인팀', JOIN_DT: '2024-07-15', USE_YN: '사용' },
+		{ ID: 'U003', NAME: '박세나', DEPT: '영업팀',   JOIN_DT: '2025-01-08', USE_YN: '미사용' },
+		{ ID: 'U004', NAME: '최네오', DEPT: '개발팀',   JOIN_DT: '2025-05-21', USE_YN: '사용' },
+		{ ID: 'U005', NAME: '정다섯', DEPT: '기획팀',   JOIN_DT: '2025-09-30', USE_YN: '사용' }
+	];
+	$p.get('grd_user').drawGrid(list);
+};
+</script>
+<body onpageload="onpageload">
+	<!-- 왼쪽 목록(grid) 6 : 오른쪽 상세(form) 4 — 행을 고르면 폼이 그 행을 보여 준다 -->
+	<div data-m-type="layout" data-m-layout="h6:4">
+		<div data-m-layout-part="1" data-m-type="grid" id="grd_user" data-m-label="사용자 목록"
+			data-m-autoselectfirst="true" data-m-rowstatus="false" data-m-delcheck="false">
+			<div data-m-col="ID"      data-m-width="80px"  data-m-label="아이디" data-m-sortable="true" class="tac"></div>
+			<div data-m-col="NAME"    data-m-width="100px" data-m-label="이름"   data-m-sortable="true" data-m-filterable="true" class="tal"></div>
+			<div data-m-col="DEPT"                         data-m-label="부서"   data-m-filterable="true" class="tal"></div>
+			<div data-m-col="JOIN_DT" data-m-width="110px" data-m-label="입사일" data-m-sortable="true" class="tac"></div>
+			<div data-m-col="USE_YN"  data-m-width="80px"  data-m-label="상태"   class="tac"></div>
+		</div>
+		<div data-m-layout-part="2" data-m-type="form" data-m-variant="form" id="fom_user" data-m-label="상세"
+			data-m-refgrid="grd_user" data-m-readonly="true">
+			<div data-m-body="tbody">
+				<div data-m-row="tr"><div data-m-cell="th" class="tar">아이디</div><div data-m-cell="td"><div data-m-type="input" id="ipt_id" class="moca_input" data-m-ref="ID"></div></div></div>
+				<div data-m-row="tr"><div data-m-cell="th" class="tar">이름</div><div data-m-cell="td"><div data-m-type="input" id="ipt_name" class="moca_input" data-m-ref="NAME"></div></div></div>
+				<div data-m-row="tr"><div data-m-cell="th" class="tar">부서</div><div data-m-cell="td"><div data-m-type="input" id="ipt_dept" class="moca_input" data-m-ref="DEPT"></div></div></div>
+				<div data-m-row="tr"><div data-m-cell="th" class="tar">입사일</div><div data-m-cell="td"><div data-m-type="input" id="ipt_join" class="moca_input" data-m-ref="JOIN_DT"></div></div></div>
+				<div data-m-row="tr"><div data-m-cell="th" class="tar">상태</div><div data-m-cell="td"><div data-m-type="input" id="ipt_use" class="moca_input" data-m-ref="USE_YN"></div></div></div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

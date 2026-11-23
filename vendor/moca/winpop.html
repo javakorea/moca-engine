@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<!-- 이 창이 화면 저장소(mocaTop) — 같은 출처 iframe 에 안겨도(스튜디오 디자인뷰) 화면 변수 m$N 을 이 창에 둔다(moca.js) -->
+<meta name="moca-scope-root" content="1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOCA</title>
+
+<!-- ★ 엔진 공용 화면 셸 (2026-10-16) — ?src=/system/<프로젝트>/ui/…/화면.html
+     프로젝트마다 winpop.html 을 따로 만들지 않아도 된다: 이 셸이 화면 경로에서 프로젝트 폴더(…/ui/ 앞)를 찾아
+     그 프로젝트 index.html 의 <head> 에 걸린 CSS·스크립트(link·script src)를 **같은 순서로** 따라 싣는다.
+     그래서 프로젝트가 index.html 에 CSS 를 더하면 여기도 저절로 따라온다 — 설정할 것이 없다.
+     index.html 이 다른 이름이면 ?home=/system/<프로젝트>/ 와 ?index=파일명 으로 준다.
+     인라인 <script> 는 싣지 않는다(SPA 전용 부트 — 메뉴·헤더·테마 단추 등). 테마만 아래 fn_loadTheme 가 맞춘다.
+     쓰는 곳: 스튜디오·IntelliSense 디자인뷰(렌더링). 프로젝트에 자기 winpop.html 이 있으면 $p.openWin 은 계속 그것을 쓴다. -->
+<script>
+function fn_beacon(pState, pMsg) {
+	try { if (window.parent !== window) window.parent.postMessage({ moca: 'winpop', state: pState, msg: String(pMsg || '') }, '*'); } catch (e) { /* 부모 없음/차단 */ }
+}
+var _winLoaded = false;
+function fn_showError(pMsg) {
+	if (_winLoaded) { console.warn('[winpop] 화면이 뜬 뒤의 오류(화면은 그대로 둔다):', pMsg); return; }
+	var _host = document.getElementById('winRoot');
+	if (_host) _host.innerHTML = '<div class="moca_popup_loading" style="white-space:pre-wrap;">화면을 열지 못했습니다.\n' + String(pMsg || '').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>';
+	else window._winPendingError = pMsg;
+	fn_beacon('error', pMsg);
+}
+fn_beacon('alive');
+window.addEventListener('error', function (e) { fn_showError((e.filename ? e.filename.split('/').pop() + ':' + e.lineno + ' — ' : '') + (e.message || e.error)); });
+window.addEventListener('unhandledrejection', function (e) { fn_showError(e.reason && (e.reason.message || e.reason) || 'unhandled rejection'); });
+
+/* 프로젝트 index.html 의 머리를 따라 싣는다 — 파서가 멈춘 지금(head) document.write 해야 스크립트 순서·스타일 적용이 index 와 같다 */
+(function () {
+	var _q = new URLSearchParams(location.search);
+	var _src = _q.get('src') || '';
+	var _home = _q.get('home');
+	if (!_home) { var _m = _src.match(/^(.*?\/)ui\//); _home = _m ? _m[1] : ''; }
+	if (_home && _home.charAt(_home.length - 1) !== '/') _home += '/';
+	window._winHome = _home;
+	var _engine = location.pathname.replace(/[^/]*$/, '');          // 이 셸이 있는 곳 = 엔진 폴더(/vendor/moca/)
+	var _out = '';
+	if (!_home) { window._winPendingError = '화면 경로에서 프로젝트 폴더를 찾지 못했습니다(…/ui/ 아래 화면이어야 합니다). ?home= 으로 주세요: ' + _src; }
+	else {
+		var _idx = _home + (_q.get('index') || 'index.html');
+		try {
+			var _x = new XMLHttpRequest(); _x.open('GET', _idx, false); _x.send();
+			if (_x.status !== 200) throw new Error(_idx + ' 를 읽지 못했습니다(HTTP ' + _x.status + ')');
+			var _d = new DOMParser().parseFromString(_x.responseText, 'text/html');
+			var _base = location.origin + _home;
+			_d.head.querySelectorAll('link[rel~="stylesheet"], link[rel~="icon"], script[src]').forEach(function (n) {
+				var _a = n.tagName === 'LINK' ? 'href' : 'src';
+				var _u = n.getAttribute(_a) || '';
+				if (/\/preview\.js(\?|$)/.test(_u)) return;                // 아래에서 한 번만
+				n.setAttribute(_a, new URL(_u, _base).href);
+				_out += n.outerHTML;
+			});
+		} catch (e) { window._winPendingError = String(e && e.message || e); }
+	}
+	/* 디자인뷰 브리지(iframe 으로 안겼을 때만 동작, 새 창에선 아무것도 안 한다) */
+	_out += '<script src="' + _engine + 'js/preview.js"><' + '/script>';
+	document.write(_out);
+})();
+</script>
+
+<script>
+/* 테마 — 엔진 theme.js 를 쓰는 프로젝트는 그것이 이미 적용했다. 아니면 index.html 이 쓰는 저장 키(mconfig.themeKey → moca-theme-<프로젝트>)를 본다 */
+function fn_loadTheme() {
+	if (window.mocaTheme) return;
+	var _proj = String(window._winHome || '').split('/').filter(Boolean).pop() || '';
+	var _keys = [window.mconfig && mconfig.themeKey, 'moca-theme-' + _proj, 'moca-theme'];
+	var _t = null;
+	try { for (var i = 0; i < _keys.length && !_t; i++) if (_keys[i]) _t = localStorage.getItem(_keys[i]); } catch (e) { /* 저장소 차단 */ }
+	var _de = document.documentElement;
+	_de.classList.toggle('theme-light', _t === 'light');
+	_de.classList.toggle('theme-hc', _t === 'hc');
+}
+
+async function onMocaLoad() {
+	fn_loadTheme();
+	var _host = document.getElementById('winRoot');
+	if (window._winPendingError) { fn_showError(window._winPendingError); return; }
+	if (typeof frame === 'undefined') { fn_showError('엔진(moca.js)이 실리지 않았습니다 — ' + (window._winHome || '') + 'index.html 머리에 moca.js 가 있어야 합니다.'); return; }
+
+	var _q = new URLSearchParams(location.search);
+	var _src = _q.get('src');
+	var _title = _q.get('title');
+	if (_title) document.title = _title;
+	if (!_src) { _host.innerHTML = '<div class="moca_popup_loading">열 화면(src)이 지정되지 않았습니다.</div>'; return; }
+
+	/* 닫기 규약 — $p.close(결과) 가 이걸 호출한다(프로젝트 winpop.html 과 같다) */
+	_host._closeSelf = function (pResult) { fn_notifyOpener(pResult); window.close(); };
+	var _param;
+	try { var _w = window.opener && window.opener.moca && window.opener.moca.$w; if (_w) _param = _w.param(window.name); } catch (e) { /* 다른 오리진·닫힘 */ }
+
+	try {
+		frame.init();
+		/* 디자인뷰 초안 — 부모가 편집기 버퍼(저장 전 HTML)를 보내 줄 때까지 기다린다(안 오면 2초 뒤 서버 파일) */
+		if (window.mocaPreview && window.mocaPreview.ready) { try { await window.mocaPreview.ready; } catch (e) { /* 초안 없음 */ } }
+		await frame.load('winRoot', _src, _param);
+		/* 디자인뷰 스크립트 끔 — 그리드에 빈 줄 하나(본문 칸을 고를 수 있게) */
+		if (window.mocaPreview && window.mocaPreview.fillBlank) window.mocaPreview.fillBlank();
+		_winLoaded = true;
+		fn_beacon('loaded');
+	} catch (e) {
+		fn_showError(e && (e.stack || e.message) || e);
+	}
+}
+function fn_notifyOpener(pResult) {
+	try { var _w = window.opener && window.opener.moca && window.opener.moca.$w; if (_w) _w.done(window.name, pResult); } catch (e) { /* 연 창 없음 */ }
+}
+window.addEventListener('pagehide', function () { fn_notifyOpener(undefined); });
+</script>
+</head>
+<body onload="onMocaLoad()" class="moca_win_body">
+	<div id="winShell" data-m-type="frame" data-m-kind="winbox" data-m-scopeId="winShell" data-m-scopePath="win">
+		<div id="winRoot" class="bd_modal_body moca_popup_body" data-m-type="frame" data-m-kind="winbody" data-m-scopeId="winRoot">
+			<div class="moca_popup_loading"><span></span>로딩 중...</div>
+		</div>
+	</div>
+</body>
+</html>
