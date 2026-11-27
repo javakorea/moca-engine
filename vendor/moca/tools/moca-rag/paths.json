@@ -1,0 +1,10 @@
+{
+  "_comment": "moca-rag 키트의 모든 경로(websquare-rag/paths.json 과 같은 모양). 이 PC 의 값은 옆의 paths.local.json(git 밖)에 같은 키로 — 그 파일이 이것을 덮고, profiles 는 필드 단위로 덮는다. 환경변수 MOCA_REPO(repo) · MOCA_PROFILE(defaultProfile) · MOCA_PATHS(local 대신 쓸 파일). 확인: node paths.js",
+  "repo": "${ENGINE}/../..",
+  "catalog": "${ENGINE}/js/catalog.js",
+  "guide": "${ENGINE}/docs/moca-guide.html",
+  "rules": "${KIT}/moca-rules.md",
+  "profiles": {
+    "_comment": "프로젝트마다의 자리 — 키는 profiles/<키>/ 폴더 이름. 자기 프로젝트 규칙을 쓰려면 profiles/<키>/project-rules.json 을 만들고 node build-profile.js <키> 를 돌린 뒤 여기에 webRoot·pageDir·css 등을 적는다(저장소 기준 상대경로)."
+  }
+}

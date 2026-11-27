@@ -62,6 +62,7 @@ $p.onpageload = function () {
 | `vendor/moca/docs/` | 개발자 가이드(`moca-guide.html`)·API 문서(`moca-api.html`) |
 | `vendor/moca/docs/studio/` | **MOCA Studio** — 브라우저에서 도는 웹 IDE(GitHub 저장소 열기·편집·커밋, MOCA 자동완성, 레이아웃 디자인뷰) |
 | `vendor/moca/tools/` | 카탈로그 검색·화면 검사(lint)·배포본 빌드·VS Code IntelliSense |
+| `vendor/moca/tools/moca-rag/` | **AI 코딩 도구용 MCP 서버** — Claude Code·Cursor·Copilot 이 MOCA 규칙·컴포넌트 API·가이드를 검색하며 코딩하게 한다(node 하나, 의존성 0). 등록법은 `설치방법.txt` |
 | `vendor/<라이브러리>/` | 엔진이 쓰는 써드파티(PDF.js, SheetJS, ECharts 등) |
 | `examples/` | 서버 없이 도는 예제 |
 

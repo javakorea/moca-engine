@@ -2,3 +2,6 @@ node_modules/
 vendor/moca/dist/
 vendor/moca/dist-anyview/
 .DS_Store
+
+# moca-rag 의 PC 별 경로
+vendor/moca/tools/moca-rag/paths.local.json
