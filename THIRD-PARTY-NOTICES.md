@@ -14,4 +14,5 @@ MOCA 엔진(`vendor/moca/`)은 MIT 라이선스입니다([LICENSE](LICENSE)).
 | hwp.js | `vendor/hwpjs_0.0.3` | Apache-2.0 |
 | ECharts | `vendor/echarts` | Apache-2.0 |
 | Swiper | `vendor/swiper_11.0.6` | MIT |
+| Monaco Editor (MOCA Studio) | `vendor/monaco-editor_0.52.2` | MIT |
 | CKEditor 4 | `vendor/ckeditor_4.22.1_standard` | GPL / LGPL / MPL |
