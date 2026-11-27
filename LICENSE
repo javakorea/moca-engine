@@ -19,9 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
--------------------------------------------------------------------------------
-Third-party libraries bundled under vendor/ keep their own licenses:
-PDF.js (Apache-2.0), Viewer.js (MIT), SheetJS CE (Apache-2.0), JSZip (MIT),
-docx-preview (Apache-2.0), pptx-preview (ISC), hwp.js (Apache-2.0),
-ECharts (Apache-2.0), Swiper (MIT), CKEditor 4 (GPL/LGPL/MPL). See each folder's LICENSE.

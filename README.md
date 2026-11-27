@@ -88,4 +88,4 @@ MOCA는 개인이 만들고 있습니다. 도움이 되셨다면 후원으로 �
 ## 라이선스
 
 [MIT](LICENSE) © teammoca.
-`vendor/` 아래 써드파티 라이브러리는 각자의 라이선스를 따릅니다(목록은 [LICENSE](LICENSE) 끝).
+`vendor/` 아래 써드파티 라이브러리는 각자의 라이선스를 따릅니다(목록은 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
