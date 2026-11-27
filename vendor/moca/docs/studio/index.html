@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<!-- interactive-widget=resizes-content — 안드로이드 크롬 기본값은 자판이 떠도 **레이아웃 높이를 줄이지 않는다**(resizes-visual).
+     그러면 100dvh 로 잡은 셸의 아래쪽(하단 탭 바·상태줄·자동완성 칩 줄)이 자판 뒤에 통째로 가린다(2026-09-17 실측).
+     이 값을 주면 자판이 뜰 때 페이지가 그만큼 줄어들어 아래 것들이 자판 바로 위로 올라온다. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>MOCA Web Studio</title>
+<!-- MOCA Web Studio(웹 툴) — VS Code 확장의 MOCA 뷰(Outline·속성·팔레트·데이터셋·트랜잭션·디자인뷰)와 자동완성을
+     브라우저에서 그대로 돌린다. 편집기는 Monaco(vendor 동봉, CDN 없음). 소스는 GitHub 저장소·로컬 폴더·샘플에서 연다.
+     ★ 원본은 이 폴더다 (2026-09-21) — 종전에는 MOCA2026PORTABLE 의 vscode-moca/web 이 원본이고 여기는
+     생성물·복사본이었는데, 그 저장소를 없애면서 이 폴더가 단일 소스가 됐다. 생성기(build-studio.js)도
+     함께 사라져 moca-studio.js 는 이제 **손으로 고친다** — "고치지 말 것"이라던 종전 주석을 뒤집는다. -->
+<!-- 브라우저 탭·창 아이콘 — 지정하지 않으면 사이트 기본(어두운 로고)이라 탭에서 잘 안 보였다(2026-09-17 지시).
+     배지(흰 둥근사각 + 검정 블링이)라 밝은 탭·어두운 탭 어디서나 보인다. 제목줄 마크도 같은 파일이다. -->
+<link rel="icon" type="image/svg+xml" href="../../images/bl_mark_badge.svg">
+<link rel="stylesheet" href="studio.css?v=20261017a">
+</head>
+<body>
+<div id="studio" class="studio">
+	<div class="titlebar">
+		<span class="brand"><img src="../../images/bl_mark_badge.svg" alt="" onerror="this.hidden=true"> MOCA Web Studio</span>
+		<span class="ws" id="wsName" title="열린 작업 공간">작업 공간 없음</span>
+		<span class="grow"></span>
+		<!-- GitHub 로그인 상태(서버 중계가 있는 곳에서만 보인다 — studio.js renderAuth) -->
+		<button type="button" class="tb user" id="btnUser" hidden></button>
+		<button type="button" class="tb" id="btnGithub" title="GitHub 저장소를 열어 탐색기에 띄웁니다 — 로그인·승인된 계정은 내 저장소 목록에서 고릅니다">GitHub 저장소</button>
+		<button type="button" class="tb" id="btnLocal" title="이 PC 의 폴더를 엽니다 (Chrome·Edge)">로컬 폴더</button>
+		<button type="button" class="tb" id="btnSample" title="번들에 실린 데모 화면을 엽니다">샘플</button>
+		<span class="sep"></span>
+		<button type="button" class="tb" id="btnDesign" title="MOCA 디자인뷰 (골격 · 디자인 · 렌더링)">◈ 디자인뷰</button>
+		<button type="button" class="tb" id="btnSave" title="저장 (Ctrl+S) — 로컬 폴더는 파일에, GitHub 는 커밋, 그 외는 내려받기">저장</button>
+		<button type="button" class="tb" id="btnSaveAll" title="저장 전(●)인 파일을 한꺼번에 저장합니다 (Ctrl+Shift+S)">모두 저장</button>
+		<!-- 커밋·푸시 · 운영 배포 — localhost 로 연 스튜디오(이 PC 의 개발 서버)에서만 보인다(studio.js renderSaveButtons) -->
+		<button type="button" class="tb" id="btnCommit" hidden title="저장한 파일을 커밋하고 푸시합니다 — 메시지를 비우면 qwen 이 씁니다(로컬 폴더)">⤴ 커밋·푸시</button>
+		<button type="button" class="tb" id="btnDeploy" hidden title="저장·커밋한 화면 파일을 운영(teammoca.co.kr)에 올리고 반영됐는지 확인합니다">🚀 배포</button>
+		<button type="button" class="tb" id="btnPanel" title="출력 패널 보기/숨기기">출력</button>
+		<!-- 이 브라우저가 기억한 화면 배치를 버리고 기본값(studio.js DEFAULTS)으로 다시 연다 — 작업 공간·로그인은 건드리지 않는다 -->
+		<button type="button" class="tb" id="btnReset" title="화면 배치 초기화 — 이 브라우저에 기억된 배치·뷰 글자 크기를 지우고 기본 배치로 다시 엽니다">초기화</button>
+		<!-- 글자 크기 — 뷰 **안쪽**(편집기·탐색기·Outline·속성/데이터셋/트랜잭션/팔레트·디자인뷰)만 키운다. 도구 자체(제목줄·탭·상태줄)는 그대로 -->
+		<label class="fontsize" title="뷰 안쪽 글자 크기"><span class="a1">가</span><input type="range" id="fontSize" min="11" max="28" step="1" value="13" aria-label="뷰 글자 크기"><span class="a2">가</span></label>
+		<!-- 폰 폭에서만 보인다 — 위 버튼들을 「더보기」 시트로 모은다(studio.js openMore) -->
+		<button type="button" class="tb" id="btnMore" title="더보기" aria-label="더보기"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4" r="1.7"></circle><circle cx="10" cy="10" r="1.7"></circle><circle cx="10" cy="16" r="1.7"></circle></svg></button>
+	</div>
+	<div class="main">
+		<div class="activity">
+			<button type="button" class="act on" data-side="left" aria-label="왼쪽 사이드바 접기/펴기" title="왼쪽 사이드바 접기/펴기 (탐색기 등)"><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3 L5.5 8 L10.5 13"></path></svg></button>
+			<button type="button" class="act on" data-side="right" aria-label="오른쪽 사이드바 접기/펴기" title="오른쪽 사이드바 접기/펴기 (Outline 등)"><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3 L5.5 8 L10.5 13"></path></svg></button>
+			<button type="button" class="act" data-bottom aria-label="아래 패널 접기/펴기" title="아래 패널 접기/펴기 — 뷰 제목줄을 끌어다 놓으면 아래에 배치됩니다"><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3 L5.5 8 L10.5 13"></path></svg></button>
+			<!-- 작업 버튼(2026-09-20 지시) — 탐색기 도구줄에 있던 「새 화면·AI 화면·실행」을 활동 막대 아이콘으로 옮겼다.
+			     탐색기는 파일 목록을 보는 자리인데, 목록이 가로로 넓어 밀다 보면 도구줄까지 같이 밀려 버튼이 잘렸다.
+			     동작은 이 버튼 한 곳에만 둔다 — 활동 막대가 숨는 폰 폭에서는 「더보기」 시트가 대신 누른다(data-act). -->
+			<span class="act-sep" aria-hidden="true"></span>
+			<button type="button" class="act" id="actNew" aria-label="새 화면 만들기" title="새 화면 만들기 — 경로·템플릿·파일명을 골라 새 화면 파일을 만듭니다"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.3 2.6H5.8a1.6 1.6 0 0 0-1.6 1.6v11.6a1.6 1.6 0 0 0 1.6 1.6h8.4a1.6 1.6 0 0 0 1.6-1.6V7.3z"></path><path d="M11.3 2.6v4.7h4.5"></path><path d="M10 10.2v4.2M7.9 12.3h4.2"></path></svg></button>
+			<button type="button" class="act" id="actAi" aria-label="AI 화면 만들기" title="AI 화면 — 부모 메뉴·화면명·설계서를 주면 메뉴 ID·화면·매퍼 뼈대를 규칙대로 만들고 AI 가 내용을 채웁니다"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 2.8 9.6 6.9 13.7 8.3 9.6 9.7 8.2 13.8 6.8 9.7 2.7 8.3 6.8 6.9Z"></path><path d="M14.4 11.8 15.1 13.8 17.1 14.5 15.1 15.2 14.4 17.2 13.7 15.2 11.7 14.5 13.7 13.8Z"></path></svg></button>
+			<button type="button" class="act" id="actRun" aria-label="실행" title="실행 — 지금 화면을 이 서버에 반영하고 실제로 띄웁니다 (받아오기·매퍼 쿼리 다시 읽기·메뉴 동기화까지, 개발 서버에서만)"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.6 4.1 15.6 9.6a.5.5 0 0 1 0 .85L6.6 15.9A.5.5 0 0 1 5.8 15.5V4.5a.5.5 0 0 1 .8-.42Z"></path></svg></button>
+			<span class="grow"></span>
+			<a class="act link" href="../moca-guide.html#d-intellisense" target="_blank" rel="noopener" title="가이드">?</a>
+		</div>
+		<aside class="side left" id="sideLeft">
+			<!-- 이번에 만들거나 고친 파일만 — AI 가 만든 것이 어디 갔는지, 저장했는지를 한눈에(2026-09-20 지시) -->
+			<section class="sec" data-sec="changed">
+				<h3 class="sec-h"><span class="tw">▾</span>변경 파일 <span class="sec-sub" id="changedSub"></span></h3>
+				<div class="sec-b" id="changed"><div class="dim">만들거나 고친 파일이 여기 쌓입니다.</div></div>
+			</section>
+			<section class="sec" data-sec="explorer">
+				<h3 class="sec-h"><span class="tw">▾</span>탐색기 <span class="sec-sub" id="explorerSub"></span></h3>
+				<div class="sec-b" id="explorer"><div class="dim">GitHub 저장소·로컬 폴더·샘플 중 하나를 여세요.</div></div>
+			</section>
+			<section class="sec" data-sec="outline">
+				<h3 class="sec-h"><span class="tw">▾</span>MOCA Outline<span class="sec-acts"><button type="button" class="sec-act" id="olFold" title="모두 접기">⊟</button><button type="button" class="sec-act" id="olUnfold" title="모두 펼치기">⊞</button></span></h3>
+				<div class="sec-b tree-host" id="outlineHost"><div class="dim">화면 HTML 을 열면 골격이 여기 나옵니다.</div></div>
+			</section>
+		</aside>
+		<div class="sash v" id="sashLeft" title="드래그로 폭 조절"></div>
+		<div class="editor-area">
+			<div class="tabs" id="tabs"></div>
+			<div class="crumb" id="crumb"></div>
+			<div class="editor-wrap">
+				<div id="monaco"></div>
+				<div class="editor-empty" id="editorEmpty">
+					<div class="brand-big">MOCA Web Studio</div>
+					<p>왼쪽 탐색기에서 화면 HTML 을 열면 여기서 편집합니다.<br>MOCA Outline · 속성 · 데이터셋 · 트랜잭션 · 팔레트 · 디자인뷰가 소스와 함께 움직입니다.</p>
+					<p><button type="button" class="tb pri" id="btnSample2">샘플 화면 열기</button></p>
+				</div>
+			</div>
+		</div>
+		<!-- 디자인뷰 손잡이는 편집기와 디자인뷰 사이(왼쪽 경계) — 오른쪽에 두면 사용자가 잡을 경계가 없다(실측) -->
+		<div class="sash v" id="sashDesign" title="드래그로 폭 조절"></div>
+		<div class="design-pane" id="designPane" hidden>
+			<div class="pane-h"><span id="designTitle">MOCA 디자인뷰</span><span class="grow"></span><button type="button" class="ic" id="designClose" title="닫기">✕</button></div>
+			<iframe id="designFrame" title="MOCA 디자인뷰"></iframe>
+		</div>
+		<div class="sash v" id="sashRight" title="드래그로 폭 조절"></div>
+		<aside class="side right" id="sideRight">
+			<section class="sec" data-sec="mocaProps"><h3 class="sec-h"><span class="tw">▾</span>MOCA 속성</h3><div class="sec-b view-host" id="view-mocaProps"></div></section>
+			<section class="sec" data-sec="mocaDataset"><h3 class="sec-h"><span class="tw">▾</span>MOCA 데이터셋</h3><div class="sec-b view-host" id="view-mocaDataset"></div></section>
+			<section class="sec" data-sec="mocaTransaction"><h3 class="sec-h"><span class="tw">▾</span>MOCA 트랜잭션</h3><div class="sec-b view-host" id="view-mocaTransaction"></div></section>
+			<section class="sec" data-sec="mocaPalette"><h3 class="sec-h"><span class="tw">▾</span>MOCA 팔레트</h3><div class="sec-b view-host" id="view-mocaPalette"></div></section>
+		</aside>
+	</div>
+	<!-- 아래 패널 — 뷰(섹션) 제목줄을 끌어다 놓으면 여기 옆으로 나란히 놓인다. 비어 있으면 숨김(studio.js relayout) -->
+	<div class="bottom" id="bottom" hidden>
+		<div class="sash h" id="sashBottom" title="드래그로 높이 조절"></div>
+		<div class="bottom-body" id="bottomBody"></div>
+	</div>
+	<div class="panel" id="panel" hidden>
+		<div class="sash h" id="sashPanel" title="드래그로 높이 조절"></div>
+		<div class="panel-h"><span>출력</span><select id="panelChannel"></select><span class="grow"></span><button type="button" class="ic" id="panelClear" title="비우기">⌫</button><button type="button" class="ic" id="panelClose" title="닫기">✕</button></div>
+		<pre class="panel-b" id="panelBody"></pre>
+	</div>
+	<div class="status">
+		<span id="stWs">—</span>
+		<span id="stFile"></span>
+		<span class="grow"></span>
+		<span id="stMsg" class="dim"></span>
+		<span id="stPos"></span>
+		<span id="stCatalog" title="읽어들인 catalog.js">MOCA —</span>
+	</div>
+	<!-- 하단 탭 바(폰 폭 전용, 2026-09-17) — 뷰마다 독립 탭("다 합쳐 놓으면 못 쓴다" 지시): 4열×2줄. 탭 id = 섹션 data-sec(studio.js setMTab). 더보기는 제목줄 ⋯ -->
+	<nav class="mtabs" id="mtabs" aria-label="화면 전환">
+		<button type="button" class="mt" data-mtab="explorer"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h14M4 11h14M4 16h14"></path></svg><span>탐색기</span></button>
+		<button type="button" class="mt" data-mtab="changed"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h8l4 4v10H5z"></path><path d="M13 4v4h4"></path><path d="M8 13l2 2 4-4"></path></svg><span>변경</span></button>
+		<button type="button" class="mt" data-mtab="outline"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6M8 11h10M8 17h10"></path><path d="M6 5v12"></path></svg><span>Outline</span></button>
+		<button type="button" class="mt on" data-mtab="source"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 L3 11 L8 17M14 5 L19 11 L14 17"></path></svg><span>소스</span></button>
+		<button type="button" class="mt" data-mtab="design"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="16" height="14" rx="1.5"></rect><path d="M3 9h16M9 9v9"></path></svg><span>디자인</span></button>
+		<button type="button" class="mt" data-mtab="mocaProps"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 L19 11 L11 19 L3 11 Z"></path><path d="M11 7.5 L14.5 11 L11 14.5 L7.5 11 Z"></path></svg><span>속성</span></button>
+		<button type="button" class="mt" data-mtab="mocaDataset"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="16" height="14" rx="1.5"></rect><path d="M3 9h16M3 14h16M9 4v14"></path></svg><span>데이터셋</span></button>
+		<button type="button" class="mt" data-mtab="mocaTransaction"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4"></path><path d="M18 14H5M9 10l-4 4 4 4"></path></svg><span>트랜잭션</span></button>
+		<button type="button" class="mt" data-mtab="mocaPalette"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="12" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="12" width="7" height="7" rx="1"></rect><rect x="12" y="12" width="7" height="7" rx="1"></rect></svg><span>팔레트</span></button>
+		<!-- 작업 탭(2026-09-23 지시) — 활동 막대가 숨는 폰에서 「새 화면·AI 화면·실행」이 더보기 시트에만 있어 못 찾았다. 동작은 활동 막대 버튼(data-act = 버튼 id)이 그대로 맡는다 -->
+		<button type="button" class="mt mt-act" data-act="actNew"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.3 2.6H5.8a1.6 1.6 0 0 0-1.6 1.6v11.6a1.6 1.6 0 0 0 1.6 1.6h8.4a1.6 1.6 0 0 0 1.6-1.6V7.3z"></path><path d="M11.3 2.6v4.7h4.5"></path><path d="M10 10.2v4.2M7.9 12.3h4.2"></path></svg><span>새 화면</span></button>
+		<button type="button" class="mt mt-act" data-act="actAi"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 2.8 9.6 6.9 13.7 8.3 9.6 9.7 8.2 13.8 6.8 9.7 2.7 8.3 6.8 6.9Z"></path><path d="M14.4 11.8 15.1 13.8 17.1 14.5 15.1 15.2 14.4 17.2 13.7 15.2 11.7 14.5 13.7 13.8Z"></path></svg><span>AI 화면</span></button>
+		<button type="button" class="mt mt-act" data-act="actRun"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.6 4.1 15.6 9.6a.5.5 0 0 1 0 .85L6.6 15.9A.5.5 0 0 1 5.8 15.5V4.5a.5.5 0 0 1 .8-.42Z"></path></svg><span>실행</span></button>
+	</nav>
+	<!-- 더보기 시트(폰 폭 전용) — 항목은 제목줄의 원래 버튼을 대신 누른다(data-act = 버튼 id). 동작은 원래 버튼 한 곳에만 둔다 -->
+	<div class="sheet" id="moreSheet" hidden>
+		<div class="sheet-scrim" id="moreScrim"></div>
+		<div class="sheet-card" role="dialog" aria-label="더보기">
+			<div class="sheet-grip"></div>
+			<button type="button" class="sh" id="shUser" data-act="btnUser" hidden></button>
+			<button type="button" class="sh" data-act="btnGithub">GitHub 저장소<small>로그인·승인된 계정은 내 저장소 목록에서 고릅니다</small></button>
+			<button type="button" class="sh" data-act="btnLocal">로컬 폴더<small>이 기기의 폴더 (Chrome·Edge 데스크톱)</small></button>
+			<button type="button" class="sh" data-act="btnSample">샘플 화면<small>번들에 실린 데모 화면</small></button>
+			<button type="button" class="sh" data-act="actNew">＋ 새 화면<small>경로·템플릿·파일명을 골라 새 화면 파일을 만듭니다</small></button>
+			<button type="button" class="sh" data-act="actAi">✨ AI 화면<small>부모 메뉴·화면명·설계서를 주면 메뉴 ID·화면·매퍼 뼈대를 만들고 AI 가 채웁니다</small></button>
+			<button type="button" class="sh" data-act="actRun">▶ 실행<small>지금 화면을 이 서버에 반영하고 띄웁니다 (개발 서버)</small></button>
+			<button type="button" class="sh" data-act="btnSave">저장<small>로컬 폴더는 파일에, GitHub 는 커밋, 그 외는 내려받기</small></button>
+			<button type="button" class="sh" data-act="btnPanel">출력 패널</button>
+			<button type="button" class="sh" data-act="btnReset">화면 배치 초기화<small>기억된 배치·글자 크기를 지우고 기본값으로 다시 엽니다</small></button>
+			<a class="sh" href="../moca-guide.html#d-intellisense" target="_blank" rel="noopener">가이드</a>
+			<button type="button" class="sh close" id="moreClose">닫기</button>
+		</div>
+	</div>
+	<div class="modal" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" id="dlg"></div></div>
+	<div class="toasts" id="toasts"></div>
+	<!-- 시작 화면(게이트) — GitHub 로그인 중계가 있는 곳에서 로그인 전·승인 전에 전면으로 뜬다. 내용은 studio.js renderGate 가 그린다 -->
+	<div class="gate" id="gate" hidden><div class="gate-card" id="gateCard"></div></div>
+</div>
+<!-- 시작 애니메이션은 Monaco보다 먼저 시작하고, studio.js의 실제 기동 단계로 완료한다. -->
+<div class="boot" id="boot" aria-label="MOCA Web Studio 시작 중">
+	<div class="boot-aurora" aria-hidden="true"></div>
+	<div class="boot-floor" aria-hidden="true"></div>
+	<canvas class="boot-canvas" id="bootCanvas" aria-hidden="true"></canvas>
+	<div class="boot-top"><span class="boot-brand">moca<span></span></span></div>
+	<h1 class="boot-title">MOCA</h1>
+	<div class="boot-copy"><div class="boot-subtitle">LIVE <span>STUDIO</span></div><p>가능성이 깨어나는 순간</p></div>
+	<div class="boot-flare" aria-hidden="true"></div>
+	<div class="boot-bottom">
+		<div class="boot-status"><span class="boot-msg" id="bootMsg" role="status" aria-live="polite">에디터를 준비하는 중…</span><span class="boot-number" aria-hidden="true"><span id="bootPercent">00</span><small>%</small></span></div>
+		<div class="boot-progress" id="bootProgress" role="progressbar" aria-label="스튜디오 초기화 단계" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bootFill"></div></div>
+		<div class="boot-footer"><span id="bootPhase">01 / IGNITION</span><span>DESIGN · CODE · CREATE</span></div>
+		<div class="boot-actions" id="bootActions" hidden><button type="button" id="bootRetry">다시 시도</button><button type="button" id="bootDismiss">로딩 화면 닫기</button></div>
+	</div>
+</div>
+<script src="studio-boot.js?v=20261017a" onerror="document.getElementById('boot').hidden=true"></script>
+<script src="../../../monaco-editor_0.52.2/min/vs/loader.js"></script>
+<script src="moca-studio.js?v=20261017a"></script>
+<script src="studio.js?v=20261017a"></script>
+</body>
+</html>

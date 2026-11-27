@@ -60,6 +60,7 @@ $p.onpageload = function () {
 | `vendor/moca/css/`, `images/`, `fonts/` | 테마·아이콘·글꼴 |
 | `vendor/moca/js/catalog.js` | **컴포넌트 API 카탈로그**(속성·이벤트·메서드 전체) |
 | `vendor/moca/docs/` | 개발자 가이드(`moca-guide.html`)·API 문서(`moca-api.html`) |
+| `vendor/moca/docs/studio/` | **MOCA Studio** — 브라우저에서 도는 웹 IDE(GitHub 저장소 열기·편집·커밋, MOCA 자동완성, 레이아웃 디자인뷰) |
 | `vendor/moca/tools/` | 카탈로그 검색·화면 검사(lint)·배포본 빌드·VS Code IntelliSense |
 | `vendor/<라이브러리>/` | 엔진이 쓰는 써드파티(PDF.js, SheetJS, ECharts 등) |
 | `examples/` | 서버 없이 도는 예제 |
@@ -75,6 +76,7 @@ node vendor/moca/tools/catalog-find.js --list       # 전체 목록
 
 - 개발자 가이드: `vendor/moca/docs/moca-guide.html` (웹: <https://teammoca.co.kr/vendor/moca/docs/moca-guide.html>)
 - API 문서: `vendor/moca/docs/moca-api.html`
+- MOCA Studio(웹 IDE): `vendor/moca/docs/studio/index.html` (웹: <https://teammoca.co.kr/vendor/moca/docs/studio/index.html>) — 정적 서버로 열고 GitHub 개인 액세스 토큰으로 저장소를 연다
 - 홈페이지: <https://teammoca.co.kr>
 
 ## 후원

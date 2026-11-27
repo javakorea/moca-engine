@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>MOCA Web Studio — 내 환경 값</title>
+<!-- 지금 이 브라우저에 기억된 스튜디오 설정을 그대로 보여 준다(2026-09-18 지시).
+     쓰는 사람의 환경을 「처음 여는 사람의 기본값」으로 옮길 때, 그 값을 눈으로 확인하려고 둔 페이지다.
+     여기 나온 값을 studio.js 의 DEFAULTS 에 옮겨 적으면 모든 첫 사용자가 같은 화면으로 시작한다.
+     읽기만 한다 — 아무것도 바꾸지 않는다. 저장소 토큰 같은 개인 값은 아예 보여 주지 않는다. -->
+<style>
+	:root { color-scheme: dark; }
+	body { margin: 0; padding: 14px; background: #1e1e1e; color: #ccc;
+		font-family: "Malgun Gothic", system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+	h1 { margin: 0 0 4px; font-size: 17px; color: #fff; }
+	p.lead { margin: 0 0 14px; font-size: 13px; opacity: .75; }
+	.row { margin: 0 0 10px; padding: 10px 12px; background: #34373d; border: 1px solid #6a707b; border-radius: 8px; }
+	.k { font-size: 12px; opacity: .7; margin-bottom: 4px; }
+	.v { font-family: Consolas, monospace; font-size: 15px; color: #fff; word-break: break-all; white-space: pre-wrap; }
+	.v.none { color: #9ab0c6; font-style: italic; }
+	.big { font-size: 26px; font-weight: 700; color: #6fc0ff; }
+	button { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 14px; font: inherit; font-size: 15px;
+		background: #0e639c; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+	#out { margin-top: 10px; padding: 10px 12px; background: #212327; border: 1px solid #6a707b; border-radius: 8px;
+		font-family: Consolas, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+	.note { margin-top: 12px; font-size: 12px; opacity: .65; }
+</style>
+</head>
+<body>
+<h1>내 환경 값</h1>
+<p class="lead">지금 이 브라우저에 기억된 스튜디오 설정입니다. 읽기만 하며 아무것도 바꾸지 않습니다.</p>
+
+<div class="row"><div class="k">뷰 글자 크기 (DEFAULTS.font)</div><div class="v big" id="font"></div></div>
+<div class="row"><div class="k">디자인뷰 (DEFAULTS.design)</div><div class="v" id="design"></div></div>
+<div class="row"><div class="k">데스크톱 배치 (DEFAULTS.layout)</div><div class="v" id="layout"></div></div>
+<div class="row"><div class="k">마지막에 열었던 곳 — 기본값으로 옮기지 않습니다</div><div class="v" id="ws"></div></div>
+
+<button type="button" id="copy">이 값 한 줄로 복사</button>
+<div id="out" hidden></div>
+<p class="note">복사가 안 되면 이 화면을 그대로 찍어 보내셔도 됩니다.</p>
+
+<script>
+(function () {
+	var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+	var font = parseInt(get('moca.studio.viewFont') || '', 10);
+	var design = get('moca.studio.design');
+	var layout = get('moca.studio.layout');
+	var ws = get('moca.studio.ws');
+
+	var put = function (id, text, none) {
+		var e = document.getElementById(id);
+		e.textContent = text;
+		if (none) e.className = 'v none';
+	};
+	put('font', font ? font + ' px' : '13 px (기본값 그대로)', !font);
+	put('design', design === 'closed' ? 'closed — 닫은 채로 씀' : "open — 열어 둔 채로 씀" + (design ? '' : ' (기본값 그대로)'), !design);
+	put('layout', layout || '저장된 배치 없음 — 폰만 쓰면 이게 정상입니다', !layout);
+
+	/* 작업 공간은 개인 정보(저장소 이름·경로)라 이름만, 토큰류는 아예 보여 주지 않는다 */
+	var wsText = '없음';
+	try { var o = JSON.parse(ws || 'null'); if (o) wsText = (o.kind || '?') + (o.repo ? ' — ' + o.repo : '') + (o.name ? ' — ' + o.name : ''); } catch (e) { }
+	put('ws', wsText, wsText === '없음');
+
+	var one = JSON.stringify({ font: font || 13, design: design === 'closed' ? 'closed' : 'open', layout: layout ? JSON.parse(layout) : null });
+	document.getElementById('copy').onclick = function () {
+		var out = document.getElementById('out');
+		out.hidden = false; out.textContent = one;
+		try {
+			if (navigator.clipboard) navigator.clipboard.writeText(one);
+			else { var r = document.createRange(); r.selectNodeContents(out); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+		} catch (e) { }
+	};
+})();
+</script>
+</body>
+</html>
